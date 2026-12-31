@@ -11,6 +11,6 @@ WiseTracker's own code is licensed under `AGPL-3.0-only` (`LICENSE`, and the `li
 
 Alternatives: MIT (allows closed copies, leaves nothing to license commercially); GPL-3.0 (someone running a changed server for others would not have to publish it).
 
-## Open points
+## Google Play services
 
-- On Android the module links Google Play services, which is proprietary. Others who redistribute an app under the AGPL may need an extra permission (AGPL section 7) for that link. Whether to grant one is for the owner and a lawyer.
+On Android the module links Google Play services, which is proprietary, so people who redistribute an app under the AGPL could not publish all of its source. `ADDITIONAL-PERMISSION.md` grants an extra permission (AGPL section 7) for those libraries only, following the FSF's model text. It does not open closed-source use of WiseTracker: that still needs the commercial licence.
