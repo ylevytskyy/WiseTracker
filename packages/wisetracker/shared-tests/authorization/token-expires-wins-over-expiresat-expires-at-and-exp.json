@@ -1,0 +1,17 @@
+{
+  "name": "extractTokens: expires wins over expiresAt expires_at and exp",
+  "input": {
+    "function": "extractTokens",
+    "args": [
+      {
+        "body": "{\"exp\": 1500000001, \"expires_at\": 1500000002, \"expiresAt\": 1500000003, \"expires\": 1500000004}",
+        "nowSeconds": 1700000000
+      }
+    ]
+  },
+  "expected": {
+    "accessToken": null,
+    "refreshToken": null,
+    "expiresAt": 1500000004
+  }
+}

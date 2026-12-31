@@ -1,0 +1,35 @@
+{
+  "expo": {
+    "name": "WiseTracker Example",
+    "slug": "wisetracker-example",
+    "scheme": "wisetrackerexample",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "light",
+    "newArchEnabled": true,
+    "ios": {
+      "supportsTablet": false,
+      "bundleIdentifier": "test.invalid.wisetracker.example",
+      "infoPlist": {
+        "UIBackgroundModes": ["location"],
+        "NSMotionUsageDescription": "The example app reads motion activity (still, walking, driving) to tell when a journey is moving or stopped, so it can save battery while you are still. The data stays on this phone.",
+        "NSLocationWhenInUseUsageDescription": "The example app records this phone's location while you have a journey running, so it can save your route. The route stays on this phone.",
+        "NSLocationAlwaysAndWhenInUseUsageDescription": "The example app records this phone's location during a journey you start, even when the app is in the background or the phone is locked, until you tap End or the journey's time limit passes. The route stays on this phone."
+      }
+    },
+    "android": {
+      "package": "test.invalid.wisetracker.example",
+      "adaptiveIcon": {
+        "backgroundColor": "#E6F4FE",
+        "foregroundImage": "./assets/android-icon-foreground.png",
+        "backgroundImage": "./assets/android-icon-background.png",
+        "monochromeImage": "./assets/android-icon-monochrome.png"
+      },
+      "predictiveBackGestureEnabled": false,
+      "allowBackup": false
+    },
+    "plugins": ["./plugins/with-no-backup", "./plugins/with-debug-network"],
+    "platforms": ["ios", "android"]
+  }
+}

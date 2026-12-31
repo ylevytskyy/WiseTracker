@@ -1,0 +1,23 @@
+{
+  "name": "geofenceTrigger: a clock going backwards counts as no elapsed time",
+  "input": {
+    "function": "geofenceTrigger",
+    "args": [
+      {
+        "last": {
+          "lat": 0,
+          "lon": 0,
+          "monotonicMs": 100000
+        },
+        "fix": {
+          "lat": 8.993203637245379e-5,
+          "lon": 0,
+          "accuracy": 10,
+          "monotonicMs": 5
+        },
+        "proximityRadius": 1000
+      }
+    ]
+  },
+  "expected": false
+}

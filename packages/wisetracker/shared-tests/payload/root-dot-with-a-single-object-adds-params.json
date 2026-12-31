@@ -1,0 +1,23 @@
+{
+  "name": "root dot with a single object adds params",
+  "input": {
+    "function": "buildUploadBody",
+    "args": [
+      {
+        "payloads": ["{\"id\":1,\"v\":\"a\"}"],
+        "batch": false,
+        "rootProperty": ".",
+        "params": {
+          "user_id": 7
+        }
+      }
+    ]
+  },
+  "expected": {
+    "body": {
+      "id": 1,
+      "v": "a",
+      "user_id": 7
+    }
+  }
+}

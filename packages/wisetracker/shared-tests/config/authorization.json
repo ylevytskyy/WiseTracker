@@ -1,0 +1,202 @@
+{
+  "name": "authorization",
+  "configCases": [
+    {
+      "id": "authorization-defaults",
+      "platform": "android",
+      "reset": true,
+      "initial": null,
+      "incoming": {},
+      "expect": {
+        "values": {
+          "authorization.strategy": "JWT",
+          "authorization.accessToken": "",
+          "authorization.refreshToken": "",
+          "authorization.refreshUrl": "",
+          "authorization.refreshPayload": {},
+          "authorization.refreshHeaders": null,
+          "authorization.expires": -1
+        },
+        "warningsCount": 0
+      }
+    },
+    {
+      "id": "authorization-v5-group-values-are-stored",
+      "platform": "ios",
+      "reset": true,
+      "initial": null,
+      "incoming": {
+        "authorization": {
+          "strategy": "SAS",
+          "accessToken": "cfg-access-1",
+          "refreshToken": "cfg-refresh-1",
+          "refreshUrl": "https://auth.example.com/refresh",
+          "refreshPayload": { "refresh_token": "{refreshToken}" },
+          "refreshHeaders": { "Content-Type": "application/json" },
+          "expires": 1900000000
+        }
+      },
+      "expect": {
+        "values": {
+          "authorization.strategy": "SAS",
+          "authorization.accessToken": "cfg-access-1",
+          "authorization.refreshToken": "cfg-refresh-1",
+          "authorization.refreshUrl": "https://auth.example.com/refresh",
+          "authorization.refreshPayload": { "refresh_token": "{refreshToken}" },
+          "authorization.refreshHeaders": { "Content-Type": "application/json" },
+          "authorization.expires": 1900000000
+        },
+        "warningsCount": 0
+      }
+    },
+    {
+      "id": "authorization-flat-aliases-map-into-the-group",
+      "platform": "android",
+      "reset": true,
+      "initial": null,
+      "incoming": {
+        "strategy": "SAS",
+        "accessToken": "flat-access",
+        "refreshToken": "flat-refresh",
+        "refreshUrl": "https://auth.example.com/r",
+        "refreshPayload": { "t": "{refreshToken}" },
+        "refreshHeaders": {},
+        "expires": 1800000000
+      },
+      "expect": {
+        "values": {
+          "authorization.strategy": "SAS",
+          "authorization.accessToken": "flat-access",
+          "authorization.refreshToken": "flat-refresh",
+          "authorization.refreshUrl": "https://auth.example.com/r",
+          "authorization.refreshPayload": { "t": "{refreshToken}" },
+          "authorization.refreshHeaders": {},
+          "authorization.expires": 1800000000
+        },
+        "warningsCount": 0
+      }
+    },
+    {
+      "id": "authorization-v5-wins-over-a-flat-alias-with-a-warning",
+      "platform": "ios",
+      "reset": true,
+      "initial": null,
+      "incoming": {
+        "accessToken": "flat-loser",
+        "authorization": { "accessToken": "group-winner" }
+      },
+      "expect": {
+        "values": { "authorization.accessToken": "group-winner" },
+        "warningsCount": 1,
+        "warningSubstrings": ["authorization.accessToken"]
+      }
+    },
+    {
+      "id": "authorization-strategy-is-case-insensitive-and-falls-back-to-jwt",
+      "platform": "android",
+      "reset": true,
+      "initial": null,
+      "incoming": { "authorization": { "strategy": "sas" } },
+      "expect": { "values": { "authorization.strategy": "SAS" }, "warningsCount": 0 }
+    },
+    {
+      "id": "authorization-an-unknown-strategy-falls-back-to-jwt",
+      "platform": "ios",
+      "reset": true,
+      "initial": { "authorization": { "strategy": "SAS" } },
+      "incoming": { "authorization": { "strategy": "OAUTH" } },
+      "expect": { "values": { "authorization.strategy": "JWT" }, "warningsCount": 0 }
+    },
+    {
+      "id": "authorization-non-string-tokens-and-url-fall-back-to-empty",
+      "platform": "android",
+      "reset": true,
+      "initial": null,
+      "incoming": {
+        "authorization": { "accessToken": 42, "refreshToken": null, "refreshUrl": true }
+      },
+      "expect": {
+        "values": {
+          "authorization.accessToken": "",
+          "authorization.refreshToken": "",
+          "authorization.refreshUrl": ""
+        },
+        "warningsCount": 0
+      }
+    },
+    {
+      "id": "authorization-refresh-payload-keeps-only-string-values",
+      "platform": "ios",
+      "reset": true,
+      "initial": null,
+      "incoming": {
+        "authorization": { "refreshPayload": { "a": "x", "n": 5, "o": { "k": "v" }, "z": null } }
+      },
+      "expect": { "values": { "authorization.refreshPayload": { "a": "x" } }, "warningsCount": 0 }
+    },
+    {
+      "id": "authorization-a-refresh-payload-that-is-not-an-object-becomes-empty",
+      "platform": "android",
+      "reset": true,
+      "initial": null,
+      "incoming": { "authorization": { "refreshPayload": "oops" } },
+      "expect": { "values": { "authorization.refreshPayload": {} }, "warningsCount": 0 }
+    },
+    {
+      "id": "authorization-refresh-headers-keep-only-string-values",
+      "platform": "ios",
+      "reset": true,
+      "initial": null,
+      "incoming": { "authorization": { "refreshHeaders": { "X-A": "1", "X-N": 2 } } },
+      "expect": { "values": { "authorization.refreshHeaders": { "X-A": "1" } }, "warningsCount": 0 }
+    },
+    {
+      "id": "authorization-refresh-headers-that-are-not-an-object-become-absent",
+      "platform": "android",
+      "reset": true,
+      "initial": { "authorization": { "refreshHeaders": { "X-A": "1" } } },
+      "incoming": { "authorization": { "refreshHeaders": null } },
+      "expect": {
+        "values": { "authorization.refreshHeaders": null },
+        "changedKeys": ["authorization.refreshHeaders"],
+        "warningsCount": 0
+      }
+    },
+    {
+      "id": "authorization-expires-accepts-whole-seconds-and-truncates-fractions",
+      "platform": "ios",
+      "reset": true,
+      "initial": null,
+      "incoming": { "authorization": { "expires": 1900000000.9 } },
+      "expect": { "values": { "authorization.expires": 1900000000 }, "warningsCount": 0 }
+    },
+    {
+      "id": "authorization-expires-that-is-not-a-number-is-unknown",
+      "platform": "android",
+      "reset": true,
+      "initial": { "authorization": { "expires": 1900000000 } },
+      "incoming": { "authorization": { "expires": "soon" } },
+      "expect": { "values": { "authorization.expires": -1 }, "warningsCount": 0 }
+    },
+    {
+      "id": "authorization-expires-minus-one-stays-unknown",
+      "platform": "ios",
+      "reset": true,
+      "initial": null,
+      "incoming": { "authorization": { "expires": -1 } },
+      "expect": { "values": { "authorization.expires": -1 }, "warningsCount": 0 }
+    },
+    {
+      "id": "authorization-a-partial-commit-changes-only-the-sent-keys",
+      "platform": "android",
+      "reset": false,
+      "initial": { "authorization": { "accessToken": "a1", "refreshToken": "r1" } },
+      "incoming": { "authorization": { "accessToken": "a2" } },
+      "expect": {
+        "values": { "authorization.accessToken": "a2", "authorization.refreshToken": "r1" },
+        "changedKeys": ["authorization.accessToken"],
+        "warningsCount": 0
+      }
+    }
+  ]
+}

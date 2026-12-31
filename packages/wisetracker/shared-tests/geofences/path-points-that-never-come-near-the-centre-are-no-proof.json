@@ -1,0 +1,46 @@
+{
+  "name": "pathEvidenceFind: points that never come near the centre are no proof",
+  "input": {
+    "function": "pathEvidenceFind",
+    "args": [
+      {
+        "geofence": {
+          "lat": 0,
+          "lon": 0,
+          "radius": 100,
+          "notifyOnEntry": true,
+          "notifyOnExit": true,
+          "notifyOnDwell": false,
+          "loiteringDelayMs": 0,
+          "entryState": 0,
+          "pendingExitAtMs": null,
+          "pendingExitFix": null,
+          "dwellDueAtMs": null
+        },
+        "points": [
+          {
+            "lat": 0.004496601818622689,
+            "lon": 0.004496601818622689,
+            "accuracy": 10,
+            "timeMs": 9700000
+          },
+          {
+            "lat": 0.004496601818622689,
+            "lon": 0.005395922182347228,
+            "accuracy": 10,
+            "timeMs": 9730000
+          },
+          {
+            "lat": 0.004496601818622689,
+            "lon": 0.0062952425460717654,
+            "accuracy": 10,
+            "timeMs": 9760000
+          }
+        ],
+        "untilMs": 10000000,
+        "maxImpliedSpeedMps": 50
+      }
+    ]
+  },
+  "expected": null
+}

@@ -1,0 +1,20 @@
+{
+  "name": "parseRpc: uploadLog URL ipv4 is a command",
+  "input": {
+    "function": "parseRpc",
+    "args": [
+      {
+        "body": "{\"background_geolocation\":[[\"uploadLog\",\"https://10.0.2.2/logs\"]]}"
+      }
+    ]
+  },
+  "expected": {
+    "commands": [
+      {
+        "name": "uploadLog",
+        "arg": "https://10.0.2.2/logs"
+      }
+    ],
+    "invalid": []
+  }
+}

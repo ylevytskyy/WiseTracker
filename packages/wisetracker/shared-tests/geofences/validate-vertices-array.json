@@ -1,0 +1,20 @@
+{
+  "name": "validateGeofence: vertices present is rejected as polygon",
+  "input": {
+    "function": "validateGeofence",
+    "args": [
+      {
+        "identifier": "a",
+        "latitude": 10,
+        "longitude": 20,
+        "radius": 100,
+        "vertices": []
+      }
+    ]
+  },
+  "expected": {
+    "invalid": {
+      "field": "vertices"
+    }
+  }
+}

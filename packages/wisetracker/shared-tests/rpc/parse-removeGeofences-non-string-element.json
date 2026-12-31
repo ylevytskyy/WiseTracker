@@ -1,0 +1,20 @@
+{
+  "name": "parseRpc: removeGeofences with a non-string element is invalid",
+  "input": {
+    "function": "parseRpc",
+    "args": [
+      {
+        "body": "{\"background_geolocation\":[[\"removeGeofences\",[\"a\",1]]]}"
+      }
+    ]
+  },
+  "expected": {
+    "commands": [],
+    "invalid": [
+      {
+        "index": 0,
+        "name": "removeGeofences"
+      }
+    ]
+  }
+}

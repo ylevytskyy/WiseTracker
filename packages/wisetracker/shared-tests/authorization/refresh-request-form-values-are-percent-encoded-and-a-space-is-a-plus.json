@@ -1,0 +1,26 @@
+{
+  "name": "buildRefreshRequest: form values are percent encoded and a space is a plus",
+  "input": {
+    "function": "buildRefreshRequest",
+    "args": [
+      {
+        "refreshUrl": "https://auth.example.com/refresh",
+        "refreshHeaders": null,
+        "refreshPayload": {
+          "refresh_token": "{refreshToken}"
+        },
+        "accessToken": "AT-1",
+        "refreshToken": "a b&c=d/\u00e9~_.-*"
+      }
+    ]
+  },
+  "expected": {
+    "url": "https://auth.example.com/refresh",
+    "headers": {
+      "Authorization": "Bearer AT-1",
+      "Content-Type": "application/x-www-form-urlencoded"
+    },
+    "body": "refresh_token=a+b%26c%3Dd%2F%C3%A9~_.-%2A",
+    "json": false
+  }
+}

@@ -1,0 +1,20 @@
+{
+  "name": "parseRpc: command names are case-sensitive",
+  "input": {
+    "function": "parseRpc",
+    "args": [
+      {
+        "body": "{\"background_geolocation\":[[\"Stop\"]]}"
+      }
+    ]
+  },
+  "expected": {
+    "commands": [],
+    "invalid": [
+      {
+        "index": 0,
+        "name": null
+      }
+    ]
+  }
+}

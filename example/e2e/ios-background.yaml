@@ -1,0 +1,77 @@
+# iOS background tracking, on the simulator named ws-wisetracker. Run it with scripts/e2e-ios.sh,
+# which grants Always access, starts the made-up route (scripts/play-route.sh) and then runs this.
+# The app stays in the background past the journey's 3 minute limit; the limit must end the
+# journey there, and nothing may be saved after it.
+# Simulator results prove only the code path, not real background behaviour.
+appId: test.invalid.wisetracker.example
+---
+- launchApp:
+    stopApp: true
+- assertVisible:
+    id: library-version
+- assertVisible: "status: none"
+- tapOn:
+    id: start-journey
+- assertVisible: "status: active"
+- takeScreenshot: logs/shots/ios-bg-1-started
+# Let a few locations arrive, then read the saved count from the store (Refresh).
+- extendedWaitUntil:
+    visible: "events: [1-9].*"
+    timeout: 60000
+- tapOn:
+    id: refresh
+- copyTextFrom:
+    id: saved-count
+- evalScript: ${output.before = parseInt(maestro.copiedText.split(':')[1])}
+# Send the app to the background by opening Settings in front of it (the Home key does not work on
+# this simulator) and keep it there for 200 s, which is past the 180 s limit.
+- launchApp:
+    appId: com.apple.Preferences
+    stopApp: false
+- assertVisible: "Settings"
+- takeScreenshot: logs/shots/ios-bg-2-settings-in-front
+- extendedWaitUntil:
+    visible: "text that never appears"
+    timeout: 200000
+    optional: true
+- takeScreenshot: logs/shots/ios-bg-3-settings-after-limit
+# Back to the app without restarting it.
+- launchApp:
+    appId: test.invalid.wisetracker.example
+    stopApp: false
+- assertVisible: "status: ended"
+- tapOn:
+    id: refresh
+- takeScreenshot: logs/shots/ios-bg-4-back-ended
+- copyTextFrom:
+    id: saved-count
+- evalScript: ${output.after = parseInt(maestro.copiedText.split(':')[1])}
+- copyTextFrom:
+    id: status-count
+- evalScript: ${output.counted = parseInt(maestro.copiedText.split(':')[1])}
+- copyTextFrom:
+    id: after-limit
+- evalScript: ${output.afterLimit = parseInt(maestro.copiedText.split(':')[1])}
+- assertTrue:
+    condition: ${output.after >= output.before + 8}
+    label: "locations were saved while the app was in the background"
+- assertTrue:
+    condition: ${output.after == output.counted}
+    label: "the saved locations are readable after the end and match the status count"
+- assertTrue:
+    condition: ${output.afterLimit == 0}
+    label: "no saved location was recorded after the time limit"
+# The route is still playing; nothing more may be saved now that the journey has ended.
+- extendedWaitUntil:
+    visible: "text that never appears"
+    timeout: 20000
+    optional: true
+- tapOn:
+    id: refresh
+- copyTextFrom:
+    id: status-count
+- assertTrue:
+    condition: ${parseInt(maestro.copiedText.split(':')[1]) == output.counted}
+    label: "no location was saved after the journey ended"
+- assertVisible: "status: ended"
+- assertVisible: "error: none"

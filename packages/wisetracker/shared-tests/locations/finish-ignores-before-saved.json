@@ -1,0 +1,62 @@
+{
+  "name": "Finishing keeps nothing when the skipped fix was recorded before the last saved one",
+  "journey": {
+    "startedAtMs": 1000000,
+    "limitAtMs": 4600000
+  },
+  "locationSteps": [
+    {
+      "op": "fix",
+      "fix": {
+        "lat": 50,
+        "lon": 10,
+        "acc": 5,
+        "wall": 1000001000000,
+        "prot": 1000000,
+        "recv": 1001000,
+        "sim": false
+      },
+      "expect": {
+        "decision": "save",
+        "reason": "first"
+      }
+    },
+    {
+      "op": "fix",
+      "fix": {
+        "lat": 50.0003,
+        "lon": 10,
+        "acc": 5,
+        "wall": 1000001006000,
+        "prot": 1006000,
+        "recv": 1007000,
+        "sim": false
+      },
+      "expect": {
+        "decision": "save",
+        "reason": "moved"
+      }
+    },
+    {
+      "op": "fix",
+      "fix": {
+        "lat": 50,
+        "lon": 10,
+        "acc": 5,
+        "wall": 1000001004000,
+        "prot": 1004000,
+        "recv": 1005000,
+        "sim": false
+      },
+      "expect": {
+        "decision": "skip"
+      }
+    },
+    {
+      "op": "finish",
+      "expect": {
+        "decision": "none"
+      }
+    }
+  ]
+}

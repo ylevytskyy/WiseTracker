@@ -1,0 +1,32 @@
+{
+  "name": "holds events until ready then flushes in exact cross-type order",
+  "maxPerType": 100,
+  "eventGateSteps": [
+    { "op": "attach", "bridgeId": "b1", "ready": false },
+    { "op": "emit", "name": "location", "payload": "loc-1" },
+    { "op": "emit", "name": "http", "payload": "http-1" },
+    { "op": "emit", "name": "location", "payload": "loc-2" },
+    { "op": "expectDelivered", "events": [] },
+    { "op": "expectBufferedCount", "count": 3 },
+    { "op": "markReady", "bridgeId": "b1" },
+    {
+      "op": "expectDelivered",
+      "events": [
+        { "name": "location", "payload": "loc-1" },
+        { "name": "http", "payload": "http-1" },
+        { "name": "location", "payload": "loc-2" }
+      ]
+    },
+    { "op": "expectBufferedCount", "count": 0 },
+    { "op": "emit", "name": "heartbeat", "payload": "hb-1" },
+    {
+      "op": "expectDelivered",
+      "events": [
+        { "name": "location", "payload": "loc-1" },
+        { "name": "http", "payload": "http-1" },
+        { "name": "location", "payload": "loc-2" },
+        { "name": "heartbeat", "payload": "hb-1" }
+      ]
+    }
+  ]
+}

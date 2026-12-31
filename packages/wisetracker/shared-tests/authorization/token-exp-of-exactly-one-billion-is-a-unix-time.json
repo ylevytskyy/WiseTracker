@@ -1,0 +1,17 @@
+{
+  "name": "extractTokens: exp of exactly one billion is a Unix time",
+  "input": {
+    "function": "extractTokens",
+    "args": [
+      {
+        "body": "{\"exp\": 1000000000}",
+        "nowSeconds": 1700000000
+      }
+    ]
+  },
+  "expected": {
+    "accessToken": null,
+    "refreshToken": null,
+    "expiresAt": 1000000000
+  }
+}

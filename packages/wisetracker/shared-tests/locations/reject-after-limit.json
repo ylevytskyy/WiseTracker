@@ -1,0 +1,41 @@
+{
+  "name": "A location recorded after the time limit is rejected as afterTimeLimit",
+  "journey": {
+    "startedAtMs": 1000000,
+    "limitAtMs": 4600000
+  },
+  "locationSteps": [
+    {
+      "op": "fix",
+      "fix": {
+        "lat": 50,
+        "lon": 10,
+        "acc": 5,
+        "wall": 1000001000000,
+        "prot": 4600001,
+        "recv": 4600500,
+        "sim": false
+      },
+      "expect": {
+        "decision": "reject",
+        "reason": "afterTimeLimit"
+      }
+    },
+    {
+      "op": "fix",
+      "fix": {
+        "lat": 50,
+        "lon": 10,
+        "acc": 5,
+        "wall": 1000001000000,
+        "prot": 4600000,
+        "recv": 4600500,
+        "sim": false
+      },
+      "expect": {
+        "decision": "save",
+        "reason": "first"
+      }
+    }
+  ]
+}

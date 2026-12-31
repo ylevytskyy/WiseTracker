@@ -1,0 +1,22 @@
+{
+  "name": "root dot with a batch of one and no params is a bare array",
+  "input": {
+    "function": "buildUploadBody",
+    "args": [
+      {
+        "payloads": ["{\"id\":1,\"v\":\"a\"}"],
+        "batch": true,
+        "rootProperty": ".",
+        "params": {}
+      }
+    ]
+  },
+  "expected": {
+    "body": [
+      {
+        "id": 1,
+        "v": "a"
+      }
+    ]
+  }
+}

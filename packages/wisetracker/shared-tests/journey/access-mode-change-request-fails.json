@@ -1,0 +1,102 @@
+{
+  "name": "a failed mode change records the new access and is retried on later ticks until it works",
+  "steps": [
+    {
+      "command": "start",
+      "args": {
+        "id": "j1",
+        "owner": "u1",
+        "timeLimitMs": 3600000,
+        "maxLimitMs": 43200000,
+        "accessLevel": "always",
+        "timeSource": "development"
+      },
+      "ports": {
+        "clockMs": 1000
+      },
+      "expect": {
+        "result": {
+          "ok": true
+        },
+        "stored": "active"
+      }
+    },
+    {
+      "command": "onAccessChanged",
+      "args": {
+        "level": "whileUsing"
+      },
+      "ports": {
+        "trackingRequestFails": true
+      },
+      "expect": {
+        "result": {
+          "ok": false,
+          "error": "START_FAILED",
+          "state": {
+            "status": "active",
+            "mode": "full",
+            "access": "whileUsing"
+          }
+        },
+        "calls": ["requestTracking", "save:active"],
+        "tracking": "on",
+        "trackingMode": "full",
+        "stored": "active"
+      }
+    },
+    {
+      "command": "tick",
+      "args": {
+        "nowMs": 3000
+      },
+      "expect": {
+        "result": {
+          "ok": true,
+          "state": {
+            "mode": "full",
+            "access": "whileUsing"
+          }
+        },
+        "calls": ["requestTracking"],
+        "trackingMode": "full"
+      }
+    },
+    {
+      "command": "tick",
+      "args": {
+        "nowMs": 4000
+      },
+      "ports": {
+        "trackingRequestFails": false
+      },
+      "expect": {
+        "result": {
+          "ok": true,
+          "state": {
+            "status": "active",
+            "mode": "limited",
+            "access": "whileUsing"
+          }
+        },
+        "calls": ["requestTracking", "save:active"],
+        "tracking": "on",
+        "trackingMode": "limited",
+        "stored": "active"
+      }
+    },
+    {
+      "command": "tick",
+      "args": {
+        "nowMs": 5000
+      },
+      "expect": {
+        "result": {
+          "ok": true
+        },
+        "calls": [],
+        "trackingMode": "limited"
+      }
+    }
+  ]
+}

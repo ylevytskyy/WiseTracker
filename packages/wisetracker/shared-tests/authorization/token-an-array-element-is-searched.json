@@ -1,0 +1,17 @@
+{
+  "name": "extractTokens: an array element is searched",
+  "input": {
+    "function": "extractTokens",
+    "args": [
+      {
+        "body": "{\"results\": [{\"x\": 1}, {\"token\": \"in-array\"}]}",
+        "nowSeconds": 1700000000
+      }
+    ]
+  },
+  "expected": {
+    "accessToken": "in-array",
+    "refreshToken": null,
+    "expiresAt": null
+  }
+}

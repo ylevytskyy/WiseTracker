@@ -1,0 +1,27 @@
+{
+  "name": "validateGeofence: a tiny positive radius is valid",
+  "input": {
+    "function": "validateGeofence",
+    "args": [
+      {
+        "identifier": "a",
+        "latitude": 10,
+        "longitude": 20,
+        "radius": 0.5
+      }
+    ]
+  },
+  "expected": {
+    "ok": {
+      "identifier": "a",
+      "latitude": 10,
+      "longitude": 20,
+      "radius": 0.5,
+      "notifyOnEntry": false,
+      "notifyOnExit": false,
+      "notifyOnDwell": false,
+      "loiteringDelay": 0,
+      "extras": null
+    }
+  }
+}

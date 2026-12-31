@@ -1,0 +1,22 @@
+{
+  "name": "single record with a custom root property",
+  "input": {
+    "function": "buildUploadBody",
+    "args": [
+      {
+        "payloads": ["{\"id\":1,\"v\":\"a\"}"],
+        "batch": false,
+        "rootProperty": "data",
+        "params": {}
+      }
+    ]
+  },
+  "expected": {
+    "body": {
+      "data": {
+        "id": 1,
+        "v": "a"
+      }
+    }
+  }
+}

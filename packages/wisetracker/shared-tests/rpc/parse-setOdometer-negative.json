@@ -1,0 +1,20 @@
+{
+  "name": "parseRpc: setOdometer with a negative number is invalid",
+  "input": {
+    "function": "parseRpc",
+    "args": [
+      {
+        "body": "{\"background_geolocation\":[[\"setOdometer\",-1]]}"
+      }
+    ]
+  },
+  "expected": {
+    "commands": [],
+    "invalid": [
+      {
+        "index": 0,
+        "name": "setOdometer"
+      }
+    ]
+  }
+}

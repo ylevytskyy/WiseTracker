@@ -1,0 +1,21 @@
+{
+  "name": "validateGeofence: loiteringDelay is checked before extras",
+  "input": {
+    "function": "validateGeofence",
+    "args": [
+      {
+        "identifier": "a",
+        "latitude": 10,
+        "longitude": 20,
+        "radius": 100,
+        "loiteringDelay": -5,
+        "extras": []
+      }
+    ]
+  },
+  "expected": {
+    "invalid": {
+      "field": "loiteringDelay"
+    }
+  }
+}

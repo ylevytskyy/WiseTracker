@@ -1,0 +1,45 @@
+{
+  "name": "pathEvidenceFind: a clearly inside point with a too-long gap to the next point is found",
+  "input": {
+    "function": "pathEvidenceFind",
+    "args": [
+      {
+        "geofence": {
+          "lat": 0,
+          "lon": 0,
+          "radius": 100,
+          "notifyOnEntry": true,
+          "notifyOnExit": true,
+          "notifyOnDwell": false,
+          "loiteringDelayMs": 0,
+          "entryState": 0,
+          "pendingExitAtMs": null,
+          "pendingExitFix": null,
+          "dwellDueAtMs": null
+        },
+        "points": [
+          {
+            "lat": 0.0,
+            "lon": 8.993203637245379e-5,
+            "accuracy": 10,
+            "timeMs": 9700000
+          },
+          {
+            "lat": 0.0,
+            "lon": 0.002697961091173614,
+            "accuracy": 10,
+            "timeMs": 9820001
+          }
+        ],
+        "untilMs": 10000000,
+        "maxImpliedSpeedMps": 50
+      }
+    ]
+  },
+  "expected": {
+    "lat": 0.0,
+    "lon": 8.993203637245379e-5,
+    "accuracy": 10,
+    "timeMs": 9700000
+  }
+}

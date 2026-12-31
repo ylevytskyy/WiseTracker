@@ -1,0 +1,66 @@
+{
+  "name": "end stops tracking, saves ended and destroys the key once, and repeating it changes nothing",
+  "steps": [
+    {
+      "command": "start",
+      "args": {
+        "id": "j1",
+        "owner": "u1",
+        "timeLimitMs": 3600000,
+        "maxLimitMs": 43200000,
+        "accessLevel": "always",
+        "timeSource": "development"
+      },
+      "expect": {
+        "result": {
+          "ok": true
+        }
+      }
+    },
+    {
+      "command": "end",
+      "args": {
+        "id": "j1"
+      },
+      "expect": {
+        "result": {
+          "ok": true,
+          "state": {
+            "id": "j1",
+            "needsResume": false,
+            "gaps": [],
+            "status": "ended",
+            "endReason": "user",
+            "offers": []
+          }
+        },
+        "calls": ["stopTracking", "save:ended"],
+        "tracking": "off",
+        "key": "present",
+        "stored": "ended"
+      }
+    },
+    {
+      "command": "end",
+      "args": {
+        "id": "j1"
+      },
+      "expect": {
+        "result": {
+          "ok": true,
+          "state": {
+            "id": "j1",
+            "needsResume": false,
+            "gaps": [],
+            "status": "ended",
+            "endReason": "user",
+            "offers": []
+          }
+        },
+        "calls": [],
+        "tracking": "off",
+        "stored": "ended"
+      }
+    }
+  ]
+}

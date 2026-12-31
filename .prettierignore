@@ -1,0 +1,13 @@
+node_modules/
+docs/
+logs/
+package-lock.json
+build/
+.build/
+.gradle/
+.expo/
+/example/ios/
+/example/android/
+/family-demo/ios/
+/family-demo/android/
+.remember/

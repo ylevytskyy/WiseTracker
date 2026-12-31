@@ -1,0 +1,17 @@
+{
+  "name": "extractTokens: a token at depth 9 is not found",
+  "input": {
+    "function": "extractTokens",
+    "args": [
+      {
+        "body": "{\"a\": {\"a\": {\"a\": {\"a\": {\"a\": {\"a\": {\"a\": {\"a\": {\"a\": {\"token\": \"depth-nine\"}}}}}}}}}}",
+        "nowSeconds": 1700000000
+      }
+    ]
+  },
+  "expected": {
+    "accessToken": null,
+    "refreshToken": null,
+    "expiresAt": null
+  }
+}

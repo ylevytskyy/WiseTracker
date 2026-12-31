@@ -1,0 +1,23 @@
+{
+  "name": "SyncTriggerGate: Wi-Fi passes when disableAutoSyncOnCellular is on",
+  "input": {
+    "function": "syncTriggerGate",
+    "args": [
+      {
+        "trigger": "HEARTBEAT",
+        "config": {
+          "url": "https://api.example.com/v1/locations",
+          "autoSync": true,
+          "autoSyncThreshold": 0,
+          "disableAutoSyncOnCellular": true
+        },
+        "network": {
+          "connected": true,
+          "onWifi": true
+        },
+        "uploadableCount": 10
+      }
+    ]
+  },
+  "expected": true
+}

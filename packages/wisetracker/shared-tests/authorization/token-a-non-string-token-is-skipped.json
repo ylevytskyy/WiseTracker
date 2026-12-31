@@ -1,0 +1,17 @@
+{
+  "name": "extractTokens: a non string token is skipped",
+  "input": {
+    "function": "extractTokens",
+    "args": [
+      {
+        "body": "{\"accessToken\": 123, \"access_token\": true, \"token\": \"third\"}",
+        "nowSeconds": 1700000000
+      }
+    ]
+  },
+  "expected": {
+    "accessToken": "third",
+    "refreshToken": null,
+    "expiresAt": null
+  }
+}

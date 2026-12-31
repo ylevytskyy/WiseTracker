@@ -1,0 +1,17 @@
+{
+  "name": "extractTokens: a nested object is searched",
+  "input": {
+    "function": "extractTokens",
+    "args": [
+      {
+        "body": "{\"data\": {\"accessToken\": \"nested\"}}",
+        "nowSeconds": 1700000000
+      }
+    ]
+  },
+  "expected": {
+    "accessToken": "nested",
+    "refreshToken": null,
+    "expiresAt": null
+  }
+}

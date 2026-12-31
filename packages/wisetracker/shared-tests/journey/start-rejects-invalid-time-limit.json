@@ -1,0 +1,66 @@
+{
+  "name": "start needs a limit above zero and at most the maximum",
+  "steps": [
+    {
+      "command": "start",
+      "args": {
+        "id": "j1",
+        "owner": "u1",
+        "timeLimitMs": 0,
+        "maxLimitMs": 43200000,
+        "accessLevel": "always",
+        "timeSource": "development"
+      },
+      "expect": {
+        "result": {
+          "ok": false,
+          "error": "INVALID_TIME_LIMIT"
+        },
+        "calls": [],
+        "stored": null
+      }
+    },
+    {
+      "command": "start",
+      "args": {
+        "id": "j1",
+        "owner": "u1",
+        "timeLimitMs": 43200001,
+        "maxLimitMs": 43200000,
+        "accessLevel": "always",
+        "timeSource": "development"
+      },
+      "expect": {
+        "result": {
+          "ok": false,
+          "error": "INVALID_TIME_LIMIT"
+        },
+        "calls": [],
+        "stored": null
+      }
+    },
+    {
+      "command": "start",
+      "args": {
+        "id": "j1",
+        "owner": "u1",
+        "timeLimitMs": 43200000,
+        "maxLimitMs": 43200000,
+        "accessLevel": "always",
+        "timeSource": "development"
+      },
+      "expect": {
+        "result": {
+          "ok": true,
+          "state": {
+            "id": "j1",
+            "needsResume": false,
+            "gaps": [],
+            "status": "active"
+          }
+        },
+        "stored": "active"
+      }
+    }
+  ]
+}

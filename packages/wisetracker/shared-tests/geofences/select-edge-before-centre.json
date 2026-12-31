@@ -1,0 +1,19 @@
+{
+  "name": "selectGeofences: among rows not containing the location, the nearer edge ranks first even with a farther centre",
+  "input": {
+    "function": "selectGeofences",
+    "args": [
+      {
+        "location": { "lat": 0, "lon": 0, "accuracy": 50 },
+        "candidates": [
+          { "id": 1, "latitude": 0.017966, "longitude": 0, "radius": 100, "entryState": 0 },
+          { "id": 2, "latitude": 0.022457, "longitude": 0, "radius": 1500, "entryState": 0 }
+        ],
+        "capacity": 10,
+        "proximityRadius": 5000,
+        "maxRegisterableRadius": null
+      }
+    ]
+  },
+  "expected": [2, 1]
+}

@@ -1,0 +1,68 @@
+{
+  "name": "a release build refuses every start until a trusted time source exists",
+  "setup": {
+    "release": true
+  },
+  "steps": [
+    {
+      "command": "start",
+      "args": {
+        "id": "j1",
+        "owner": "u1",
+        "timeLimitMs": 3600000,
+        "maxLimitMs": 43200000,
+        "accessLevel": "always",
+        "timeSource": "development"
+      },
+      "expect": {
+        "result": {
+          "ok": false,
+          "error": "DEV_TIME_SOURCE_IN_RELEASE"
+        },
+        "calls": [],
+        "tracking": "off",
+        "stored": null
+      }
+    },
+    {
+      "command": "start",
+      "args": {
+        "id": "j1",
+        "owner": "u1",
+        "timeLimitMs": 3600000,
+        "maxLimitMs": 43200000,
+        "accessLevel": "always",
+        "timeSource": "phone"
+      },
+      "expect": {
+        "result": {
+          "ok": false,
+          "error": "DEV_TIME_SOURCE_IN_RELEASE"
+        },
+        "calls": [],
+        "tracking": "off",
+        "stored": null
+      }
+    },
+    {
+      "command": "start",
+      "args": {
+        "id": "j1",
+        "owner": "u1",
+        "timeLimitMs": 3600000,
+        "maxLimitMs": 43200000,
+        "accessLevel": "always",
+        "timeSource": "trusted"
+      },
+      "expect": {
+        "result": {
+          "ok": false,
+          "error": "DEV_TIME_SOURCE_IN_RELEASE"
+        },
+        "calls": [],
+        "tracking": "off",
+        "stored": null
+      }
+    }
+  ]
+}

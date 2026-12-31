@@ -1,0 +1,27 @@
+{
+  "name": "buildRefreshRequest: another content type is sent as a form and kept",
+  "input": {
+    "function": "buildRefreshRequest",
+    "args": [
+      {
+        "refreshUrl": "https://auth.example.com/refresh",
+        "refreshHeaders": {
+          "Content-Type": "text/plain"
+        },
+        "refreshPayload": {
+          "t": "{refreshToken}"
+        },
+        "accessToken": "AT-1",
+        "refreshToken": "RT-1"
+      }
+    ]
+  },
+  "expected": {
+    "url": "https://auth.example.com/refresh",
+    "headers": {
+      "Content-Type": "text/plain"
+    },
+    "body": "t=RT-1",
+    "json": false
+  }
+}

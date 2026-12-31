@@ -1,0 +1,17 @@
+{
+  "name": "extractTokens: accessToken wins over every other access key",
+  "input": {
+    "function": "extractTokens",
+    "args": [
+      {
+        "body": "{\"jwt\": \"j\", \"id_token\": \"i\", \"token\": \"t\", \"access_token\": \"s\", \"accessToken\": \"c\"}",
+        "nowSeconds": 1700000000
+      }
+    ]
+  },
+  "expected": {
+    "accessToken": "c",
+    "refreshToken": null,
+    "expiresAt": null
+  }
+}

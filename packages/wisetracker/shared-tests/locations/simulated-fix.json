@@ -1,0 +1,25 @@
+{
+  "name": "A simulated fix is treated like any other fix",
+  "journey": {
+    "startedAtMs": 1000000,
+    "limitAtMs": 4600000
+  },
+  "locationSteps": [
+    {
+      "op": "fix",
+      "fix": {
+        "lat": 50,
+        "lon": 10,
+        "acc": 5,
+        "wall": 1000001000000,
+        "prot": 1000000,
+        "recv": 1001000,
+        "sim": true
+      },
+      "expect": {
+        "decision": "save",
+        "reason": "first"
+      }
+    }
+  ]
+}

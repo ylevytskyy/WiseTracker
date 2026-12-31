@@ -1,0 +1,42 @@
+# Android While Using access (limited mode): the journey starts from the open app, runs in the
+# background, and keeps saving. Run 5 of scripts/e2e-android.sh, which revokes background location first.
+# Emulator results prove only the code path, not real background behaviour.
+appId: test.invalid.wisetracker.example
+---
+- extendedWaitUntil:
+    visible:
+      id: library-version
+    timeout: 240000
+- tapOn:
+    id: start-journey
+- assertVisible: "status: active"
+- extendedWaitUntil:
+    visible: "events: [1-9].*"
+    timeout: 60000
+- tapOn:
+    id: refresh
+- assertVisible: "mode: limited"
+- copyTextFrom:
+    id: saved-count
+- evalScript: ${output.before = parseInt(maestro.copiedText.split(':')[1])}
+- pressKey: home
+- extendedWaitUntil:
+    visible: "text that never appears"
+    timeout: 45000
+    optional: true
+- launchApp:
+    appId: test.invalid.wisetracker.example
+    stopApp: false
+- tapOn:
+    id: refresh
+- assertVisible: "status: active"
+- copyTextFrom:
+    id: saved-count
+- evalScript: ${output.after = parseInt(maestro.copiedText.split(':')[1])}
+- assertTrue:
+    condition: ${output.after >= output.before + 4}
+    label: "locations were saved in the background in limited mode"
+- tapOn:
+    id: end-journey
+- assertVisible: "status: ended"
+- assertVisible: "error: none"

@@ -1,0 +1,18 @@
+{
+  "name": "applyAuthHeader: an unknown strategy is treated as JWT",
+  "input": {
+    "function": "applyAuthHeader",
+    "args": [
+      {
+        "headers": {},
+        "strategy": "OAUTH",
+        "accessToken": "tok-2"
+      }
+    ]
+  },
+  "expected": {
+    "headers": {
+      "Authorization": "Bearer tok-2"
+    }
+  }
+}

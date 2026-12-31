@@ -1,0 +1,65 @@
+# Integration tests for the encrypted location store, run on the iOS simulator.
+# The Keychain needs an app host (a bare test bundle gets error -34018), so a tiny host app
+# carries the test bundle. The tests compile the shipped sources (../Core, ../LocationStore.swift,
+# ../JourneyKeys.swift) straight into the bundle.
+# Run: xcodegen generate --spec project.yml --project <dir outside the repo>, then xcodebuild test
+# on a simulator (commands in AGENTS.md).
+name: WiseTrackerStoreTests
+options:
+  deploymentTarget:
+    iOS: "16.4"
+targets:
+  StoreHost:
+    type: application
+    platform: iOS
+    sources: [Host]
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: test.invalid.wisetracker.storehost
+        GENERATE_INFOPLIST_FILE: YES
+        SWIFT_VERSION: "5.9"
+        CODE_SIGN_STYLE: Automatic
+        CODE_SIGNING_ALLOWED: YES
+        CODE_SIGN_IDENTITY: "-"
+  StoreTests:
+    type: bundle.unit-test
+    platform: iOS
+    sources:
+      - Tests/StoreTests
+      - ../Core
+      - ../LocationStore.swift
+      - ../JourneyKeys.swift
+      - ../JourneyStateStore.swift
+      - ../MonotonicClock.swift
+      - ../AccessMapper.swift
+      - ../StoreBootstrap.swift
+      - ../LocationFixSaver.swift
+      - ../EncryptedConfigStore.swift
+      - ../TrackingDatabase.swift
+      - ../LogsDatabase.swift
+      - ../IOSLocationProvider.swift
+      - ../IOSPlatformAdapters.swift
+      - ../RuntimeHost.swift
+      - ../IOSDiag.swift
+      - ../URLSessionTransport.swift
+      - ../SyncSupport.swift
+      - ../IOSSyncHost.swift
+      - ../IOSGeofenceHost.swift
+      - ../IOSDwellKeepAlive.swift
+    dependencies:
+      - target: StoreHost
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: test.invalid.wisetracker.storetests
+        GENERATE_INFOPLIST_FILE: YES
+        SWIFT_VERSION: "5.9"
+        TEST_HOST: "$(BUILT_PRODUCTS_DIR)/StoreHost.app/StoreHost"
+        BUNDLE_LOADER: "$(TEST_HOST)"
+schemes:
+  StoreTests:
+    build:
+      targets:
+        StoreHost: all
+        StoreTests: [test]
+    test:
+      targets: [StoreTests]

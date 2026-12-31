@@ -1,0 +1,23 @@
+{
+  "name": "SyncTriggerGate: manual ignores autoSync, threshold and the cellular rule",
+  "input": {
+    "function": "syncTriggerGate",
+    "args": [
+      {
+        "trigger": "MANUAL",
+        "config": {
+          "url": "https://api.example.com/v1/locations",
+          "autoSync": false,
+          "autoSyncThreshold": 5,
+          "disableAutoSyncOnCellular": true
+        },
+        "network": {
+          "connected": true,
+          "onWifi": false
+        },
+        "uploadableCount": 0
+      }
+    ]
+  },
+  "expected": true
+}

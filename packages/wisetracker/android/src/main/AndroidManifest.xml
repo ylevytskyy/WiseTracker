@@ -1,0 +1,57 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+  <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
+  <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
+  <uses-permission android:name="android.permission.ACCESS_BACKGROUND_LOCATION" />
+  <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+  <uses-permission android:name="android.permission.FOREGROUND_SERVICE_LOCATION" />
+  <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+  <uses-permission android:name="android.permission.ACTIVITY_RECOGNITION" />
+  <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+  <uses-permission android:name="android.permission.INTERNET" />
+  <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+
+  <application>
+    <!-- Sticky only while the runtime wants it (a restart with no intent restores the runtime); a journey alone is not sticky. -->
+    <service
+      android:name="test.invalid.wisetracker.TrackingService"
+      android:exported="false"
+      android:foregroundServiceType="location" />
+    <!-- Location updates arrive here as broadcasts from Play services (a PendingIntent), even when the process was frozen. -->
+    <receiver
+      android:name="test.invalid.wisetracker.LocationResultReceiver"
+      android:exported="false" />
+    <!-- Wake receivers (Slice 7.2). Play services and AlarmManager reach them through PendingIntents; none is exported. -->
+    <receiver
+      android:name="test.invalid.wisetracker.MotionActivityReceiver"
+      android:exported="false" />
+    <receiver
+      android:name="test.invalid.wisetracker.StationaryGeofenceReceiver"
+      android:exported="false" />
+    <!-- User geofence transitions (slice 10.1c): handed to the transition service under goAsync (slice 10.2c). -->
+    <receiver
+      android:name="test.invalid.wisetracker.GeofenceTransitionReceiver"
+      android:exported="false" />
+    <!-- Geofences-only wake sources (slice 10.2d): the proximity region exit and the high-accuracy location updates. -->
+    <receiver
+      android:name="test.invalid.wisetracker.ProximityGeofenceReceiver"
+      android:exported="false" />
+    <receiver
+      android:name="test.invalid.wisetracker.GeofenceLocationReceiver"
+      android:exported="false" />
+    <receiver
+      android:name="test.invalid.wisetracker.SignificantLocationReceiver"
+      android:exported="false" />
+    <receiver
+      android:name="test.invalid.wisetracker.TrackingAlarmReceiver"
+      android:exported="false" />
+    <!-- Not exported: the system delivers BOOT_COMPLETED and MY_PACKAGE_REPLACED to a non-exported receiver of the app itself, as it does for WorkManager's own boot receiver. -->
+    <receiver
+      android:name="test.invalid.wisetracker.BootReceiver"
+      android:exported="false">
+      <intent-filter>
+        <action android:name="android.intent.action.BOOT_COMPLETED" />
+        <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+      </intent-filter>
+    </receiver>
+  </application>
+</manifest>

@@ -1,0 +1,62 @@
+{
+  "name": "Location Services coming back on after the time limit ends the journey and never turns tracking on",
+  "steps": [
+    {
+      "command": "start",
+      "args": {
+        "id": "j1",
+        "owner": "u1",
+        "timeLimitMs": 3600000,
+        "maxLimitMs": 43200000,
+        "accessLevel": "always",
+        "timeSource": "development"
+      },
+      "ports": {
+        "clockMs": 1000
+      },
+      "expect": {
+        "result": {
+          "ok": true
+        }
+      }
+    },
+    {
+      "command": "onLocationServices",
+      "args": {
+        "on": false
+      },
+      "ports": {
+        "clockMs": 2000
+      },
+      "expect": {
+        "result": {
+          "ok": true,
+          "state": {
+            "status": "paused"
+          }
+        }
+      }
+    },
+    {
+      "command": "onLocationServices",
+      "args": {
+        "on": true
+      },
+      "ports": {
+        "clockMs": 4000000
+      },
+      "expect": {
+        "result": {
+          "ok": true,
+          "state": {
+            "status": "ended",
+            "endReason": "timeLimit"
+          }
+        },
+        "calls": ["stopTracking", "save:ended"],
+        "tracking": "off",
+        "stored": "ended"
+      }
+    }
+  ]
+}

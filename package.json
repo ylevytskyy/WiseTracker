@@ -1,0 +1,25 @@
+{
+  "name": "wisetracker-workspace",
+  "private": true,
+  "license": "AGPL-3.0-only",
+  "workspaces": [
+    "packages/*",
+    "server",
+    "example",
+    "family-demo"
+  ],
+  "scripts": {
+    "typecheck": "npm run typecheck --workspaces --if-present",
+    "lint": "npm run lint --workspaces --if-present",
+    "test": "npm run test --workspace wisetracker",
+    "check": "bash scripts/check.sh"
+  },
+  "overrides": {
+    "engine.io-client": {
+      "ws": ">=8.23.1"
+    }
+  },
+  "devDependencies": {
+    "prettier": "^3.10.1"
+  }
+}

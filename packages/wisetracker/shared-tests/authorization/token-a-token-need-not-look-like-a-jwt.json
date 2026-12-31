@@ -1,0 +1,17 @@
+{
+  "name": "extractTokens: a token need not look like a JWT",
+  "input": {
+    "function": "extractTokens",
+    "args": [
+      {
+        "body": "{\"token\": \"abc\"}",
+        "nowSeconds": 1700000000
+      }
+    ]
+  },
+  "expected": {
+    "accessToken": "abc",
+    "refreshToken": null,
+    "expiresAt": null
+  }
+}

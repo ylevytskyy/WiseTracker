@@ -1,0 +1,40 @@
+{
+  "name": "pathEvidenceFind: with no speed limit a segment takes the short way across the antimeridian, not through a geofence on the far side",
+  "input": {
+    "function": "pathEvidenceFind",
+    "args": [
+      {
+        "geofence": {
+          "lat": 0,
+          "lon": 0,
+          "radius": 100,
+          "notifyOnEntry": true,
+          "notifyOnExit": true,
+          "notifyOnDwell": false,
+          "loiteringDelayMs": 0,
+          "entryState": 0,
+          "pendingExitAtMs": null,
+          "pendingExitFix": null,
+          "dwellDueAtMs": null
+        },
+        "points": [
+          {
+            "lat": 0,
+            "lon": 170,
+            "accuracy": 10,
+            "timeMs": 9700000
+          },
+          {
+            "lat": 0,
+            "lon": -170,
+            "accuracy": 10,
+            "timeMs": 9760000
+          }
+        ],
+        "untilMs": 10000000,
+        "maxImpliedSpeedMps": 0
+      }
+    ]
+  },
+  "expected": null
+}

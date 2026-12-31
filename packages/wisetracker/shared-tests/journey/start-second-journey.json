@@ -1,0 +1,49 @@
+{
+  "name": "starting a second journey while one is active returns ALREADY_ACTIVE",
+  "steps": [
+    {
+      "command": "start",
+      "args": {
+        "id": "j1",
+        "owner": "u1",
+        "timeLimitMs": 3600000,
+        "maxLimitMs": 43200000,
+        "accessLevel": "always",
+        "timeSource": "development"
+      },
+      "expect": {
+        "result": {
+          "ok": true
+        }
+      }
+    },
+    {
+      "command": "start",
+      "args": {
+        "id": "j2",
+        "owner": "u1",
+        "timeLimitMs": 3600000,
+        "maxLimitMs": 43200000,
+        "accessLevel": "always",
+        "timeSource": "development"
+      },
+      "expect": {
+        "result": {
+          "ok": false,
+          "error": "ALREADY_ACTIVE",
+          "state": {
+            "id": "j1",
+            "needsResume": false,
+            "gaps": [],
+            "status": "active",
+            "mode": "full",
+            "offers": ["end"]
+          }
+        },
+        "calls": [],
+        "tracking": "on",
+        "stored": "active"
+      }
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "name": "extractTokens: the same key in two objects takes the first key in sorted order",
+  "input": {
+    "function": "extractTokens",
+    "args": [
+      {
+        "body": "{\"b\": {\"token\": \"from-b\"}, \"a\": {\"token\": \"from-a\"}}",
+        "nowSeconds": 1700000000
+      }
+    ]
+  },
+  "expected": {
+    "accessToken": "from-a",
+    "refreshToken": null,
+    "expiresAt": null
+  }
+}

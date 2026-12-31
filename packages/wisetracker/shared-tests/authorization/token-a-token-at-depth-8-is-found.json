@@ -1,0 +1,17 @@
+{
+  "name": "extractTokens: a token at depth 8 is found",
+  "input": {
+    "function": "extractTokens",
+    "args": [
+      {
+        "body": "{\"a\": {\"a\": {\"a\": {\"a\": {\"a\": {\"a\": {\"a\": {\"a\": {\"token\": \"depth-eight\"}}}}}}}}}",
+        "nowSeconds": 1700000000
+      }
+    ]
+  },
+  "expected": {
+    "accessToken": "depth-eight",
+    "refreshToken": null,
+    "expiresAt": null
+  }
+}

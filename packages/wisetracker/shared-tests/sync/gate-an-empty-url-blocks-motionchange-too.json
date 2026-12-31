@@ -1,0 +1,23 @@
+{
+  "name": "SyncTriggerGate: an empty URL blocks motionchange too",
+  "input": {
+    "function": "syncTriggerGate",
+    "args": [
+      {
+        "trigger": "MOTION_CHANGE",
+        "config": {
+          "url": "",
+          "autoSync": true,
+          "autoSyncThreshold": 0,
+          "disableAutoSyncOnCellular": false
+        },
+        "network": {
+          "connected": true,
+          "onWifi": true
+        },
+        "uploadableCount": 10
+      }
+    ]
+  },
+  "expected": false
+}

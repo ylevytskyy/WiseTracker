@@ -1,0 +1,51 @@
+{
+  "name": "pathEvidencePrune: equal times keep the input order",
+  "input": {
+    "function": "pathEvidencePrune",
+    "args": [
+      {
+        "points": [
+          {
+            "lat": 0.0,
+            "lon": 1.7986407274490758e-5,
+            "accuracy": 5,
+            "timeMs": 9400000
+          },
+          {
+            "lat": 0.0,
+            "lon": 8.993203637245379e-6,
+            "accuracy": 5,
+            "timeMs": 9400000
+          },
+          {
+            "lat": 0.0,
+            "lon": 0.0,
+            "accuracy": 5,
+            "timeMs": 9399999
+          }
+        ],
+        "nowMs": 10000000
+      }
+    ]
+  },
+  "expected": [
+    {
+      "lat": 0.0,
+      "lon": 0.0,
+      "accuracy": 5,
+      "timeMs": 9399999
+    },
+    {
+      "lat": 0.0,
+      "lon": 1.7986407274490758e-5,
+      "accuracy": 5,
+      "timeMs": 9400000
+    },
+    {
+      "lat": 0.0,
+      "lon": 8.993203637245379e-6,
+      "accuracy": 5,
+      "timeMs": 9400000
+    }
+  ]
+}

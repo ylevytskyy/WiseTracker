@@ -1,0 +1,20 @@
+{
+  "name": "parseRpc: addGeofences with an empty array is a command",
+  "input": {
+    "function": "parseRpc",
+    "args": [
+      {
+        "body": "{\"background_geolocation\":[[\"addGeofences\",[]]]}"
+      }
+    ]
+  },
+  "expected": {
+    "commands": [
+      {
+        "name": "addGeofences",
+        "arg": []
+      }
+    ],
+    "invalid": []
+  }
+}

@@ -1,0 +1,37 @@
+{
+  "name": "parseRpc: valid and invalid entries are separated, indexes count all entries",
+  "input": {
+    "function": "parseRpc",
+    "args": [
+      {
+        "body": "{\"background_geolocation\":[[\"start\"],[\"setOdometer\",-5],[\"nope\"],[\"destroyLocations\"],\"x\"]}"
+      }
+    ]
+  },
+  "expected": {
+    "commands": [
+      {
+        "name": "start",
+        "arg": null
+      },
+      {
+        "name": "destroyLocations",
+        "arg": null
+      }
+    ],
+    "invalid": [
+      {
+        "index": 1,
+        "name": "setOdometer"
+      },
+      {
+        "index": 2,
+        "name": null
+      },
+      {
+        "index": 4,
+        "name": null
+      }
+    ]
+  }
+}

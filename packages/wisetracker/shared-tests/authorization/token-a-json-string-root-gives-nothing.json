@@ -1,0 +1,17 @@
+{
+  "name": "extractTokens: a JSON string root gives nothing",
+  "input": {
+    "function": "extractTokens",
+    "args": [
+      {
+        "body": "\"just-a-string\"",
+        "nowSeconds": 1700000000
+      }
+    ]
+  },
+  "expected": {
+    "accessToken": null,
+    "refreshToken": null,
+    "expiresAt": null
+  }
+}

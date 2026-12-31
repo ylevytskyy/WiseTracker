@@ -1,0 +1,16 @@
+{
+  "name": "no configured headers gives only the content type",
+  "input": {
+    "function": "mergeHeaders",
+    "args": [
+      {
+        "headers": {}
+      }
+    ]
+  },
+  "expected": {
+    "headers": {
+      "Content-Type": "application/json"
+    }
+  }
+}

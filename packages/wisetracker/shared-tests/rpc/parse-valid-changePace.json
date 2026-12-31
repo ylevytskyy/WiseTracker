@@ -1,0 +1,20 @@
+{
+  "name": "parseRpc: changePace with a boolean is a command",
+  "input": {
+    "function": "parseRpc",
+    "args": [
+      {
+        "body": "{\"background_geolocation\":[[\"changePace\",true]]}"
+      }
+    ]
+  },
+  "expected": {
+    "commands": [
+      {
+        "name": "changePace",
+        "arg": true
+      }
+    ],
+    "invalid": []
+  }
+}

@@ -1,0 +1,25 @@
+{
+  "name": "dwellIsDue: not due while OUTSIDE",
+  "input": {
+    "function": "dwellIsDue",
+    "args": [
+      {
+        "geofence": {
+          "lat": 0,
+          "lon": 0,
+          "radius": 100,
+          "notifyOnEntry": true,
+          "notifyOnExit": true,
+          "notifyOnDwell": true,
+          "loiteringDelayMs": 60000,
+          "entryState": 0,
+          "pendingExitAtMs": null,
+          "pendingExitFix": null,
+          "dwellDueAtMs": 1000000
+        },
+        "nowMs": 1005000
+      }
+    ]
+  },
+  "expected": false
+}

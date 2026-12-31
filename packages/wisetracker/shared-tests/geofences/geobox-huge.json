@@ -1,0 +1,21 @@
+{
+  "name": "geoBox: a distance over a quarter of the earth covers everything",
+  "input": {
+    "function": "geoBox",
+    "args": [
+      {
+        "lat": 20,
+        "lon": 20,
+        "distance": 15000000
+      }
+    ]
+  },
+  "expected": [
+    {
+      "minLat": -90.0,
+      "maxLat": 90.0,
+      "minLon": -180.0,
+      "maxLon": 180.0
+    }
+  ]
+}

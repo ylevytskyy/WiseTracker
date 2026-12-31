@@ -1,0 +1,23 @@
+{
+  "name": "SyncTriggerGate: no connection blocks motionchange too",
+  "input": {
+    "function": "syncTriggerGate",
+    "args": [
+      {
+        "trigger": "MOTION_CHANGE",
+        "config": {
+          "url": "https://api.example.com/v1/locations",
+          "autoSync": true,
+          "autoSyncThreshold": 0,
+          "disableAutoSyncOnCellular": false
+        },
+        "network": {
+          "connected": false,
+          "onWifi": false
+        },
+        "uploadableCount": 10
+      }
+    ]
+  },
+  "expected": false
+}

@@ -1,0 +1,23 @@
+{
+  "name": "SyncTriggerGate: MOTION_CHANGE needs autoSync",
+  "input": {
+    "function": "syncTriggerGate",
+    "args": [
+      {
+        "trigger": "MOTION_CHANGE",
+        "config": {
+          "url": "https://api.example.com/v1/locations",
+          "autoSync": false,
+          "autoSyncThreshold": 0,
+          "disableAutoSyncOnCellular": false
+        },
+        "network": {
+          "connected": true,
+          "onWifi": true
+        },
+        "uploadableCount": 10
+      }
+    ]
+  },
+  "expected": false
+}

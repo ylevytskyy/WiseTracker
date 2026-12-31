@@ -1,0 +1,80 @@
+# Android notification End action, on the emulator wt_probe_36_1 (port 5556). Run it with
+# scripts/e2e-android.sh (second run). The app goes to the background, the notification shade is
+# opened and End is tapped there: the journey must end natively, with the app in the background.
+# Emulator results prove only the code path, not real background behaviour.
+appId: test.invalid.wisetracker.example
+---
+- launchApp:
+    appId: test.invalid.wisetracker.example
+    stopApp: false
+- extendedWaitUntil:
+    visible:
+      id: library-version
+    timeout: 240000
+- tapOn:
+    id: start-journey
+- assertVisible: "status: active"
+- extendedWaitUntil:
+    visible: "events: [1-9].*"
+    timeout: 60000
+- pressKey: home
+- extendedWaitUntil:
+    visible: "text that never appears"
+    timeout: 8000
+    optional: true
+# Pull the notification shade down and tap End on the journey notification. The first swipe after the
+# emulator boots sometimes does not open the shade (the notification is posted either way), so swipe again
+# while the notification is not on screen, at most 3 times.
+- repeat:
+    times: 3
+    while:
+      notVisible: "Journey in progress"
+    commands:
+      - swipe:
+          start: 50%, 1%
+          end: 50%, 60%
+      - extendedWaitUntil:
+          visible: "Journey in progress"
+          timeout: 5000
+          optional: true
+- extendedWaitUntil:
+    visible: "Journey in progress"
+    timeout: 10000
+- takeScreenshot: logs/shots/android-end-1-shade
+# The notification is collapsed: its End action shows after the expand arrow is tapped.
+- tapOn:
+    point: 89%, 47%
+- takeScreenshot: logs/shots/android-end-2-expanded
+- tapOn: "End"
+# The shade stays open after the tap; Home closes it, then the app comes back to the front.
+- pressKey: home
+- launchApp:
+    appId: test.invalid.wisetracker.example
+    stopApp: false
+- extendedWaitUntil:
+    visible:
+      id: library-version
+    timeout: 30000
+- tapOn:
+    id: refresh
+- assertVisible: "status: ended"
+- takeScreenshot: logs/shots/android-end-3-ended
+- copyTextFrom:
+    id: status-count
+- evalScript: ${output.counted = parseInt(maestro.copiedText.split(':')[1])}
+- assertTrue:
+    condition: ${output.counted >= 1}
+    label: "locations were saved before End was tapped"
+# The route is still playing; nothing more may be saved after End.
+- extendedWaitUntil:
+    visible: "text that never appears"
+    timeout: 15000
+    optional: true
+- tapOn:
+    id: refresh
+- copyTextFrom:
+    id: status-count
+- assertTrue:
+    condition: ${parseInt(maestro.copiedText.split(':')[1]) == output.counted}
+    label: "no location was saved after End"
+- assertVisible: "error: none"

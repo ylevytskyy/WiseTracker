@@ -1,0 +1,13 @@
+{
+  "name": "redactSecrets: matching is case sensitive",
+  "input": {
+    "function": "redactSecrets",
+    "args": [
+      {
+        "text": "TOK-aaa tok-AAA",
+        "secrets": ["tok-AAA"]
+      }
+    ]
+  },
+  "expected": "TOK-aaa [REDACTED]"
+}

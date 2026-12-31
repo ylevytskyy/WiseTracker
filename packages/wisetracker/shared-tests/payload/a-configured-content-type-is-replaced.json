@@ -1,0 +1,18 @@
+{
+  "name": "a configured content type is replaced",
+  "input": {
+    "function": "mergeHeaders",
+    "args": [
+      {
+        "headers": {
+          "Content-Type": "text/plain"
+        }
+      }
+    ]
+  },
+  "expected": {
+    "headers": {
+      "Content-Type": "application/json"
+    }
+  }
+}

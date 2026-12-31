@@ -1,0 +1,37 @@
+{
+  "name": "Finishing keeps nothing when the last fresh location is already saved or there is none",
+  "journey": {
+    "startedAtMs": 1000000,
+    "limitAtMs": 4600000
+  },
+  "locationSteps": [
+    {
+      "op": "finish",
+      "expect": {
+        "decision": "none"
+      }
+    },
+    {
+      "op": "fix",
+      "fix": {
+        "lat": 50,
+        "lon": 10,
+        "acc": 5,
+        "wall": 1000001000000,
+        "prot": 1000000,
+        "recv": 1001000,
+        "sim": false
+      },
+      "expect": {
+        "decision": "save",
+        "reason": "first"
+      }
+    },
+    {
+      "op": "finish",
+      "expect": {
+        "decision": "none"
+      }
+    }
+  ]
+}

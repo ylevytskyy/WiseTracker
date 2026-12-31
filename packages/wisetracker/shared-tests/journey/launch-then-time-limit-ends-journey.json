@@ -1,0 +1,79 @@
+{
+  "name": "after a new process, a tick past the time limit ends the journey",
+  "steps": [
+    {
+      "command": "start",
+      "args": {
+        "id": "j1",
+        "owner": "u1",
+        "timeLimitMs": 3600000,
+        "maxLimitMs": 43200000,
+        "accessLevel": "always",
+        "timeSource": "development"
+      },
+      "ports": {
+        "clockMs": 1000
+      },
+      "expect": {
+        "result": {
+          "ok": true
+        },
+        "stored": "active"
+      }
+    },
+    {
+      "command": "onLaunch",
+      "args": {
+        "isNewProcess": true
+      },
+      "ports": {
+        "clockMs": 9000
+      },
+      "expect": {
+        "result": {
+          "ok": true,
+          "state": {
+            "status": "needsResume"
+          }
+        },
+        "tracking": "off"
+      }
+    },
+    {
+      "command": "tick",
+      "args": {
+        "nowMs": 3600999
+      },
+      "expect": {
+        "result": {
+          "ok": true,
+          "state": {
+            "status": "needsResume"
+          }
+        },
+        "calls": [],
+        "tracking": "off"
+      }
+    },
+    {
+      "command": "tick",
+      "args": {
+        "nowMs": 3601000
+      },
+      "expect": {
+        "result": {
+          "ok": true,
+          "state": {
+            "status": "ended",
+            "endReason": "timeLimit",
+            "offers": []
+          }
+        },
+        "calls": ["stopTracking", "save:ended"],
+        "tracking": "off",
+        "key": "present",
+        "stored": "ended"
+      }
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "name": "RedirectPolicy: a query-only reference keeps the current path",
+  "input": {
+    "function": "redirectPolicy",
+    "args": [
+      {
+        "currentUrl": "https://api.example.com/p/q",
+        "status": 308,
+        "location": "?n=1",
+        "hops": 0
+      }
+    ]
+  },
+  "expected": {
+    "follow": "https://api.example.com/p/q?n=1"
+  }
+}

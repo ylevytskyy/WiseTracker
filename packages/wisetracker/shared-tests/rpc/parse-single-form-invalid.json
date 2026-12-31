@@ -1,0 +1,20 @@
+{
+  "name": "parseRpc: single-command form with an invalid command reports index 0",
+  "input": {
+    "function": "parseRpc",
+    "args": [
+      {
+        "body": "{\"background_geolocation\":[\"bogus\"]}"
+      }
+    ]
+  },
+  "expected": {
+    "commands": [],
+    "invalid": [
+      {
+        "index": 0,
+        "name": null
+      }
+    ]
+  }
+}

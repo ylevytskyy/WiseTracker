@@ -1,0 +1,20 @@
+{
+  "name": "parseRpc: uploadLog URL host only dots is invalid",
+  "input": {
+    "function": "parseRpc",
+    "args": [
+      {
+        "body": "{\"background_geolocation\":[[\"uploadLog\",\"https://.../\"]]}"
+      }
+    ]
+  },
+  "expected": {
+    "commands": [],
+    "invalid": [
+      {
+        "index": 0,
+        "name": "uploadLog"
+      }
+    ]
+  }
+}

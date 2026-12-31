@@ -1,0 +1,20 @@
+{
+  "name": "parseRpc: uploadLog with https and no host is invalid",
+  "input": {
+    "function": "parseRpc",
+    "args": [
+      {
+        "body": "{\"background_geolocation\":[[\"uploadLog\",\"https://\"]]}"
+      }
+    ]
+  },
+  "expected": {
+    "commands": [],
+    "invalid": [
+      {
+        "index": 0,
+        "name": "uploadLog"
+      }
+    ]
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "name": "parseRpc: an empty array gives no commands",
+  "input": {
+    "function": "parseRpc",
+    "args": [
+      {
+        "body": "{\"background_geolocation\":[]}"
+      }
+    ]
+  },
+  "expected": {
+    "commands": [],
+    "invalid": []
+  }
+}

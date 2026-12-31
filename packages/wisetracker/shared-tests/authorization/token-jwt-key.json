@@ -1,0 +1,17 @@
+{
+  "name": "extractTokens: jwt key",
+  "input": {
+    "function": "extractTokens",
+    "args": [
+      {
+        "body": "{\"jwt\": \"A-jwt\"}",
+        "nowSeconds": 1700000000
+      }
+    ]
+  },
+  "expected": {
+    "accessToken": "A-jwt",
+    "refreshToken": null,
+    "expiresAt": null
+  }
+}

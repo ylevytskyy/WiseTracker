@@ -1,0 +1,24 @@
+{
+  "name": "payload strings with unicode and escapes survive the round trip",
+  "input": {
+    "function": "buildUploadBody",
+    "args": [
+      {
+        "payloads": ["{\"s\":\"é😀\\n\\\"\\\\\\u0001\"}"],
+        "batch": false,
+        "rootProperty": "location",
+        "params": {
+          "p": "q\"r"
+        }
+      }
+    ]
+  },
+  "expected": {
+    "body": {
+      "location": {
+        "s": "é😀\n\"\\\u0001"
+      },
+      "p": "q\"r"
+    }
+  }
+}

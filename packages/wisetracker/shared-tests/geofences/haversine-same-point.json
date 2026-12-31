@@ -1,0 +1,15 @@
+{
+  "name": "haversine: the same point is 0 m",
+  "input": {
+    "function": "haversine",
+    "args": [
+      {
+        "lat1": 12.5,
+        "lon1": -33.25,
+        "lat2": 12.5,
+        "lon2": -33.25
+      }
+    ]
+  },
+  "expected": 0.0
+}

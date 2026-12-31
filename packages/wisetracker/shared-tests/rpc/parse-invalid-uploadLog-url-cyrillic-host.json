@@ -1,0 +1,20 @@
+{
+  "name": "parseRpc: uploadLog URL cyrillic host is invalid",
+  "input": {
+    "function": "parseRpc",
+    "args": [
+      {
+        "body": "{\"background_geolocation\":[[\"uploadLog\",\"https://\\u0430pple.com/\"]]}"
+      }
+    ]
+  },
+  "expected": {
+    "commands": [],
+    "invalid": [
+      {
+        "index": 0,
+        "name": "uploadLog"
+      }
+    ]
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "name": "extractTokens: refreshToken key",
+  "input": {
+    "function": "extractTokens",
+    "args": [
+      {
+        "body": "{\"refreshToken\": \"R-camel\"}",
+        "nowSeconds": 1700000000
+      }
+    ]
+  },
+  "expected": {
+    "accessToken": null,
+    "refreshToken": "R-camel",
+    "expiresAt": null
+  }
+}

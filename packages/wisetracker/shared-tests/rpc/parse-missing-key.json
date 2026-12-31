@@ -1,0 +1,15 @@
+{
+  "name": "parseRpc: an object without the key gives nothing",
+  "input": {
+    "function": "parseRpc",
+    "args": [
+      {
+        "body": "{\"other\":[[\"stop\"]]}"
+      }
+    ]
+  },
+  "expected": {
+    "commands": [],
+    "invalid": []
+  }
+}

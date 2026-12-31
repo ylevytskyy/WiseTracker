@@ -1,0 +1,22 @@
+{
+  "name": "single record goes under the root property",
+  "input": {
+    "function": "buildUploadBody",
+    "args": [
+      {
+        "payloads": ["{\"id\":1,\"v\":\"a\"}"],
+        "batch": false,
+        "rootProperty": "location",
+        "params": {}
+      }
+    ]
+  },
+  "expected": {
+    "body": {
+      "location": {
+        "id": 1,
+        "v": "a"
+      }
+    }
+  }
+}

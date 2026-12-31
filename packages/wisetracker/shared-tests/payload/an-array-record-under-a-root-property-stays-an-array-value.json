@@ -1,0 +1,19 @@
+{
+  "name": "an array record under a root property stays an array value",
+  "input": {
+    "function": "buildUploadBody",
+    "args": [
+      {
+        "payloads": ["[1,2]"],
+        "batch": false,
+        "rootProperty": "location",
+        "params": {}
+      }
+    ]
+  },
+  "expected": {
+    "body": {
+      "location": [1, 2]
+    }
+  }
+}

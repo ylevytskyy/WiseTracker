@@ -1,0 +1,20 @@
+{
+  "name": "parseRpc: uploadLog URL double quotes is invalid",
+  "input": {
+    "function": "parseRpc",
+    "args": [
+      {
+        "body": "{\"background_geolocation\":[[\"uploadLog\",\"https://host/\\\"x\\\"\"]]}"
+      }
+    ]
+  },
+  "expected": {
+    "commands": [],
+    "invalid": [
+      {
+        "index": 0,
+        "name": "uploadLog"
+      }
+    ]
+  }
+}

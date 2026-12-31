@@ -1,0 +1,14 @@
+# Child map: lift the preset picker into view (the swipe starts on the picker, below the map, so it scrolls the page
+# instead of panning the map) and ask for the Precise preset (a change from Balanced). The child is idle (no upload
+# yet), so the picker must show Pending.
+appId: test.invalid.wisetracker.family
+---
+- swipe:
+    start: 50%, 92%
+    end: 50%, 35%
+    duration: 600
+- tapOn:
+    id: preset-precise
+- extendedWaitUntil:
+    visible: 'Pending: Precise'
+    timeout: 15000

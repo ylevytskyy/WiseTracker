@@ -1,0 +1,28 @@
+{
+  "name": "selectGeofences: accuracy widens the search radius",
+  "input": {
+    "function": "selectGeofences",
+    "args": [
+      {
+        "location": {
+          "lat": 0,
+          "lon": 0,
+          "accuracy": 50
+        },
+        "candidates": [
+          {
+            "id": 1,
+            "latitude": 0.00926299974636274,
+            "longitude": 0,
+            "radius": 5,
+            "entryState": 0
+          }
+        ],
+        "capacity": 10,
+        "proximityRadius": 1000,
+        "maxRegisterableRadius": null
+      }
+    ]
+  },
+  "expected": [1]
+}

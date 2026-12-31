@@ -1,0 +1,42 @@
+{
+  "name": "geofenceTransition: ENTER with dwell delay above 0 and notifyOnEntry off starts the timer (timer)",
+  "input": {
+    "function": "geofenceTransition",
+    "args": [
+      {
+        "geofence": {
+          "lat": 0,
+          "lon": 0,
+          "radius": 100,
+          "notifyOnEntry": false,
+          "notifyOnExit": true,
+          "notifyOnDwell": true,
+          "loiteringDelayMs": 60000,
+          "entryState": 0,
+          "pendingExitAtMs": null,
+          "pendingExitFix": null,
+          "dwellDueAtMs": null
+        },
+        "action": "ENTER",
+        "fix": {
+          "lat": 0.0,
+          "lon": 8.993203637245379e-5,
+          "accuracy": 10,
+          "timeMs": 1000000
+        },
+        "nowMs": 1000000,
+        "dwellMode": "TIMER",
+        "visit": null
+      }
+    ]
+  },
+  "expected": {
+    "state": 1,
+    "emits": [],
+    "reject": null,
+    "pending": "KEEP",
+    "freshFix": false,
+    "dwell": "START",
+    "dwellDueAtMs": 1060000
+  }
+}

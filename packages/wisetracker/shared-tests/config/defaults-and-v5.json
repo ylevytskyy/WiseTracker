@@ -1,0 +1,129 @@
+{
+  "name": "defaults-and-v5",
+  "configCases": [
+    {
+      "id": "ios-defaults",
+      "platform": "ios",
+      "reset": true,
+      "initial": null,
+      "incoming": {},
+      "expect": {
+        "values": {
+          "geolocation.desiredAccuracy": 10,
+          "geolocation.distanceFilter": 10,
+          "geolocation.stationaryRadius": 25,
+          "geolocation.fastestLocationUpdateInterval": -1,
+          "geolocation.locationTimeout": 60,
+          "geolocation.geofenceProximityRadius": 2000,
+          "geolocation.pausesLocationUpdatesAutomatically": true,
+          "geolocation.filter.policy": "Conservative",
+          "activity.stopTimeout": 5,
+          "activity.stopDetectionDelay": 0,
+          "activity.motionTriggerDelay": 0,
+          "activity.disableStopDetection": false,
+          "activity.stopOnStationary": false,
+          "http.autoSync": true,
+          "http.autoSyncThreshold": 0,
+          "http.batchSync": false,
+          "http.maxBatchSize": -1,
+          "http.httpRootProperty": "location",
+          "http.timeout": 60000,
+          "persistence.persistMode": "All",
+          "persistence.maxDaysToPersist": 1,
+          "persistence.maxRecordsToPersist": -1,
+          "persistence.locationsOrderDirection": "ASC",
+          "persistence.timestampFormat": "iso",
+          "app.stopOnTerminate": true,
+          "app.startOnBoot": false,
+          "app.enableHeadless": false,
+          "app.preventSuspend": false,
+          "app.heartbeatInterval": -1,
+          "logger.logLevel": "Off",
+          "logger.logMaxDays": 3
+        },
+        "warningsCount": 0
+      }
+    },
+    {
+      "id": "android-defaults",
+      "platform": "android",
+      "reset": true,
+      "initial": null,
+      "incoming": {},
+      "expect": {
+        "values": {
+          "geolocation.geofenceProximityRadius": 1000,
+          "geolocation.fastestLocationUpdateInterval": -1,
+          "geolocation.filter.policy": "Conservative",
+          "app.heartbeatInterval": -1,
+          "logger.logLevel": "Off"
+        },
+        "warningsCount": 0
+      }
+    },
+    {
+      "id": "android-prevent-suspend-keeps-heartbeat-off",
+      "platform": "android",
+      "reset": true,
+      "initial": null,
+      "incoming": {
+        "app": {
+          "preventSuspend": true
+        }
+      },
+      "expect": {
+        "values": {
+          "app.preventSuspend": true,
+          "app.heartbeatInterval": -1
+        },
+        "warningsCount": 0
+      }
+    },
+    {
+      "id": "v5-compound-groups",
+      "platform": "ios",
+      "reset": true,
+      "initial": null,
+      "incoming": {
+        "geolocation": {
+          "distanceFilter": 25,
+          "geofenceProximityRadius": 3500
+        },
+        "http": {
+          "url": "https://example.invalid/locations",
+          "autoSync": false,
+          "batchSync": true,
+          "maxBatchSize": 50
+        },
+        "persistence": {
+          "persistMode": "Location",
+          "maxDaysToPersist": 7,
+          "maxRecordsToPersist": 500
+        },
+        "app": {
+          "preventSuspend": true
+        },
+        "logger": {
+          "logLevel": "Verbose"
+        }
+      },
+      "expect": {
+        "values": {
+          "geolocation.distanceFilter": 25,
+          "geolocation.geofenceProximityRadius": 3500,
+          "http.url": "https://example.invalid/locations",
+          "http.autoSync": false,
+          "http.batchSync": true,
+          "http.maxBatchSize": 50,
+          "persistence.persistMode": "Location",
+          "persistence.maxDaysToPersist": 7,
+          "persistence.maxRecordsToPersist": 500,
+          "app.preventSuspend": true,
+          "app.heartbeatInterval": 60,
+          "logger.logLevel": "Verbose"
+        },
+        "warningsCount": 0
+      }
+    }
+  ]
+}

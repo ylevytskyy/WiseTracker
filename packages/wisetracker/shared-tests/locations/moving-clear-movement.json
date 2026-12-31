@@ -1,0 +1,57 @@
+{
+  "name": "Clear movement past the accuracy keeps the phone moving",
+  "journey": {
+    "startedAtMs": 1000000,
+    "limitAtMs": 4600000
+  },
+  "locationSteps": [
+    {
+      "op": "fix",
+      "fix": {
+        "lat": 50,
+        "lon": 10,
+        "acc": 5,
+        "wall": 1000001000000,
+        "prot": 1000000,
+        "recv": 1001000,
+        "sim": false
+      },
+      "expect": {
+        "decision": "save",
+        "reason": "first"
+      }
+    },
+    {
+      "op": "fix",
+      "fix": {
+        "lat": 50.0004,
+        "lon": 10,
+        "acc": 5,
+        "wall": 1000001010000,
+        "prot": 1010000,
+        "recv": 1011000,
+        "sim": false
+      },
+      "expect": {
+        "decision": "save",
+        "reason": "moved"
+      }
+    },
+    {
+      "op": "fix",
+      "fix": {
+        "lat": 50.0004,
+        "lon": 10,
+        "acc": 5,
+        "wall": 1000001300000,
+        "prot": 1300000,
+        "recv": 1301000,
+        "sim": false
+      },
+      "expect": {
+        "decision": "skip",
+        "movement": "moving"
+      }
+    }
+  ]
+}

@@ -1,0 +1,19 @@
+{
+  "name": "geofenceTrigger: an invalid fix latitude never triggers",
+  "input": {
+    "function": "geofenceTrigger",
+    "args": [
+      {
+        "last": null,
+        "fix": {
+          "lat": 91,
+          "lon": 0,
+          "accuracy": 10,
+          "monotonicMs": 5
+        },
+        "proximityRadius": 1000
+      }
+    ]
+  },
+  "expected": false
+}

@@ -1,0 +1,124 @@
+{
+  "name": "A still phone is moving again when a fresh location clearly shows 30 m",
+  "journey": {
+    "startedAtMs": 1000000,
+    "limitAtMs": 4600000
+  },
+  "locationSteps": [
+    {
+      "op": "fix",
+      "fix": {
+        "lat": 50,
+        "lon": 10,
+        "acc": 5,
+        "wall": 1000001000000,
+        "prot": 1000000,
+        "recv": 1001000,
+        "sim": false
+      },
+      "expect": {
+        "decision": "save",
+        "reason": "first",
+        "movement": "moving"
+      }
+    },
+    {
+      "op": "fix",
+      "fix": {
+        "lat": 50,
+        "lon": 10,
+        "acc": 5,
+        "wall": 1000001060000,
+        "prot": 1060000,
+        "recv": 1061000,
+        "sim": false
+      },
+      "expect": {
+        "decision": "skip",
+        "movement": "moving"
+      }
+    },
+    {
+      "op": "fix",
+      "fix": {
+        "lat": 50,
+        "lon": 10,
+        "acc": 5,
+        "wall": 1000001240000,
+        "prot": 1240000,
+        "recv": 1241000,
+        "sim": false
+      },
+      "expect": {
+        "decision": "skip",
+        "movement": "moving"
+      }
+    },
+    {
+      "op": "fix",
+      "fix": {
+        "lat": 50,
+        "lon": 10,
+        "acc": 5,
+        "wall": 1000001299000,
+        "prot": 1299000,
+        "recv": 1300000,
+        "sim": false
+      },
+      "expect": {
+        "decision": "skip",
+        "movement": "moving"
+      }
+    },
+    {
+      "op": "fix",
+      "fix": {
+        "lat": 50,
+        "lon": 10,
+        "acc": 5,
+        "wall": 1000001300000,
+        "prot": 1300000,
+        "recv": 1301000,
+        "sim": false
+      },
+      "expect": {
+        "decision": "save",
+        "reason": "stillInterval",
+        "movement": "still"
+      }
+    },
+    {
+      "op": "fix",
+      "fix": {
+        "lat": 50.0001,
+        "lon": 10,
+        "acc": 5,
+        "wall": 1000001320000,
+        "prot": 1320000,
+        "recv": 1321000,
+        "sim": false
+      },
+      "expect": {
+        "decision": "skip",
+        "movement": "still"
+      }
+    },
+    {
+      "op": "fix",
+      "fix": {
+        "lat": 50.0005,
+        "lon": 10,
+        "acc": 5,
+        "wall": 1000001330000,
+        "prot": 1330000,
+        "recv": 1331000,
+        "sim": false
+      },
+      "expect": {
+        "decision": "save",
+        "reason": "moved",
+        "movement": "moving"
+      }
+    }
+  ]
+}

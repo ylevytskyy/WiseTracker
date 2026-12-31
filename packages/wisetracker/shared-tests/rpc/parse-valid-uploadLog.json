@@ -1,0 +1,20 @@
+{
+  "name": "parseRpc: uploadLog with an absolute https URL is a command",
+  "input": {
+    "function": "parseRpc",
+    "args": [
+      {
+        "body": "{\"background_geolocation\":[[\"uploadLog\",\"https://logs.example.com/up?x=1\"]]}"
+      }
+    ]
+  },
+  "expected": {
+    "commands": [
+      {
+        "name": "uploadLog",
+        "arg": "https://logs.example.com/up?x=1"
+      }
+    ],
+    "invalid": []
+  }
+}

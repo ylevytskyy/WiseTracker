@@ -1,0 +1,20 @@
+{
+  "name": "parseRpc: uploadLog with an http URL is invalid",
+  "input": {
+    "function": "parseRpc",
+    "args": [
+      {
+        "body": "{\"background_geolocation\":[[\"uploadLog\",\"http://logs.example.com/up\"]]}"
+      }
+    ]
+  },
+  "expected": {
+    "commands": [],
+    "invalid": [
+      {
+        "index": 0,
+        "name": "uploadLog"
+      }
+    ]
+  }
+}

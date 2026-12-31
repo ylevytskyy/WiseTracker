@@ -1,0 +1,17 @@
+{
+  "name": "extractTokens: an empty body gives nothing",
+  "input": {
+    "function": "extractTokens",
+    "args": [
+      {
+        "body": "",
+        "nowSeconds": 1700000000
+      }
+    ]
+  },
+  "expected": {
+    "accessToken": null,
+    "refreshToken": null,
+    "expiresAt": null
+  }
+}

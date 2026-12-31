@@ -1,0 +1,200 @@
+{
+  "name": "Logger redaction: every line is masked before it is stored",
+  "redactionCases": [
+    {
+      "name": "an Authorization header is masked",
+      "input": "send Authorization: Bearer abc123def456ghi",
+      "expected": "send Authorization: [redacted]"
+    },
+    {
+      "name": "the header name is matched in any letter case",
+      "input": "authorization=Bearer abc123def456",
+      "expected": "authorization=[redacted]"
+    },
+    {
+      "name": "a Basic credential is masked",
+      "input": "Authorization: Basic dXNlcjpwYXNz",
+      "expected": "Authorization: [redacted]"
+    },
+    {
+      "name": "a JSON header object is masked",
+      "input": "{\"Authorization\":\"Bearer abc123def456\",\"Accept\":\"json\"}",
+      "expected": "{\"Authorization\":\"[redacted]\",\"Accept\":\"json\"}"
+    },
+    {
+      "name": "other auth headers are masked",
+      "input": "X-Api-Key: k_9f8e7d6c5b4a and x-auth-token=tok123456",
+      "expected": "X-Api-Key: [redacted] and x-auth-token=[redacted]"
+    },
+    {
+      "name": "a cookie header is masked to the end of the line",
+      "input": "Cookie: sid=abc123; theme=dark",
+      "expected": "Cookie: [redacted]"
+    },
+    {
+      "name": "a bearer token outside a header is masked",
+      "input": "retry with Bearer eyabc.def-123_456 now",
+      "expected": "retry with Bearer [redacted] now"
+    },
+    {
+      "name": "an access token value is masked",
+      "input": "refreshed accessToken=abc123XYZ expires=3600",
+      "expected": "refreshed accessToken=[redacted] expires=3600"
+    },
+    {
+      "name": "a refresh token in a form body is masked",
+      "input": "grant_type=refresh_token&refresh_token=r3fr3sh&client_id=app",
+      "expected": "grant_type=refresh_token&refresh_token=[redacted]&client_id=app"
+    },
+    {
+      "name": "a quoted token in JSON is masked",
+      "input": "{\"access_token\":\"abc.def\",\"expires_in\":3600}",
+      "expected": "{\"access_token\":[redacted],\"expires_in\":3600}"
+    },
+    {
+      "name": "a refresh body is masked to the end of the line",
+      "input": "refreshPayload={\"refresh_token\":\"r1\",\"x\":\"y\"} done",
+      "expected": "refreshPayload=[redacted]"
+    },
+    {
+      "name": "a password and a secret are masked",
+      "input": "login password=hunter2 clientSecret=s3cr3t",
+      "expected": "login password=[redacted] clientSecret=[redacted]"
+    },
+    {
+      "name": "a JWT is masked",
+      "input": "got eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiIxMjM0NSJ9.c2lnbmF0dXJl ok",
+      "expected": "got [redacted] ok"
+    },
+    {
+      "name": "a long opaque value is masked",
+      "input": "key 3f8a9c1d5e7b2a4c6d8e0f1a3b5c7d9e done",
+      "expected": "key [redacted] done"
+    },
+    {
+      "name": "a UUID is kept",
+      "input": "session 123e4567-e89b-12d3-a456-426614174000 started",
+      "expected": "session 123e4567-e89b-12d3-a456-426614174000 started"
+    },
+    {
+      "name": "a URL keeps its host and path but loses the query and the user info",
+      "input": "POST https://user:pw@api.example.test/v1/loc?sig=abc&x=1 failed",
+      "expected": "POST https://api.example.test/v1/loc?[redacted] failed"
+    },
+    {
+      "name": "a latitude and longitude pair is dropped",
+      "input": "fix at 50.45012, 30.52342 accepted",
+      "expected": "fix at [coords] accepted"
+    },
+    {
+      "name": "a negative pair in parentheses is dropped",
+      "input": "anchor (-33.868820,151.209296)",
+      "expected": "anchor ([coords])"
+    },
+    {
+      "name": "named latitude and longitude values are masked",
+      "input": "lat=50.4501 lng=30.5234 acc=12",
+      "expected": "lat=[redacted] lng=[redacted] acc=12"
+    },
+    {
+      "name": "JSON coordinates are masked",
+      "input": "{\"latitude\":50.4501,\"longitude\":30.5234,\"accuracy\":9}",
+      "expected": "{\"latitude\":[redacted],\"longitude\":[redacted],\"accuracy\":9}"
+    },
+    {
+      "name": "distances, accuracies, counts and statuses are kept",
+      "input": "exitVerify verdict=outside dist=656m acc=10m count=3 status=401 code=401",
+      "expected": "exitVerify verdict=outside dist=656m acc=10m count=3 status=401 code=401"
+    },
+    {
+      "name": "an ordinary decision line is kept",
+      "input": "motion stationary->tracking reason=regionExit",
+      "expected": "motion stationary->tracking reason=regionExit"
+    },
+    {
+      "name": "a count named tokens is kept",
+      "input": "uploaded tokens=3 of 10",
+      "expected": "uploaded tokens=3 of 10"
+    },
+    {
+      "name": "a quoted JSON latitude and longitude are masked",
+      "input": "{\"lat\":\"37.774929\",\"lng\":\"-122.419416\"}",
+      "expected": "{\"lat\":[redacted],\"lng\":[redacted]}"
+    },
+    {
+      "name": "a latitude and longitude named with a space are masked",
+      "input": "lat 37.774929 lng -122.419416",
+      "expected": "lat [redacted] lng [redacted]"
+    },
+    {
+      "name": "a pair separated only by a space is dropped",
+      "input": "pos 37.774929 -122.419416 ok",
+      "expected": "pos [coords] ok"
+    },
+    {
+      "name": "a signed named latitude is masked",
+      "input": "latitude=+37.774929",
+      "expected": "latitude=[redacted]"
+    },
+    {
+      "name": "a pair separated by a semicolon is dropped",
+      "input": "at 37.774929;-122.419416",
+      "expected": "at [coords]"
+    },
+    {
+      "name": "a percent-encoded named coordinate is masked",
+      "input": "lat%3D37.774929&lng%3D-122.419416",
+      "expected": "lat%3D[redacted]&lng%3D[redacted]"
+    },
+    {
+      "name": "a JSON-escaped access token is masked",
+      "input": "{\\\"accessToken\\\":\\\"abcd1234\\\"}",
+      "expected": "{\\\"accessToken\\\":[redacted]}"
+    },
+    {
+      "name": "an api-key with a hyphen is masked",
+      "input": "{\"api-key\":\"k1\"}",
+      "expected": "{\"api-key\":[redacted]}"
+    },
+    {
+      "name": "a percent-encoded token value stops at the encoded ampersand",
+      "input": "access_token%3Dshorttok%26x%3D1",
+      "expected": "access_token%3D[redacted]%26x%3D1"
+    },
+    {
+      "name": "a bare signature parameter is masked",
+      "input": "sig=abc%2Bdef%2F123&se=2030",
+      "expected": "sig=[redacted]&se=2030"
+    },
+    {
+      "name": "a short bearer token is masked",
+      "input": "Bearer abc",
+      "expected": "Bearer [redacted]"
+    },
+    {
+      "name": "a pass value is masked",
+      "input": "login pass=hunter2 ok",
+      "expected": "login pass=[redacted] ok"
+    },
+    {
+      "name": "the user info of a websocket URL is removed",
+      "input": "connect wss://user:pw@host/stream failed",
+      "expected": "connect wss://host/stream failed"
+    },
+    {
+      "name": "a websocket URL loses its query",
+      "input": "connect wss://host/stream?ticket=abc failed",
+      "expected": "connect wss://host/stream?[redacted] failed"
+    },
+    {
+      "name": "ordinary decimals, words that end in pass or sig, and a lone lat are kept",
+      "input": "step 12.345 5.678 bypass=1 design=2 assign=4 long 30 s lat 5 dist=1234.567m",
+      "expected": "step 12.345 5.678 bypass=1 design=2 assign=4 long 30 s lat 5 dist=1234.567m"
+    },
+    {
+      "name": "masking twice gives the same text",
+      "input": "Authorization: [redacted] refresh_token=[redacted]",
+      "expected": "Authorization: [redacted] refresh_token=[redacted]"
+    }
+  ]
+}

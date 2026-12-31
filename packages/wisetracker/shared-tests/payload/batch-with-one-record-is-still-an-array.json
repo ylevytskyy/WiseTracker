@@ -1,0 +1,24 @@
+{
+  "name": "batch with one record is still an array",
+  "input": {
+    "function": "buildUploadBody",
+    "args": [
+      {
+        "payloads": ["{\"id\":1,\"v\":\"a\"}"],
+        "batch": true,
+        "rootProperty": "location",
+        "params": {}
+      }
+    ]
+  },
+  "expected": {
+    "body": {
+      "location": [
+        {
+          "id": 1,
+          "v": "a"
+        }
+      ]
+    }
+  }
+}

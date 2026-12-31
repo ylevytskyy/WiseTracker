@@ -1,0 +1,13 @@
+{
+  "name": "redactSecrets: the whole value goes and not a prefix",
+  "input": {
+    "function": "redactSecrets",
+    "args": [
+      {
+        "text": "Authorization: Bearer tok-AAA-long-value",
+        "secrets": ["tok-AAA-long-value"]
+      }
+    ]
+  },
+  "expected": "Authorization: Bearer [REDACTED]"
+}

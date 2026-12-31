@@ -1,0 +1,17 @@
+{
+  "name": "extractTokens: id_token key",
+  "input": {
+    "function": "extractTokens",
+    "args": [
+      {
+        "body": "{\"id_token\": \"A-id\"}",
+        "nowSeconds": 1700000000
+      }
+    ]
+  },
+  "expected": {
+    "accessToken": "A-id",
+    "refreshToken": null,
+    "expiresAt": null
+  }
+}

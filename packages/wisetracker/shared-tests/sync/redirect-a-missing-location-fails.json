@@ -1,0 +1,17 @@
+{
+  "name": "RedirectPolicy: a missing Location fails",
+  "input": {
+    "function": "redirectPolicy",
+    "args": [
+      {
+        "currentUrl": "https://api.example.com/v1/locations",
+        "status": 307,
+        "location": null,
+        "hops": 0
+      }
+    ]
+  },
+  "expected": {
+    "fail": true
+  }
+}

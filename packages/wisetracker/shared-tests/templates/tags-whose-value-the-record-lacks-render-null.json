@@ -1,0 +1,46 @@
+{
+  "name": "tags whose value the record lacks render null",
+  "input": {
+    "function": "renderPayload",
+    "args": [
+      {
+        "source": "TRACKING",
+        "record": {
+          "uuid": "u-1",
+          "timestamp": "2026-01-02T03:04:05.678Z",
+          "is_moving": true,
+          "odometer": 1234.5,
+          "mock": false,
+          "coords": {
+            "latitude": 50.25,
+            "longitude": 30.5,
+            "accuracy": 5
+          },
+          "geofence": {
+            "identifier": "home",
+            "action": "ENTER"
+          },
+          "extras": {}
+        },
+        "extras": {},
+        "template": "{\"a\":<%= activity.type %>,\"c\":<%= activity.confidence %>,\"b\":<%= battery.level %>,\"ch\":<%= battery.is_charging %>,\"m\":<%= timestampMeta %>,\"e\":<%= event %>,\"alt\":<%= altitude %>,\"aa\":<%= altitude_accuracy %>,\"s\":<%= speed %>,\"h\":<%= heading %>}",
+        "geofenceTemplate": "",
+        "timestampFormat": "iso"
+      }
+    ]
+  },
+  "expected": {
+    "payload": {
+      "a": null,
+      "c": null,
+      "b": null,
+      "ch": null,
+      "m": null,
+      "e": null,
+      "alt": null,
+      "aa": null,
+      "s": null,
+      "h": null
+    }
+  }
+}

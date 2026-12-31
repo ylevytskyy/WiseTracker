@@ -1,0 +1,12 @@
+{
+  "name": "dwellKeepUpdates: no geofences",
+  "input": {
+    "function": "dwellKeepUpdates",
+    "args": [
+      {
+        "geofences": []
+      }
+    ]
+  },
+  "expected": false
+}

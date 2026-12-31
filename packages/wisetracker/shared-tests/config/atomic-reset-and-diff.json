@@ -1,0 +1,74 @@
+{
+  "name": "atomic-reset-and-diff",
+  "configCases": [
+    {
+      "id": "reset-true-replaces-prior-overrides-in-one-commit",
+      "platform": "ios",
+      "reset": true,
+      "initial": {
+        "geolocation": { "distanceFilter": 40 },
+        "http": { "url": "https://old.invalid/a", "autoSync": false },
+        "persistence": { "maxRecordsToPersist": 100 }
+      },
+      "incoming": {
+        "http": { "url": "https://new.invalid/b" }
+      },
+      "expect": {
+        "values": {
+          "geolocation.distanceFilter": 10,
+          "http.url": "https://new.invalid/b",
+          "http.autoSync": true,
+          "persistence.maxRecordsToPersist": -1
+        },
+        "changedKeys": [
+          "geolocation.distanceFilter",
+          "http.autoSync",
+          "http.url",
+          "persistence.maxRecordsToPersist"
+        ],
+        "warningsCount": 0
+      }
+    },
+    {
+      "id": "reset-false-merges-and-diffs-only-modified-keys",
+      "platform": "android",
+      "reset": false,
+      "initial": {
+        "geolocation": { "distanceFilter": 40 },
+        "http": { "url": "https://old.invalid/a", "autoSync": false }
+      },
+      "incoming": {
+        "http": { "autoSync": true },
+        "persistence": { "maxDaysToPersist": 5 }
+      },
+      "expect": {
+        "values": {
+          "geolocation.distanceFilter": 40,
+          "http.url": "https://old.invalid/a",
+          "http.autoSync": true,
+          "persistence.maxDaysToPersist": 5
+        },
+        "changedKeys": ["http.autoSync", "persistence.maxDaysToPersist"],
+        "warningsCount": 0
+      }
+    },
+    {
+      "id": "noop-merge-emits-no-changed-keys",
+      "platform": "ios",
+      "reset": false,
+      "initial": {
+        "geolocation": { "distanceFilter": 25 }
+      },
+      "incoming": {
+        "distanceFilter": 25
+      },
+      "expect": {
+        "values": {
+          "geolocation.distanceFilter": 25
+        },
+        "changedKeys": [],
+        "warningsCount": 0
+      }
+    }
+  ]
+}

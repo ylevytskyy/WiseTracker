@@ -1,0 +1,20 @@
+{
+  "name": "applyAuthHeader: an empty token adds nothing",
+  "input": {
+    "function": "applyAuthHeader",
+    "args": [
+      {
+        "headers": {
+          "X-Id": "7"
+        },
+        "strategy": "JWT",
+        "accessToken": ""
+      }
+    ]
+  },
+  "expected": {
+    "headers": {
+      "X-Id": "7"
+    }
+  }
+}

@@ -1,0 +1,20 @@
+{
+  "name": "parseRpc: changePace with a string is invalid",
+  "input": {
+    "function": "parseRpc",
+    "args": [
+      {
+        "body": "{\"background_geolocation\":[[\"changePace\",\"true\"]]}"
+      }
+    ]
+  },
+  "expected": {
+    "commands": [],
+    "invalid": [
+      {
+        "index": 0,
+        "name": "changePace"
+      }
+    ]
+  }
+}

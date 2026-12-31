@@ -1,0 +1,56 @@
+{
+  "name": "Moving keeps a fix 30 m from the last saved and skips one 29.99 m away (within 0.01 m)",
+  "journey": {
+    "startedAtMs": 1000000,
+    "limitAtMs": 4600000
+  },
+  "locationSteps": [
+    {
+      "op": "fix",
+      "fix": {
+        "lat": 50,
+        "lon": 10,
+        "acc": 5,
+        "wall": 1000001000000,
+        "prot": 1000000,
+        "recv": 1001000,
+        "sim": false
+      },
+      "expect": {
+        "decision": "save",
+        "reason": "first"
+      }
+    },
+    {
+      "op": "fix",
+      "fix": {
+        "lat": 50.00026970617708,
+        "lon": 10,
+        "acc": 5,
+        "wall": 1000001010000,
+        "prot": 1010000,
+        "recv": 1011000,
+        "sim": false
+      },
+      "expect": {
+        "decision": "skip"
+      }
+    },
+    {
+      "op": "fix",
+      "fix": {
+        "lat": 50.00026988604115,
+        "lon": 10,
+        "acc": 5,
+        "wall": 1000001020000,
+        "prot": 1020000,
+        "recv": 1021000,
+        "sim": false
+      },
+      "expect": {
+        "decision": "save",
+        "reason": "moved"
+      }
+    }
+  ]
+}

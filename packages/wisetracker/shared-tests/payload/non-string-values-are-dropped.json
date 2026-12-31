@@ -1,0 +1,26 @@
+{
+  "name": "non-string values are dropped",
+  "input": {
+    "function": "mergeHeaders",
+    "args": [
+      {
+        "headers": {
+          "A": 1,
+          "B": true,
+          "C": null,
+          "D": {
+            "x": "y"
+          },
+          "E": ["z"],
+          "F": "ok"
+        }
+      }
+    ]
+  },
+  "expected": {
+    "headers": {
+      "Content-Type": "application/json",
+      "F": "ok"
+    }
+  }
+}

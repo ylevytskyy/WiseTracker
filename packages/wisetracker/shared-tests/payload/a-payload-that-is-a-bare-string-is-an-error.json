@@ -1,0 +1,17 @@
+{
+  "name": "a payload that is a bare string is an error",
+  "input": {
+    "function": "buildUploadBody",
+    "args": [
+      {
+        "payloads": ["\"x\""],
+        "batch": false,
+        "rootProperty": "location",
+        "params": {}
+      }
+    ]
+  },
+  "expected": {
+    "errorCode": "INVALID_PAYLOAD"
+  }
+}

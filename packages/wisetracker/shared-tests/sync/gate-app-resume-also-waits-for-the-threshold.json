@@ -1,0 +1,23 @@
+{
+  "name": "SyncTriggerGate: APP_RESUME also waits for the threshold",
+  "input": {
+    "function": "syncTriggerGate",
+    "args": [
+      {
+        "trigger": "APP_RESUME",
+        "config": {
+          "url": "https://api.example.com/v1/locations",
+          "autoSync": true,
+          "autoSyncThreshold": 5,
+          "disableAutoSyncOnCellular": false
+        },
+        "network": {
+          "connected": true,
+          "onWifi": true
+        },
+        "uploadableCount": 4
+      }
+    ]
+  },
+  "expected": false
+}

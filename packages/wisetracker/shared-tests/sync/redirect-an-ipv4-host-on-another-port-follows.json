@@ -1,0 +1,17 @@
+{
+  "name": "RedirectPolicy: an IPv4 host on another port follows",
+  "input": {
+    "function": "redirectPolicy",
+    "args": [
+      {
+        "currentUrl": "http://127.0.0.1:8080/a",
+        "status": 307,
+        "location": "http://127.0.0.1:9090/b",
+        "hops": 0
+      }
+    ]
+  },
+  "expected": {
+    "follow": "http://127.0.0.1:9090/b"
+  }
+}

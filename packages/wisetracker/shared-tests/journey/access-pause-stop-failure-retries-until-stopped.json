@@ -1,0 +1,125 @@
+{
+  "name": "a pause whose tracking stop fails is reported and the stop is retried on every later event and tick",
+  "steps": [
+    {
+      "command": "start",
+      "args": {
+        "id": "j1",
+        "owner": "u1",
+        "timeLimitMs": 3600000,
+        "maxLimitMs": 43200000,
+        "accessLevel": "always",
+        "timeSource": "development"
+      },
+      "ports": {
+        "clockMs": 1000
+      },
+      "expect": {
+        "result": {
+          "ok": true
+        },
+        "stored": "active"
+      }
+    },
+    {
+      "command": "onAccessChanged",
+      "args": {
+        "level": "none"
+      },
+      "ports": {
+        "clockMs": 2000,
+        "trackingStopFails": true
+      },
+      "expect": {
+        "result": {
+          "ok": true,
+          "state": {
+            "status": "paused",
+            "stopPending": true
+          }
+        },
+        "calls": ["stopTracking", "save:paused"],
+        "tracking": "on",
+        "stored": "paused"
+      }
+    },
+    {
+      "command": "onAccessChanged",
+      "args": {
+        "level": "always"
+      },
+      "expect": {
+        "result": {
+          "ok": true,
+          "state": {
+            "status": "paused",
+            "stopPending": true
+          }
+        },
+        "calls": ["stopTracking", "save:paused"],
+        "tracking": "on"
+      }
+    },
+    {
+      "command": "resume",
+      "args": {
+        "id": "j1"
+      },
+      "expect": {
+        "result": {
+          "ok": false,
+          "error": "START_FAILED",
+          "state": {
+            "status": "paused",
+            "stopPending": true
+          }
+        },
+        "calls": ["stopTracking"],
+        "tracking": "on"
+      }
+    },
+    {
+      "command": "tick",
+      "args": {
+        "nowMs": 3000
+      },
+      "ports": {
+        "trackingStopFails": false
+      },
+      "expect": {
+        "result": {
+          "ok": true,
+          "state": {
+            "status": "paused",
+            "stopPending": false
+          }
+        },
+        "calls": ["stopTracking", "save:paused"],
+        "tracking": "off",
+        "stored": "paused"
+      }
+    },
+    {
+      "command": "resume",
+      "args": {
+        "id": "j1"
+      },
+      "ports": {
+        "clockMs": 4000
+      },
+      "expect": {
+        "result": {
+          "ok": true,
+          "state": {
+            "status": "active",
+            "mode": "full",
+            "pauseReason": null
+          }
+        },
+        "calls": ["requestTracking", "save:active"],
+        "tracking": "on",
+        "trackingMode": "full"
+      }
+    }
+  ]
+}

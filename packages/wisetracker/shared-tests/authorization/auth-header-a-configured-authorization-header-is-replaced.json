@@ -1,0 +1,22 @@
+{
+  "name": "applyAuthHeader: a configured Authorization header is replaced",
+  "input": {
+    "function": "applyAuthHeader",
+    "args": [
+      {
+        "headers": {
+          "Authorization": "Basic abc",
+          "X-Id": "7"
+        },
+        "strategy": "JWT",
+        "accessToken": "tok-3"
+      }
+    ]
+  },
+  "expected": {
+    "headers": {
+      "Authorization": "Bearer tok-3",
+      "X-Id": "7"
+    }
+  }
+}

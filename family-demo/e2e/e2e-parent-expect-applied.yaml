@@ -1,0 +1,6 @@
+# Child map: the preset change reached Applied.
+appId: test.invalid.wisetracker.family
+---
+- extendedWaitUntil:
+    visible: 'Applied.*Precise'
+    timeout: 60000

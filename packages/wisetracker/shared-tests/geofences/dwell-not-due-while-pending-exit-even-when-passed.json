@@ -1,0 +1,30 @@
+{
+  "name": "dwellIsDue: not due while PENDING_EXIT even when passed",
+  "input": {
+    "function": "dwellIsDue",
+    "args": [
+      {
+        "geofence": {
+          "lat": 0,
+          "lon": 0,
+          "radius": 100,
+          "notifyOnEntry": true,
+          "notifyOnExit": true,
+          "notifyOnDwell": true,
+          "loiteringDelayMs": 60000,
+          "entryState": 2,
+          "pendingExitAtMs": 970000,
+          "pendingExitFix": {
+            "lat": 0.0,
+            "lon": 0.0009442863819107648,
+            "accuracy": 30,
+            "timeMs": 970000
+          },
+          "dwellDueAtMs": 1000000
+        },
+        "nowMs": 1005000
+      }
+    ]
+  },
+  "expected": false
+}

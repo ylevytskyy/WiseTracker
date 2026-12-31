@@ -1,0 +1,17 @@
+{
+  "name": "extractTokens: an empty token string is skipped",
+  "input": {
+    "function": "extractTokens",
+    "args": [
+      {
+        "body": "{\"accessToken\": \"\", \"token\": \"second\"}",
+        "nowSeconds": 1700000000
+      }
+    ]
+  },
+  "expected": {
+    "accessToken": "second",
+    "refreshToken": null,
+    "expiresAt": null
+  }
+}

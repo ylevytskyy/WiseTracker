@@ -1,0 +1,17 @@
+{
+  "name": "extractTokens: a higher priority key wins over a shallower lower priority key",
+  "input": {
+    "function": "extractTokens",
+    "args": [
+      {
+        "body": "{\"data\": {\"accessToken\": \"deep-high\"}, \"token\": \"shallow-low\"}",
+        "nowSeconds": 1700000000
+      }
+    ]
+  },
+  "expected": {
+    "accessToken": "deep-high",
+    "refreshToken": null,
+    "expiresAt": null
+  }
+}

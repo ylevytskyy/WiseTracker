@@ -1,0 +1,54 @@
+{
+  "name": "repeating start with the same id and details returns the existing journey without new work",
+  "steps": [
+    {
+      "command": "start",
+      "args": {
+        "id": "j1",
+        "owner": "u1",
+        "timeLimitMs": 3600000,
+        "maxLimitMs": 43200000,
+        "accessLevel": "always",
+        "timeSource": "development"
+      },
+      "ports": {
+        "clockMs": 1000
+      },
+      "expect": {
+        "result": {
+          "ok": true
+        }
+      }
+    },
+    {
+      "command": "start",
+      "args": {
+        "id": "j1",
+        "owner": "u1",
+        "timeLimitMs": 3600000,
+        "maxLimitMs": 43200000,
+        "accessLevel": "always",
+        "timeSource": "development"
+      },
+      "ports": {
+        "clockMs": 2000
+      },
+      "expect": {
+        "result": {
+          "ok": true,
+          "state": {
+            "id": "j1",
+            "needsResume": false,
+            "gaps": [],
+            "status": "active",
+            "mode": "full",
+            "offers": ["end"]
+          }
+        },
+        "calls": [],
+        "tracking": "on",
+        "stored": "active"
+      }
+    }
+  ]
+}

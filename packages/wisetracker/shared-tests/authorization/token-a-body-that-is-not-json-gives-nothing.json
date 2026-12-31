@@ -1,0 +1,17 @@
+{
+  "name": "extractTokens: a body that is not JSON gives nothing",
+  "input": {
+    "function": "extractTokens",
+    "args": [
+      {
+        "body": "not json",
+        "nowSeconds": 1700000000
+      }
+    ]
+  },
+  "expected": {
+    "accessToken": null,
+    "refreshToken": null,
+    "expiresAt": null
+  }
+}

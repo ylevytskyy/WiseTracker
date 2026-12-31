@@ -1,0 +1,38 @@
+{
+  "name": "a speed of 2^-44 inside quotes renders the shortest round-trip ECMAScript number text",
+  "input": {
+    "function": "renderPayload",
+    "args": [
+      {
+        "source": "TRACKING",
+        "record": {
+          "uuid": "u-1",
+          "timestamp": "2026-01-02T03:04:05.678Z",
+          "is_moving": true,
+          "odometer": 1234.5,
+          "mock": false,
+          "coords": {
+            "latitude": 50.25,
+            "longitude": 30.5,
+            "accuracy": 5,
+            "speed": 5.684341886080802e-14
+          },
+          "geofence": {
+            "identifier": "home",
+            "action": "ENTER"
+          },
+          "extras": {}
+        },
+        "extras": {},
+        "template": "{\"v\":\"<%= speed %>\"}",
+        "geofenceTemplate": "",
+        "timestampFormat": "iso"
+      }
+    ]
+  },
+  "expected": {
+    "payload": {
+      "v": "5.684341886080802e-14"
+    }
+  }
+}

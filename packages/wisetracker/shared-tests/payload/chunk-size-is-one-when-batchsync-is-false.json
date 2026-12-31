@@ -1,0 +1,8 @@
+{
+  "name": "chunk size is one when batchSync is false",
+  "input": {
+    "function": "chunkSize",
+    "args": [false, -1]
+  },
+  "expected": 1
+}

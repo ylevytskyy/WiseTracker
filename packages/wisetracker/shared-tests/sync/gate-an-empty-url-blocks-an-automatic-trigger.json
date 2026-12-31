@@ -1,0 +1,23 @@
+{
+  "name": "SyncTriggerGate: an empty URL blocks an automatic trigger",
+  "input": {
+    "function": "syncTriggerGate",
+    "args": [
+      {
+        "trigger": "NEW_RECORD",
+        "config": {
+          "url": "",
+          "autoSync": true,
+          "autoSyncThreshold": 0,
+          "disableAutoSyncOnCellular": false
+        },
+        "network": {
+          "connected": true,
+          "onWifi": true
+        },
+        "uploadableCount": 10
+      }
+    ]
+  },
+  "expected": false
+}

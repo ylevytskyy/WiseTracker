@@ -1,0 +1,248 @@
+{
+  "name": "distance-filter-elasticity",
+  "elasticityCases": [
+    {
+      "id": "published-example-7.7ms-30m-roundUp",
+      "settings": {
+        "distanceFilter": 30,
+        "disableElasticity": false,
+        "elasticityMultiplier": 1,
+        "trackingAccuracyThreshold": 100,
+        "roundingStrategy": "roundUp"
+      },
+      "steps": [
+        {
+          "op": "update",
+          "speed": 7.7,
+          "accuracy": 10,
+          "expect": { "effective": 60, "changed": true }
+        },
+        {
+          "op": "update",
+          "speed": 7.7,
+          "accuracy": 10,
+          "expect": { "effective": 60, "changed": false }
+        }
+      ]
+    },
+    {
+      "id": "published-example-7.7ms-30m-nearest",
+      "settings": {
+        "distanceFilter": 30,
+        "disableElasticity": false,
+        "elasticityMultiplier": 1,
+        "trackingAccuracyThreshold": 100,
+        "roundingStrategy": "nearest"
+      },
+      "steps": [
+        {
+          "op": "update",
+          "speed": 7.7,
+          "accuracy": 10,
+          "expect": { "effective": 60, "changed": true }
+        }
+      ]
+    },
+    {
+      "id": "published-example-27ms-50m-roundUp",
+      "settings": {
+        "distanceFilter": 50,
+        "disableElasticity": false,
+        "elasticityMultiplier": 1,
+        "trackingAccuracyThreshold": 100,
+        "roundingStrategy": "roundUp"
+      },
+      "steps": [
+        {
+          "op": "update",
+          "speed": 27,
+          "accuracy": 15,
+          "expect": { "effective": 300, "changed": true }
+        }
+      ]
+    },
+    {
+      "id": "published-example-27ms-50m-nearest",
+      "settings": {
+        "distanceFilter": 50,
+        "disableElasticity": false,
+        "elasticityMultiplier": 1,
+        "trackingAccuracyThreshold": 100,
+        "roundingStrategy": "nearest"
+      },
+      "steps": [
+        {
+          "op": "update",
+          "speed": 27,
+          "accuracy": 15,
+          "expect": { "effective": 250, "changed": true }
+        }
+      ]
+    },
+    {
+      "id": "multiplier-2-12ms-10m-roundUp-vs-nearest",
+      "settings": {
+        "distanceFilter": 10,
+        "disableElasticity": false,
+        "elasticityMultiplier": 2,
+        "trackingAccuracyThreshold": 100,
+        "roundingStrategy": "roundUp"
+      },
+      "steps": [
+        {
+          "op": "update",
+          "speed": 12,
+          "accuracy": 10,
+          "expect": { "effective": 60, "changed": true }
+        },
+        {
+          "op": "reset",
+          "settings": {
+            "distanceFilter": 10,
+            "disableElasticity": false,
+            "elasticityMultiplier": 2,
+            "trackingAccuracyThreshold": 100,
+            "roundingStrategy": "nearest"
+          },
+          "expect": { "effective": 10, "changed": true }
+        },
+        {
+          "op": "update",
+          "speed": 12,
+          "accuracy": 10,
+          "expect": { "effective": 40, "changed": true }
+        }
+      ]
+    },
+    {
+      "id": "disabled-by-flag-or-zero-multiplier-or-zero-base",
+      "settings": {
+        "distanceFilter": 25,
+        "disableElasticity": true,
+        "elasticityMultiplier": 2,
+        "trackingAccuracyThreshold": 100,
+        "roundingStrategy": "roundUp"
+      },
+      "steps": [
+        {
+          "op": "update",
+          "speed": 20,
+          "accuracy": 5,
+          "expect": { "effective": 25, "changed": false }
+        },
+        {
+          "op": "reset",
+          "settings": {
+            "distanceFilter": 25,
+            "disableElasticity": false,
+            "elasticityMultiplier": 0,
+            "trackingAccuracyThreshold": 100,
+            "roundingStrategy": "roundUp"
+          },
+          "expect": { "effective": 25, "changed": false }
+        },
+        {
+          "op": "update",
+          "speed": 20,
+          "accuracy": 5,
+          "expect": { "effective": 25, "changed": false }
+        },
+        {
+          "op": "reset",
+          "settings": {
+            "distanceFilter": 0,
+            "disableElasticity": false,
+            "elasticityMultiplier": 2,
+            "trackingAccuracyThreshold": 100,
+            "roundingStrategy": "roundUp"
+          },
+          "expect": { "effective": 0, "changed": true }
+        },
+        {
+          "op": "update",
+          "speed": 20,
+          "accuracy": 5,
+          "expect": { "effective": 0, "changed": false }
+        }
+      ]
+    },
+    {
+      "id": "zero-speed-and-fractional-multiplier-floor-at-base",
+      "settings": {
+        "distanceFilter": 20,
+        "disableElasticity": false,
+        "elasticityMultiplier": 0.5,
+        "trackingAccuracyThreshold": 100,
+        "roundingStrategy": "roundUp"
+      },
+      "steps": [
+        {
+          "op": "update",
+          "speed": 0,
+          "accuracy": 8,
+          "expect": { "effective": 20, "changed": false }
+        },
+        {
+          "op": "update",
+          "speed": 4,
+          "accuracy": 8,
+          "expect": { "effective": 20, "changed": false }
+        },
+        {
+          "op": "update",
+          "speed": 15,
+          "accuracy": 8,
+          "expect": { "effective": 30, "changed": true }
+        }
+      ]
+    },
+    {
+      "id": "invalid-speed-and-accuracy-gate-with-100m-fallback",
+      "settings": {
+        "distanceFilter": 10,
+        "disableElasticity": false,
+        "elasticityMultiplier": 1,
+        "trackingAccuracyThreshold": 0,
+        "roundingStrategy": "roundUp"
+      },
+      "steps": [
+        {
+          "op": "update",
+          "speed": 15,
+          "accuracy": 95,
+          "expect": { "effective": 30, "changed": true }
+        },
+        {
+          "op": "update",
+          "speed": 25,
+          "accuracy": 101,
+          "expect": { "effective": 30, "changed": false }
+        },
+        {
+          "op": "update",
+          "speed": -1,
+          "accuracy": 10,
+          "expect": { "effective": 30, "changed": false }
+        },
+        {
+          "op": "update",
+          "speed": "NaN",
+          "accuracy": 10,
+          "expect": { "effective": 30, "changed": false }
+        },
+        {
+          "op": "update",
+          "speed": null,
+          "accuracy": 10,
+          "expect": { "effective": 30, "changed": false }
+        },
+        {
+          "op": "update",
+          "speed": 25,
+          "accuracy": -5,
+          "expect": { "effective": 30, "changed": false }
+        }
+      ]
+    }
+  ]
+}

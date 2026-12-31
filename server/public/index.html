@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="dark light" />
+    <title>WiseTracker live map</title>
+    <link rel="icon" href="data:," />
+    <link rel="stylesheet" href="/vendor/leaflet/leaflet.css" />
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <div id="app">
+      <div id="map" role="application" aria-label="Map"></div>
+
+      <aside id="panel" aria-label="Tracker panel">
+        <div id="sheet-handle" aria-hidden="true"></div>
+        <header class="panel-head">
+          <div class="brand">
+            <span class="brand-mark" aria-hidden="true"></span>
+            <h1>WiseTracker</h1>
+          </div>
+          <div class="status" id="status" title="Connection status">
+            <span class="dot" id="status-dot" data-state="connecting"></span>
+            <span id="status-text">Connecting</span>
+          </div>
+        </header>
+
+        <div class="scroll">
+          <section class="card">
+            <label class="field-label" for="device-select">Device</label>
+            <select id="device-select" disabled></select>
+          </section>
+
+          <section class="card" id="live-card">
+            <div class="card-head">
+              <h2 id="mode-title">Live</h2>
+              <div class="card-actions">
+                <button type="button" id="live-btn" class="chip" hidden>Back to live</button>
+                <label class="switch" id="follow-wrap">
+                  <input type="checkbox" id="follow" checked />
+                  <span class="switch-track"></span>
+                  <span class="switch-label">Follow</span>
+                </label>
+              </div>
+            </div>
+            <dl class="readouts" id="readouts">
+              <div>
+                <dt>Speed</dt>
+                <dd id="r-speed">&mdash;</dd>
+              </div>
+              <div>
+                <dt>Accuracy</dt>
+                <dd id="r-accuracy">&mdash;</dd>
+              </div>
+              <div>
+                <dt>Heading</dt>
+                <dd id="r-heading">&mdash;</dd>
+              </div>
+              <div>
+                <dt>Updated</dt>
+                <dd id="r-age">&mdash;</dd>
+              </div>
+            </dl>
+          </section>
+
+          <section class="card" id="filter-card">
+            <label class="field-label" for="max-accuracy">Hide points worse than</label>
+            <select id="max-accuracy">
+              <option value="off">Off</option>
+              <option value="20">20 m</option>
+              <option value="50">50 m</option>
+              <option value="100">100 m</option>
+            </select>
+            <p class="muted note" id="shown-note" hidden></p>
+          </section>
+
+          <section class="card" id="replay-card" hidden>
+            <div class="card-head">
+              <h2>Replay</h2>
+              <span class="muted" id="replay-clock">0:00</span>
+            </div>
+            <div class="replay-row">
+              <button type="button" id="play-btn" class="play" aria-label="Play">Play</button>
+              <div class="speeds" role="group" aria-label="Replay speed">
+                <button type="button" class="chip speed" data-speed="1" aria-pressed="true">
+                  x1
+                </button>
+                <button type="button" class="chip speed" data-speed="10" aria-pressed="false">
+                  x10
+                </button>
+                <button type="button" class="chip speed" data-speed="60" aria-pressed="false">
+                  x60
+                </button>
+              </div>
+            </div>
+            <input
+              type="range"
+              id="scrub"
+              min="0"
+              max="1000"
+              value="0"
+              aria-label="Replay position"
+            />
+          </section>
+
+          <section class="card">
+            <div class="card-head">
+              <h2>Journeys</h2>
+              <span class="muted" id="journey-count"></span>
+            </div>
+            <ul id="journey-list" class="journeys"></ul>
+            <p id="empty" class="empty" hidden></p>
+          </section>
+        </div>
+        <div id="banner" class="banner" role="alert" hidden></div>
+      </aside>
+
+      <div id="token-overlay" class="overlay" hidden>
+        <form id="token-form" class="modal" autocomplete="off">
+          <h2>Access token</h2>
+          <p class="muted">Paste the token printed by the server, or open the full URL it shows.</p>
+          <input id="token-input" type="password" required spellcheck="false" aria-label="Token" />
+          <p id="token-error" class="error-text" hidden></p>
+          <button type="submit" class="primary">Connect</button>
+        </form>
+      </div>
+    </div>
+
+    <script src="/vendor/leaflet/leaflet.js"></script>
+    <script src="/socket.io/socket.io.js"></script>
+    <script src="/lib.js"></script>
+    <script src="/app.js"></script>
+  </body>
+</html>

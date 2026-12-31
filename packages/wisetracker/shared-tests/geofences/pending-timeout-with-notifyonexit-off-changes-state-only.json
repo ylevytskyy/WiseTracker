@@ -1,0 +1,39 @@
+{
+  "name": "pendingExitCheck: timeout with notifyOnExit off changes state only",
+  "input": {
+    "function": "pendingExitCheck",
+    "args": [
+      {
+        "geofence": {
+          "lat": 0,
+          "lon": 0,
+          "radius": 100,
+          "notifyOnEntry": true,
+          "notifyOnExit": false,
+          "notifyOnDwell": false,
+          "loiteringDelayMs": 0,
+          "entryState": 2,
+          "pendingExitAtMs": 700000,
+          "pendingExitFix": {
+            "lat": 0.0,
+            "lon": 0.0009442863819107648,
+            "accuracy": 30,
+            "timeMs": 700000
+          },
+          "dwellDueAtMs": null
+        },
+        "fix": null,
+        "nowMs": 1100000
+      }
+    ]
+  },
+  "expected": {
+    "state": 0,
+    "emits": [],
+    "reject": null,
+    "pending": "CLEAR",
+    "freshFix": false,
+    "dwell": "CANCEL",
+    "dwellDueAtMs": null
+  }
+}

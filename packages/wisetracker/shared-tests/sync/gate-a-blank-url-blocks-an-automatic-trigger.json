@@ -1,0 +1,23 @@
+{
+  "name": "SyncTriggerGate: a blank URL blocks an automatic trigger",
+  "input": {
+    "function": "syncTriggerGate",
+    "args": [
+      {
+        "trigger": "APP_RESUME",
+        "config": {
+          "url": "   ",
+          "autoSync": true,
+          "autoSyncThreshold": 0,
+          "disableAutoSyncOnCellular": false
+        },
+        "network": {
+          "connected": true,
+          "onWifi": true
+        },
+        "uploadableCount": 10
+      }
+    ]
+  },
+  "expected": false
+}

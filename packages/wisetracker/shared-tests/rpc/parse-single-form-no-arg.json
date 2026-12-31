@@ -1,0 +1,20 @@
+{
+  "name": "parseRpc: single-command form without an argument",
+  "input": {
+    "function": "parseRpc",
+    "args": [
+      {
+        "body": "{\"background_geolocation\":[\"stop\"]}"
+      }
+    ]
+  },
+  "expected": {
+    "commands": [
+      {
+        "name": "stop",
+        "arg": null
+      }
+    ],
+    "invalid": []
+  }
+}

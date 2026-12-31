@@ -1,0 +1,17 @@
+{
+  "name": "extractTokens: expires_in is always relative even when large",
+  "input": {
+    "function": "extractTokens",
+    "args": [
+      {
+        "body": "{\"expires_in\": 1700005000}",
+        "nowSeconds": 1700000000
+      }
+    ]
+  },
+  "expected": {
+    "accessToken": null,
+    "refreshToken": null,
+    "expiresAt": 3400005000
+  }
+}

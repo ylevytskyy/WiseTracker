@@ -1,0 +1,29 @@
+{
+  "name": "buildRefreshRequest: both tokens are replaced inside header values",
+  "input": {
+    "function": "buildRefreshRequest",
+    "args": [
+      {
+        "refreshUrl": "https://auth.example.com/refresh",
+        "refreshHeaders": {
+          "Authorization": "Bearer {accessToken}",
+          "X-Refresh": "{refreshToken}/{accessToken}",
+          "Content-Type": "application/json"
+        },
+        "refreshPayload": {},
+        "accessToken": "AT-1",
+        "refreshToken": "RT-1"
+      }
+    ]
+  },
+  "expected": {
+    "url": "https://auth.example.com/refresh",
+    "headers": {
+      "Authorization": "Bearer AT-1",
+      "X-Refresh": "RT-1/AT-1",
+      "Content-Type": "application/json"
+    },
+    "body": "{}",
+    "json": true
+  }
+}

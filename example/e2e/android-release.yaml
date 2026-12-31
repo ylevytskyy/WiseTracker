@@ -1,0 +1,15 @@
+# Release build check: a Release build must refuse to start a journey, because it can only use the
+# development time source (milestone 2 adds the trusted one). Run it with scripts/release-check-android.sh.
+appId: test.invalid.wisetracker.example
+---
+- launchApp:
+    stopApp: true
+- extendedWaitUntil:
+    visible:
+      id: library-version
+    timeout: 60000
+- tapOn:
+    id: start-journey
+- assertVisible: "error: DEV_TIME_SOURCE_IN_RELEASE"
+- assertVisible: "status: none"
+- takeScreenshot: logs/shots/android-release-refused

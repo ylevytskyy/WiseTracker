@@ -1,0 +1,15 @@
+{
+  "name": "haversine: one degree of latitude",
+  "input": {
+    "function": "haversine",
+    "args": [
+      {
+        "lat1": 10,
+        "lon1": 5,
+        "lat2": 11,
+        "lon2": 5
+      }
+    ]
+  },
+  "expected": 111195.08023353289
+}

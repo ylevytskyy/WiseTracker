@@ -1,0 +1,69 @@
+{
+  "name": "access dropping from Always to While Using continues the journey in limited mode and re-requests tracking in that mode",
+  "steps": [
+    {
+      "command": "start",
+      "args": {
+        "id": "j1",
+        "owner": "u1",
+        "timeLimitMs": 3600000,
+        "maxLimitMs": 43200000,
+        "accessLevel": "always",
+        "timeSource": "development"
+      },
+      "ports": {
+        "clockMs": 1000
+      },
+      "expect": {
+        "result": {
+          "ok": true
+        },
+        "stored": "active"
+      }
+    },
+    {
+      "command": "onAccessChanged",
+      "args": {
+        "level": "whileUsing"
+      },
+      "ports": {
+        "clockMs": 2000
+      },
+      "expect": {
+        "result": {
+          "ok": true,
+          "state": {
+            "id": "j1",
+            "needsResume": false,
+            "gaps": [],
+            "stopPending": false,
+            "status": "active",
+            "mode": "limited",
+            "offers": ["end"]
+          }
+        },
+        "calls": ["requestTracking", "save:active"],
+        "tracking": "on",
+        "trackingMode": "limited",
+        "stored": "active"
+      }
+    },
+    {
+      "command": "onAccessChanged",
+      "args": {
+        "level": "whileUsing"
+      },
+      "expect": {
+        "result": {
+          "ok": true,
+          "state": {
+            "mode": "limited"
+          }
+        },
+        "calls": [],
+        "tracking": "on",
+        "trackingMode": "limited"
+      }
+    }
+  ]
+}

@@ -1,0 +1,107 @@
+{
+  "name": "end whose tracking stop fails stays ending with tracking on, is retried by tick, and then ends",
+  "steps": [
+    {
+      "command": "start",
+      "args": {
+        "id": "j1",
+        "owner": "u1",
+        "timeLimitMs": 3600000,
+        "maxLimitMs": 43200000,
+        "accessLevel": "always",
+        "timeSource": "development"
+      },
+      "ports": {
+        "clockMs": 1000
+      },
+      "expect": {
+        "result": {
+          "ok": true
+        },
+        "stored": "active"
+      }
+    },
+    {
+      "command": "end",
+      "args": {
+        "id": "j1"
+      },
+      "ports": {
+        "trackingStopFails": true
+      },
+      "expect": {
+        "result": {
+          "ok": false,
+          "error": "END_FAILED",
+          "state": {
+            "status": "ending"
+          }
+        },
+        "calls": ["stopTracking"],
+        "tracking": "on",
+        "stored": "active"
+      }
+    },
+    {
+      "command": "tick",
+      "args": {
+        "nowMs": 2000
+      },
+      "expect": {
+        "result": {
+          "ok": false,
+          "error": "END_FAILED",
+          "state": {
+            "status": "ending"
+          }
+        },
+        "calls": ["stopTracking"],
+        "tracking": "on",
+        "stored": "active"
+      }
+    },
+    {
+      "command": "tick",
+      "args": {
+        "nowMs": 3000
+      },
+      "ports": {
+        "trackingStopFails": false
+      },
+      "expect": {
+        "result": {
+          "ok": true,
+          "state": {
+            "id": "j1",
+            "needsResume": false,
+            "gaps": [],
+            "stopPending": false,
+            "status": "ended",
+            "endReason": "user",
+            "offers": []
+          }
+        },
+        "calls": ["stopTracking", "save:ended"],
+        "tracking": "off",
+        "key": "present",
+        "stored": "ended"
+      }
+    },
+    {
+      "command": "end",
+      "args": {
+        "id": "j1"
+      },
+      "expect": {
+        "result": {
+          "ok": true,
+          "state": {
+            "status": "ended"
+          }
+        },
+        "calls": [],
+        "tracking": "off"
+      }
+    }
+  ]
+}

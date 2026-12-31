@@ -1,0 +1,28 @@
+{
+  "name": "validateGeofence: null extras are none",
+  "input": {
+    "function": "validateGeofence",
+    "args": [
+      {
+        "identifier": "a",
+        "latitude": 10,
+        "longitude": 20,
+        "radius": 100,
+        "extras": null
+      }
+    ]
+  },
+  "expected": {
+    "ok": {
+      "identifier": "a",
+      "latitude": 10,
+      "longitude": 20,
+      "radius": 100,
+      "notifyOnEntry": false,
+      "notifyOnExit": false,
+      "notifyOnDwell": false,
+      "loiteringDelay": 0,
+      "extras": null
+    }
+  }
+}

@@ -1,0 +1,15 @@
+# Opens the debug "Map check" screen from the role choice. The caller waits and takes the screenshot.
+appId: test.invalid.wisetracker.family
+---
+- launchApp:
+    stopApp: true
+- extendedWaitUntil:
+    visible:
+      id: role-map-check
+    timeout: 60000
+- tapOn:
+    id: role-map-check
+- extendedWaitUntil:
+    visible:
+      id: map
+    timeout: 20000

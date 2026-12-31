@@ -1,0 +1,20 @@
+{
+  "name": "wakePlan: disabled wants nothing",
+  "input": {
+    "function": "wakePlan",
+    "args": [
+      {
+        "enabled": false,
+        "mode": "GEOFENCES",
+        "storedCount": 97,
+        "capacity": 96,
+        "highAccuracy": true,
+        "platform": "ANDROID"
+      }
+    ]
+  },
+  "expected": {
+    "proximity": false,
+    "highAccuracyUpdates": false
+  }
+}

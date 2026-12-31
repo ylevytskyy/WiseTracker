@@ -1,0 +1,23 @@
+{
+  "name": "geofenceTrigger: 59 s and a short move does not trigger",
+  "input": {
+    "function": "geofenceTrigger",
+    "args": [
+      {
+        "last": {
+          "lat": 0,
+          "lon": 0,
+          "monotonicMs": 1000
+        },
+        "fix": {
+          "lat": 8.993203637245379e-5,
+          "lon": 0,
+          "accuracy": 10,
+          "monotonicMs": 60000
+        },
+        "proximityRadius": 1000
+      }
+    ]
+  },
+  "expected": false
+}

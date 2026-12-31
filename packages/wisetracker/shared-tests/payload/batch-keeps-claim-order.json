@@ -1,0 +1,27 @@
+{
+  "name": "batch keeps claim order",
+  "input": {
+    "function": "buildUploadBody",
+    "args": [
+      {
+        "payloads": ["{\"id\":2}", "{\"id\":1,\"v\":\"a\"}"],
+        "batch": true,
+        "rootProperty": "location",
+        "params": {}
+      }
+    ]
+  },
+  "expected": {
+    "body": {
+      "location": [
+        {
+          "id": 2
+        },
+        {
+          "id": 1,
+          "v": "a"
+        }
+      ]
+    }
+  }
+}

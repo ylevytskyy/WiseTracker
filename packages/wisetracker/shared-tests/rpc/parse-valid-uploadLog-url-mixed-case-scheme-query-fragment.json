@@ -1,0 +1,20 @@
+{
+  "name": "parseRpc: uploadLog URL mixed case scheme query fragment is a command",
+  "input": {
+    "function": "parseRpc",
+    "args": [
+      {
+        "body": "{\"background_geolocation\":[[\"uploadLog\",\"HTTPS://Example.COM/x?y=%20#z\"]]}"
+      }
+    ]
+  },
+  "expected": {
+    "commands": [
+      {
+        "name": "uploadLog",
+        "arg": "HTTPS://Example.COM/x?y=%20#z"
+      }
+    ],
+    "invalid": []
+  }
+}

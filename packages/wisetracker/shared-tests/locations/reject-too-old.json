@@ -1,0 +1,41 @@
+{
+  "name": "A location older than 60 s when it arrives is rejected as tooOld",
+  "journey": {
+    "startedAtMs": 1000000,
+    "limitAtMs": 4600000
+  },
+  "locationSteps": [
+    {
+      "op": "fix",
+      "fix": {
+        "lat": 50,
+        "lon": 10,
+        "acc": 5,
+        "wall": 1000001100000,
+        "prot": 1100000,
+        "recv": 1160001,
+        "sim": false
+      },
+      "expect": {
+        "decision": "reject",
+        "reason": "tooOld"
+      }
+    },
+    {
+      "op": "fix",
+      "fix": {
+        "lat": 50,
+        "lon": 10,
+        "acc": 5,
+        "wall": 1000001100000,
+        "prot": 1100000,
+        "recv": 1160000,
+        "sim": false
+      },
+      "expect": {
+        "decision": "save",
+        "reason": "first"
+      }
+    }
+  ]
+}

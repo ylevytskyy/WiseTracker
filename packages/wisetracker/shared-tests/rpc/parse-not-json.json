@@ -1,0 +1,15 @@
+{
+  "name": "parseRpc: a body that is not JSON gives nothing",
+  "input": {
+    "function": "parseRpc",
+    "args": [
+      {
+        "body": "not json"
+      }
+    ]
+  },
+  "expected": {
+    "commands": [],
+    "invalid": []
+  }
+}

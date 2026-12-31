@@ -1,0 +1,28 @@
+# Two-device run, parent on the iOS simulator: after the setup link was opened (simctl openurl), tap Open on the system
+# question, type the display name (env PARENT_NAME), confirm the host and reach the parent home.
+appId: test.invalid.wisetracker.family
+---
+- tapOn:
+    text: Open
+    optional: true
+- extendedWaitUntil:
+    visible:
+      id: continue
+    timeout: 30000
+- tapOn:
+    id: name
+- eraseText: 30
+- inputText: ${PARENT_NAME}
+- tapOn: Parent setup
+- tapOn:
+    id: continue
+- extendedWaitUntil:
+    visible:
+      id: confirm-host
+    timeout: 10000
+- tapOn:
+    id: confirm
+- extendedWaitUntil:
+    visible:
+      id: children-count
+    timeout: 30000

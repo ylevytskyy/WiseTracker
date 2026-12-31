@@ -1,0 +1,20 @@
+{
+  "name": "wakePlan: location mode wants nothing",
+  "input": {
+    "function": "wakePlan",
+    "args": [
+      {
+        "enabled": true,
+        "mode": "LOCATION",
+        "storedCount": 97,
+        "capacity": 96,
+        "highAccuracy": true,
+        "platform": "ANDROID"
+      }
+    ]
+  },
+  "expected": {
+    "proximity": false,
+    "highAccuracyUpdates": false
+  }
+}

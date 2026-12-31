@@ -1,0 +1,17 @@
+{
+  "name": "extractTokens: access_token key",
+  "input": {
+    "function": "extractTokens",
+    "args": [
+      {
+        "body": "{\"access_token\": \"A-snake\"}",
+        "nowSeconds": 1700000000
+      }
+    ]
+  },
+  "expected": {
+    "accessToken": "A-snake",
+    "refreshToken": null,
+    "expiresAt": null
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "name": "extractTokens: expires_in wins over the absolute keys",
+  "input": {
+    "function": "extractTokens",
+    "args": [
+      {
+        "body": "{\"expires\": 1800000000, \"expires_in\": 60}",
+        "nowSeconds": 1700000000
+      }
+    ]
+  },
+  "expected": {
+    "accessToken": null,
+    "refreshToken": null,
+    "expiresAt": 1700000060
+  }
+}

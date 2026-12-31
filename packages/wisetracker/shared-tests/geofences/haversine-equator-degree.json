@@ -1,0 +1,15 @@
+{
+  "name": "haversine: one degree of longitude on the equator",
+  "input": {
+    "function": "haversine",
+    "args": [
+      {
+        "lat1": 0,
+        "lon1": 0,
+        "lat2": 0,
+        "lon2": 1
+      }
+    ]
+  },
+  "expected": 111195.0802335329
+}

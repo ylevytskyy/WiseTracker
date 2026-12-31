@@ -1,0 +1,23 @@
+{
+  "name": "parseRpc: setConfig with an object is a command",
+  "input": {
+    "function": "parseRpc",
+    "args": [
+      {
+        "body": "{\"background_geolocation\":[[\"setConfig\",{\"distanceFilter\":25,\"debug\":true}]]}"
+      }
+    ]
+  },
+  "expected": {
+    "commands": [
+      {
+        "name": "setConfig",
+        "arg": {
+          "distanceFilter": 25,
+          "debug": true
+        }
+      }
+    ],
+    "invalid": []
+  }
+}

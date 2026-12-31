@@ -1,0 +1,15 @@
+{
+  "name": "parseRpc: a key whose value is an object gives nothing",
+  "input": {
+    "function": "parseRpc",
+    "args": [
+      {
+        "body": "{\"background_geolocation\":{\"stop\":true}}"
+      }
+    ]
+  },
+  "expected": {
+    "commands": [],
+    "invalid": []
+  }
+}

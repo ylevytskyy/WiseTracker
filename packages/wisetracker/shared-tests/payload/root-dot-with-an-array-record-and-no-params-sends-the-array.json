@@ -1,0 +1,17 @@
+{
+  "name": "root dot with an array record and no params sends the array",
+  "input": {
+    "function": "buildUploadBody",
+    "args": [
+      {
+        "payloads": ["[1,2]"],
+        "batch": false,
+        "rootProperty": ".",
+        "params": {}
+      }
+    ]
+  },
+  "expected": {
+    "body": [1, 2]
+  }
+}

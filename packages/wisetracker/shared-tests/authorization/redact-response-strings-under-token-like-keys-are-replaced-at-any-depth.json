@@ -1,0 +1,19 @@
+{
+  "name": "redactResponse: strings under token like keys are replaced at any depth",
+  "input": {
+    "function": "redactResponse",
+    "args": [
+      {
+        "body": "{\"access_token\": \"a\", \"data\": {\"idToken\": \"b\", \"name\": \"n\"}}",
+        "secrets": []
+      }
+    ]
+  },
+  "expected": {
+    "access_token": "[REDACTED]",
+    "data": {
+      "idToken": "[REDACTED]",
+      "name": "n"
+    }
+  }
+}

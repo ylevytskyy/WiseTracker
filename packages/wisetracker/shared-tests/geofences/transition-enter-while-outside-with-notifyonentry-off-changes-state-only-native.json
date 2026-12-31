@@ -1,0 +1,42 @@
+{
+  "name": "geofenceTransition: ENTER while OUTSIDE with notifyOnEntry off changes state only (native)",
+  "input": {
+    "function": "geofenceTransition",
+    "args": [
+      {
+        "geofence": {
+          "lat": 0,
+          "lon": 0,
+          "radius": 100,
+          "notifyOnEntry": false,
+          "notifyOnExit": true,
+          "notifyOnDwell": false,
+          "loiteringDelayMs": 0,
+          "entryState": 0,
+          "pendingExitAtMs": null,
+          "pendingExitFix": null,
+          "dwellDueAtMs": null
+        },
+        "action": "ENTER",
+        "fix": {
+          "lat": 0.0,
+          "lon": 8.993203637245379e-5,
+          "accuracy": 10,
+          "timeMs": 1000000
+        },
+        "nowMs": 1000000,
+        "dwellMode": "NATIVE",
+        "visit": null
+      }
+    ]
+  },
+  "expected": {
+    "state": 1,
+    "emits": [],
+    "reject": null,
+    "pending": "KEEP",
+    "freshFix": false,
+    "dwell": "KEEP",
+    "dwellDueAtMs": null
+  }
+}

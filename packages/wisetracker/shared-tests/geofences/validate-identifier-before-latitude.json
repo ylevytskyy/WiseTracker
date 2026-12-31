@@ -1,0 +1,19 @@
+{
+  "name": "validateGeofence: identifier is checked before latitude",
+  "input": {
+    "function": "validateGeofence",
+    "args": [
+      {
+        "identifier": "",
+        "latitude": 999,
+        "longitude": 20,
+        "radius": 100
+      }
+    ]
+  },
+  "expected": {
+    "invalid": {
+      "field": "identifier"
+    }
+  }
+}

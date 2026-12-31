@@ -1,0 +1,20 @@
+{
+  "name": "validateGeofence: vertices is checked before a bad identifier",
+  "input": {
+    "function": "validateGeofence",
+    "args": [
+      {
+        "identifier": "",
+        "latitude": 10,
+        "longitude": 20,
+        "radius": 100,
+        "vertices": [[1, 2]]
+      }
+    ]
+  },
+  "expected": {
+    "invalid": {
+      "field": "vertices"
+    }
+  }
+}

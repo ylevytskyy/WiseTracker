@@ -1,0 +1,29 @@
+{
+  "name": "a params key equal to the root never overwrites a batch",
+  "input": {
+    "function": "buildUploadBody",
+    "args": [
+      {
+        "payloads": ["{\"id\":1,\"v\":\"a\"}", "{\"id\":2}"],
+        "batch": true,
+        "rootProperty": "location",
+        "params": {
+          "location": "evil"
+        }
+      }
+    ]
+  },
+  "expected": {
+    "body": {
+      "location": [
+        {
+          "id": 1,
+          "v": "a"
+        },
+        {
+          "id": 2
+        }
+      ]
+    }
+  }
+}

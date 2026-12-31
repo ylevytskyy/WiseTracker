@@ -1,0 +1,15 @@
+{
+  "name": "parseRpc: a top-level array gives nothing",
+  "input": {
+    "function": "parseRpc",
+    "args": [
+      {
+        "body": "[[\"stop\"]]"
+      }
+    ]
+  },
+  "expected": {
+    "commands": [],
+    "invalid": []
+  }
+}

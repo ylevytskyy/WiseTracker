@@ -1,0 +1,42 @@
+{
+  "name": "geofenceTransition: EXIT at the centre with accuracy equal to the radius is unclear (strict clearlyInside), so it waits",
+  "input": {
+    "function": "geofenceTransition",
+    "args": [
+      {
+        "geofence": {
+          "lat": 0,
+          "lon": 0,
+          "radius": 100,
+          "notifyOnEntry": true,
+          "notifyOnExit": true,
+          "notifyOnDwell": false,
+          "loiteringDelayMs": 0,
+          "entryState": 1,
+          "pendingExitAtMs": null,
+          "pendingExitFix": null,
+          "dwellDueAtMs": null
+        },
+        "action": "EXIT",
+        "fix": {
+          "lat": 0,
+          "lon": 0,
+          "accuracy": 100,
+          "timeMs": 1000000
+        },
+        "nowMs": 1000000,
+        "dwellMode": "NATIVE",
+        "visit": null
+      }
+    ]
+  },
+  "expected": {
+    "state": 2,
+    "emits": [],
+    "reject": null,
+    "pending": "SET",
+    "freshFix": true,
+    "dwell": "KEEP",
+    "dwellDueAtMs": null
+  }
+}

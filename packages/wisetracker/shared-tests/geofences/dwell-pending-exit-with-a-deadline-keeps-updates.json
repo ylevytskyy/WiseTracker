@@ -1,0 +1,31 @@
+{
+  "name": "dwellKeepUpdates: PENDING_EXIT with a deadline keeps updates",
+  "input": {
+    "function": "dwellKeepUpdates",
+    "args": [
+      {
+        "geofences": [
+          {
+            "lat": 0,
+            "lon": 0,
+            "radius": 100,
+            "notifyOnEntry": true,
+            "notifyOnExit": true,
+            "notifyOnDwell": false,
+            "loiteringDelayMs": 0,
+            "entryState": 2,
+            "pendingExitAtMs": 970000,
+            "pendingExitFix": {
+              "lat": 0.0,
+              "lon": 0.0009442863819107648,
+              "accuracy": 30,
+              "timeMs": 970000
+            },
+            "dwellDueAtMs": 1000000
+          }
+        ]
+      }
+    ]
+  },
+  "expected": true
+}

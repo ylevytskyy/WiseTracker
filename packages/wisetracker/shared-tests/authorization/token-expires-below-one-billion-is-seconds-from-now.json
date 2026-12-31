@@ -1,0 +1,17 @@
+{
+  "name": "extractTokens: expires below one billion is seconds from now",
+  "input": {
+    "function": "extractTokens",
+    "args": [
+      {
+        "body": "{\"expires\": 3900}",
+        "nowSeconds": 1700000000
+      }
+    ]
+  },
+  "expected": {
+    "accessToken": null,
+    "refreshToken": null,
+    "expiresAt": 1700003900
+  }
+}

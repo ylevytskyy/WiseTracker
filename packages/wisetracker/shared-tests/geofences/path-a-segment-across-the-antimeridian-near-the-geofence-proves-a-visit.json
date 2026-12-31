@@ -1,0 +1,45 @@
+{
+  "name": "pathEvidenceFind: a segment across the antimeridian near the geofence proves a visit",
+  "input": {
+    "function": "pathEvidenceFind",
+    "args": [
+      {
+        "geofence": {
+          "lat": 0,
+          "lon": 179.999,
+          "radius": 100,
+          "notifyOnEntry": true,
+          "notifyOnExit": true,
+          "notifyOnDwell": false,
+          "loiteringDelayMs": 0,
+          "entryState": 0,
+          "pendingExitAtMs": null,
+          "pendingExitFix": null,
+          "dwellDueAtMs": null
+        },
+        "points": [
+          {
+            "lat": 8.993203637245379e-5,
+            "lon": 179.996,
+            "accuracy": 10,
+            "timeMs": 9700000
+          },
+          {
+            "lat": 8.993203637245379e-5,
+            "lon": -179.994,
+            "accuracy": 10,
+            "timeMs": 9760000
+          }
+        ],
+        "untilMs": 10000000,
+        "maxImpliedSpeedMps": 30
+      }
+    ]
+  },
+  "expected": {
+    "lat": 8.993203637245379e-5,
+    "lon": 179.999,
+    "accuracy": 10,
+    "timeMs": 9760000
+  }
+}

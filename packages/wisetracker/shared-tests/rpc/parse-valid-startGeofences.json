@@ -1,0 +1,20 @@
+{
+  "name": "parseRpc: startGeofences without an argument is a command",
+  "input": {
+    "function": "parseRpc",
+    "args": [
+      {
+        "body": "{\"background_geolocation\":[[\"startGeofences\"]]}"
+      }
+    ]
+  },
+  "expected": {
+    "commands": [
+      {
+        "name": "startGeofences",
+        "arg": null
+      }
+    ],
+    "invalid": []
+  }
+}

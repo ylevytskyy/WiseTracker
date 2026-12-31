@@ -1,0 +1,20 @@
+{
+  "name": "applyAuthHeader: an empty token keeps the configured Authorization header",
+  "input": {
+    "function": "applyAuthHeader",
+    "args": [
+      {
+        "headers": {
+          "Authorization": "Basic abc"
+        },
+        "strategy": "JWT",
+        "accessToken": ""
+      }
+    ]
+  },
+  "expected": {
+    "headers": {
+      "Authorization": "Basic abc"
+    }
+  }
+}

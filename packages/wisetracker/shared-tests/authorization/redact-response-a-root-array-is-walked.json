@@ -1,0 +1,19 @@
+{
+  "name": "redactResponse: a root array is walked",
+  "input": {
+    "function": "redactResponse",
+    "args": [
+      {
+        "body": "[{\"token\": \"x\"}, \"plain\", 3]",
+        "secrets": []
+      }
+    ]
+  },
+  "expected": [
+    {
+      "token": "[REDACTED]"
+    },
+    "plain",
+    3
+  ]
+}

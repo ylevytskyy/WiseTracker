@@ -1,0 +1,23 @@
+{
+  "name": "SyncTriggerGate: NEW_RECORD needs autoSync",
+  "input": {
+    "function": "syncTriggerGate",
+    "args": [
+      {
+        "trigger": "NEW_RECORD",
+        "config": {
+          "url": "https://api.example.com/v1/locations",
+          "autoSync": false,
+          "autoSyncThreshold": 0,
+          "disableAutoSyncOnCellular": false
+        },
+        "network": {
+          "connected": true,
+          "onWifi": true
+        },
+        "uploadableCount": 10
+      }
+    ]
+  },
+  "expected": false
+}

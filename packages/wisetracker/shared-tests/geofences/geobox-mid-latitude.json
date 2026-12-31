@@ -1,0 +1,21 @@
+{
+  "name": "geoBox: mid latitude single range",
+  "input": {
+    "function": "geoBox",
+    "args": [
+      {
+        "lat": 45,
+        "lon": 10,
+        "distance": 50000
+      }
+    ]
+  },
+  "expected": [
+    {
+      "minLat": 44.55033981813773,
+      "maxLat": 45.449660181862264,
+      "minLon": 9.364077944135227,
+      "maxLon": 10.635922055864773
+    }
+  ]
+}

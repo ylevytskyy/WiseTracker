@@ -1,0 +1,17 @@
+{
+  "name": "RedirectPolicy: a subdomain of the host fails",
+  "input": {
+    "function": "redirectPolicy",
+    "args": [
+      {
+        "currentUrl": "https://api.example.com/v1/locations",
+        "status": 307,
+        "location": "https://evil.api.example.com/v1",
+        "hops": 0
+      }
+    ]
+  },
+  "expected": {
+    "fail": true
+  }
+}

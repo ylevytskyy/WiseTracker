@@ -1,0 +1,20 @@
+{
+  "name": "parseRpc: destroyLocations without an argument is a command",
+  "input": {
+    "function": "parseRpc",
+    "args": [
+      {
+        "body": "{\"background_geolocation\":[[\"destroyLocations\"]]}"
+      }
+    ]
+  },
+  "expected": {
+    "commands": [
+      {
+        "name": "destroyLocations",
+        "arg": null
+      }
+    ],
+    "invalid": []
+  }
+}

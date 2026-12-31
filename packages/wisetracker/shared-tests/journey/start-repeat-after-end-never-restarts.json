@@ -1,0 +1,60 @@
+{
+  "name": "repeating start for an ended journey returns it ended and never restarts it",
+  "steps": [
+    {
+      "command": "start",
+      "args": {
+        "id": "j1",
+        "owner": "u1",
+        "timeLimitMs": 3600000,
+        "maxLimitMs": 43200000,
+        "accessLevel": "always",
+        "timeSource": "development"
+      },
+      "expect": {
+        "result": {
+          "ok": true
+        }
+      }
+    },
+    {
+      "command": "end",
+      "args": {
+        "id": "j1"
+      },
+      "expect": {
+        "result": {
+          "ok": true
+        }
+      }
+    },
+    {
+      "command": "start",
+      "args": {
+        "id": "j1",
+        "owner": "u1",
+        "timeLimitMs": 3600000,
+        "maxLimitMs": 43200000,
+        "accessLevel": "always",
+        "timeSource": "development"
+      },
+      "expect": {
+        "result": {
+          "ok": true,
+          "state": {
+            "id": "j1",
+            "needsResume": false,
+            "gaps": [],
+            "status": "ended",
+            "endReason": "user",
+            "offers": []
+          }
+        },
+        "calls": [],
+        "tracking": "off",
+        "key": "present",
+        "stored": "ended"
+      }
+    }
+  ]
+}

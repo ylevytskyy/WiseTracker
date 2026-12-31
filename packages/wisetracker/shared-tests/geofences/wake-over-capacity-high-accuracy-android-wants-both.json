@@ -1,0 +1,20 @@
+{
+  "name": "wakePlan: over capacity high accuracy android wants both",
+  "input": {
+    "function": "wakePlan",
+    "args": [
+      {
+        "enabled": true,
+        "mode": "GEOFENCES",
+        "storedCount": 97,
+        "capacity": 96,
+        "highAccuracy": true,
+        "platform": "ANDROID"
+      }
+    ]
+  },
+  "expected": {
+    "proximity": true,
+    "highAccuracyUpdates": true
+  }
+}

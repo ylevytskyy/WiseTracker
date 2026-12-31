@@ -1,0 +1,21 @@
+{
+  "name": "applyAuthHeader: a JWT token is sent as a bearer",
+  "input": {
+    "function": "applyAuthHeader",
+    "args": [
+      {
+        "headers": {
+          "Content-Type": "application/json"
+        },
+        "strategy": "JWT",
+        "accessToken": "tok-1"
+      }
+    ]
+  },
+  "expected": {
+    "headers": {
+      "Content-Type": "application/json",
+      "Authorization": "Bearer tok-1"
+    }
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "name": "redactSecrets: an encoded form and the plain form are both masked",
+  "input": {
+    "function": "redactSecrets",
+    "args": [
+      {
+        "text": "plain sig=a/b and json a\\/b and form sig%3Da%2Fb end",
+        "secrets": ["sig=a/b", "a/b"]
+      }
+    ]
+  },
+  "expected": "plain [REDACTED] and json [REDACTED] and form [REDACTED] end"
+}

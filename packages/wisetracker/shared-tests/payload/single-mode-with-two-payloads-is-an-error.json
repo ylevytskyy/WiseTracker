@@ -1,0 +1,17 @@
+{
+  "name": "single mode with two payloads is an error",
+  "input": {
+    "function": "buildUploadBody",
+    "args": [
+      {
+        "payloads": ["{\"id\":1,\"v\":\"a\"}", "{\"id\":2}"],
+        "batch": false,
+        "rootProperty": "location",
+        "params": {}
+      }
+    ]
+  },
+  "expected": {
+    "errorCode": "SINGLE_REQUIRES_ONE_RECORD"
+  }
+}

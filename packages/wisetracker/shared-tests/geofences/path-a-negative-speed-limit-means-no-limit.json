@@ -1,0 +1,45 @@
+{
+  "name": "pathEvidenceFind: a negative speed limit means no limit",
+  "input": {
+    "function": "pathEvidenceFind",
+    "args": [
+      {
+        "geofence": {
+          "lat": 0,
+          "lon": 0,
+          "radius": 100,
+          "notifyOnEntry": true,
+          "notifyOnExit": true,
+          "notifyOnDwell": false,
+          "loiteringDelayMs": 0,
+          "entryState": 0,
+          "pendingExitAtMs": null,
+          "pendingExitFix": null,
+          "dwellDueAtMs": null
+        },
+        "points": [
+          {
+            "lat": 0.0,
+            "lon": -0.002697961091173614,
+            "accuracy": 10,
+            "timeMs": 9700000
+          },
+          {
+            "lat": 0.0,
+            "lon": 0.002697961091173614,
+            "accuracy": 10,
+            "timeMs": 9710000
+          }
+        ],
+        "untilMs": 10000000,
+        "maxImpliedSpeedMps": -1
+      }
+    ]
+  },
+  "expected": {
+    "lat": 0.0,
+    "lon": 0.0,
+    "accuracy": 10,
+    "timeMs": 9710000
+  }
+}

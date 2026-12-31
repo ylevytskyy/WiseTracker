@@ -1,0 +1,18 @@
+{
+  "name": "stale detach from reloaded bridge does not detach replacement bridge",
+  "maxPerType": 100,
+  "eventGateSteps": [
+    { "op": "attach", "bridgeId": "b1", "ready": true },
+    { "op": "attach", "bridgeId": "b2", "ready": false },
+    { "op": "detach", "bridgeId": "b1" },
+    { "op": "emit", "name": "location", "payload": "loc-after-reload" },
+    { "op": "expectDelivered", "events": [] },
+    { "op": "markReady", "bridgeId": "b1" },
+    { "op": "expectDelivered", "events": [] },
+    { "op": "markReady", "bridgeId": "b2" },
+    {
+      "op": "expectDelivered",
+      "events": [{ "name": "location", "payload": "loc-after-reload" }]
+    }
+  ]
+}

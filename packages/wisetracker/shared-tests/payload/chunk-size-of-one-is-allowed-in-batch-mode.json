@@ -1,0 +1,8 @@
+{
+  "name": "chunk size of one is allowed in batch mode",
+  "input": {
+    "function": "chunkSize",
+    "args": [true, 1]
+  },
+  "expected": 1
+}

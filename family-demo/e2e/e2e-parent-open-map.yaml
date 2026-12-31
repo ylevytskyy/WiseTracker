@@ -1,0 +1,17 @@
+# Parent home: refresh until the paired child shows, then open its map (marker, accuracy circle, preset picker).
+appId: test.invalid.wisetracker.family
+---
+- tapOn:
+    id: refresh
+- extendedWaitUntil:
+    visible: ${CHILD_NAME}
+    timeout: 20000
+- tapOn: Open map
+- extendedWaitUntil:
+    visible:
+      id: screen-child-map
+    timeout: 20000
+- extendedWaitUntil:
+    visible:
+      id: preset-picker
+    timeout: 20000

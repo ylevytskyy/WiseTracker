@@ -1,0 +1,26 @@
+{
+  "name": "dwellKeepUpdates: OUTSIDE with a stale deadline does not",
+  "input": {
+    "function": "dwellKeepUpdates",
+    "args": [
+      {
+        "geofences": [
+          {
+            "lat": 0,
+            "lon": 0,
+            "radius": 100,
+            "notifyOnEntry": true,
+            "notifyOnExit": true,
+            "notifyOnDwell": false,
+            "loiteringDelayMs": 0,
+            "entryState": 0,
+            "pendingExitAtMs": null,
+            "pendingExitFix": null,
+            "dwellDueAtMs": 1000000
+          }
+        ]
+      }
+    ]
+  },
+  "expected": false
+}

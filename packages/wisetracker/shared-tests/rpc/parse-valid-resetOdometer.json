@@ -1,0 +1,20 @@
+{
+  "name": "parseRpc: resetOdometer without an argument is a command",
+  "input": {
+    "function": "parseRpc",
+    "args": [
+      {
+        "body": "{\"background_geolocation\":[[\"resetOdometer\"]]}"
+      }
+    ]
+  },
+  "expected": {
+    "commands": [
+      {
+        "name": "resetOdometer",
+        "arg": null
+      }
+    ],
+    "invalid": []
+  }
+}

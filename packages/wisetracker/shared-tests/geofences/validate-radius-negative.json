@@ -1,0 +1,19 @@
+{
+  "name": "validateGeofence: a negative radius is invalid",
+  "input": {
+    "function": "validateGeofence",
+    "args": [
+      {
+        "identifier": "a",
+        "latitude": 10,
+        "longitude": 20,
+        "radius": -1
+      }
+    ]
+  },
+  "expected": {
+    "invalid": {
+      "field": "radius"
+    }
+  }
+}

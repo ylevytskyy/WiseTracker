@@ -1,0 +1,20 @@
+{
+  "name": "parseRpc: addGeofence with an array is invalid",
+  "input": {
+    "function": "parseRpc",
+    "args": [
+      {
+        "body": "{\"background_geolocation\":[[\"addGeofence\",[{}]]]}"
+      }
+    ]
+  },
+  "expected": {
+    "commands": [],
+    "invalid": [
+      {
+        "index": 0,
+        "name": "addGeofence"
+      }
+    ]
+  }
+}

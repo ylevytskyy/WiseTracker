@@ -1,0 +1,17 @@
+{
+  "name": "RedirectPolicy: a location with two at signs in the authority fails",
+  "input": {
+    "function": "redirectPolicy",
+    "args": [
+      {
+        "currentUrl": "https://api.example.com/v1/locations",
+        "status": 308,
+        "location": "https://x@evil.com@api.example.com/",
+        "hops": 0
+      }
+    ]
+  },
+  "expected": {
+    "fail": true
+  }
+}

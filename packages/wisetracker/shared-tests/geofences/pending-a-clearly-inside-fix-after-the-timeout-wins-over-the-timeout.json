@@ -1,0 +1,44 @@
+{
+  "name": "pendingExitCheck: a clearly inside fix after the timeout wins over the timeout",
+  "input": {
+    "function": "pendingExitCheck",
+    "args": [
+      {
+        "geofence": {
+          "lat": 0,
+          "lon": 0,
+          "radius": 100,
+          "notifyOnEntry": true,
+          "notifyOnExit": true,
+          "notifyOnDwell": false,
+          "loiteringDelayMs": 0,
+          "entryState": 2,
+          "pendingExitAtMs": 700000,
+          "pendingExitFix": {
+            "lat": 0.0,
+            "lon": 0.0009442863819107648,
+            "accuracy": 30,
+            "timeMs": 700000
+          },
+          "dwellDueAtMs": null
+        },
+        "fix": {
+          "lat": 0.0,
+          "lon": 8.993203637245379e-5,
+          "accuracy": 10,
+          "timeMs": 1000000
+        },
+        "nowMs": 1100000
+      }
+    ]
+  },
+  "expected": {
+    "state": 1,
+    "emits": [],
+    "reject": "geofence-spurious-exit",
+    "pending": "CLEAR",
+    "freshFix": false,
+    "dwell": "KEEP",
+    "dwellDueAtMs": null
+  }
+}

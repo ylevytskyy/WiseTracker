@@ -1,0 +1,20 @@
+{
+  "name": "applyAuthHeader: a blank token keeps the configured Authorization header",
+  "input": {
+    "function": "applyAuthHeader",
+    "args": [
+      {
+        "headers": {
+          "authorization": "Basic abc"
+        },
+        "strategy": "SAS",
+        "accessToken": "   "
+      }
+    ]
+  },
+  "expected": {
+    "headers": {
+      "authorization": "Basic abc"
+    }
+  }
+}

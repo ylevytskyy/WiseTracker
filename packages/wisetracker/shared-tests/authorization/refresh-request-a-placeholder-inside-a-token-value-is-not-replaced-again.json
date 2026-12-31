@@ -1,0 +1,29 @@
+{
+  "name": "buildRefreshRequest: a placeholder inside a token value is not replaced again",
+  "input": {
+    "function": "buildRefreshRequest",
+    "args": [
+      {
+        "refreshUrl": "https://auth.example.com/refresh",
+        "refreshHeaders": {
+          "X-A": "{accessToken}",
+          "Content-Type": "application/json"
+        },
+        "refreshPayload": {
+          "t": "{refreshToken}"
+        },
+        "accessToken": "x{refreshToken}y",
+        "refreshToken": "R2"
+      }
+    ]
+  },
+  "expected": {
+    "url": "https://auth.example.com/refresh",
+    "headers": {
+      "X-A": "x{refreshToken}y",
+      "Content-Type": "application/json"
+    },
+    "body": "{\"t\":\"R2\"}",
+    "json": true
+  }
+}

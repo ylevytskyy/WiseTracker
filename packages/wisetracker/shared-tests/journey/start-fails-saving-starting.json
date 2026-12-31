@@ -1,0 +1,30 @@
+{
+  "name": "start that cannot save starting returns an error and changes nothing",
+  "steps": [
+    {
+      "command": "start",
+      "args": {
+        "id": "j1",
+        "owner": "u1",
+        "timeLimitMs": 3600000,
+        "maxLimitMs": 43200000,
+        "accessLevel": "always",
+        "timeSource": "development"
+      },
+      "ports": {
+        "clockMs": 1000,
+        "saveFailsFor": ["starting"]
+      },
+      "expect": {
+        "result": {
+          "ok": false,
+          "error": "START_FAILED"
+        },
+        "calls": ["save:starting"],
+        "tracking": "off",
+        "key": "absent",
+        "stored": null
+      }
+    }
+  ]
+}

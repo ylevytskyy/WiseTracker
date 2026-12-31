@@ -1,0 +1,28 @@
+{
+  "name": "selectGeofences: a state 0 row beyond the search radius is dropped",
+  "input": {
+    "function": "selectGeofences",
+    "args": [
+      {
+        "location": {
+          "lat": 0,
+          "lon": 0,
+          "accuracy": 50
+        },
+        "candidates": [
+          {
+            "id": 1,
+            "latitude": 0.04496601818622689,
+            "longitude": 0,
+            "radius": 100,
+            "entryState": 0
+          }
+        ],
+        "capacity": 10,
+        "proximityRadius": 1000,
+        "maxRegisterableRadius": null
+      }
+    ]
+  },
+  "expected": []
+}

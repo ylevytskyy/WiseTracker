@@ -1,0 +1,49 @@
+{
+  "name": "A repeated end call never moves the end time later",
+  "journey": {
+    "startedAtMs": 1000000,
+    "limitAtMs": 4600000
+  },
+  "locationSteps": [
+    {
+      "op": "endCalled",
+      "atMs": 1600000
+    },
+    {
+      "op": "endCalled",
+      "atMs": 2200000
+    },
+    {
+      "op": "fix",
+      "fix": {
+        "lat": 50,
+        "lon": 10,
+        "acc": 5,
+        "wall": 1000001000000,
+        "prot": 1600100,
+        "recv": 1600200,
+        "sim": false
+      },
+      "expect": {
+        "decision": "reject",
+        "reason": "recordedAfterEnd"
+      }
+    },
+    {
+      "op": "fix",
+      "fix": {
+        "lat": 50,
+        "lon": 10,
+        "acc": 5,
+        "wall": 1000001000000,
+        "prot": 1599900,
+        "recv": 1600300,
+        "sim": false
+      },
+      "expect": {
+        "decision": "reject",
+        "reason": "receivedAfterEnd"
+      }
+    }
+  ]
+}

@@ -1,0 +1,13 @@
+{
+  "name": "pathEvidencePrune: empty journal",
+  "input": {
+    "function": "pathEvidencePrune",
+    "args": [
+      {
+        "points": [],
+        "nowMs": 10000000
+      }
+    ]
+  },
+  "expected": []
+}

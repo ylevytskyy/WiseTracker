@@ -1,0 +1,21 @@
+{
+  "name": "geoBox: lat -89.9 covers all longitudes down to the pole",
+  "input": {
+    "function": "geoBox",
+    "args": [
+      {
+        "lat": -89.9,
+        "lon": -100,
+        "distance": 20000
+      }
+    ]
+  },
+  "expected": [
+    {
+      "minLat": -90.0,
+      "maxLat": -89.7201359272551,
+      "minLon": -180.0,
+      "maxLon": 180.0
+    }
+  ]
+}

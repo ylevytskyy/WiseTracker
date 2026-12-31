@@ -1,0 +1,20 @@
+{
+  "name": "parseRpc: start without an argument is a command",
+  "input": {
+    "function": "parseRpc",
+    "args": [
+      {
+        "body": "{\"background_geolocation\":[[\"start\"]]}"
+      }
+    ]
+  },
+  "expected": {
+    "commands": [
+      {
+        "name": "start",
+        "arg": null
+      }
+    ],
+    "invalid": []
+  }
+}

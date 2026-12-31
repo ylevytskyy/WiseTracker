@@ -1,0 +1,21 @@
+{
+  "name": "geoBox: zero distance is a point range",
+  "input": {
+    "function": "geoBox",
+    "args": [
+      {
+        "lat": 30,
+        "lon": 40,
+        "distance": 0
+      }
+    ]
+  },
+  "expected": [
+    {
+      "minLat": 29.999999999999996,
+      "maxLat": 29.999999999999996,
+      "minLon": 40.0,
+      "maxLon": 40.0
+    }
+  ]
+}

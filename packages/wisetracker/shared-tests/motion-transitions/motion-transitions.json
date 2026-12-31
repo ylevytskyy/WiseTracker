@@ -1,0 +1,492 @@
+{
+  "name": "Motion state machine transitions (Slice 5.1)",
+  "motionTransitionCases": [
+    {
+      "id": "start-default-stationary-ios",
+      "platform": "ios",
+      "config": {},
+      "env": {
+        "authorization": "always",
+        "isForeground": true,
+        "motionPermissionGranted": true,
+        "nowElapsedMs": 1000,
+        "bootId": "boot-1"
+      },
+      "steps": [
+        {
+          "op": "start",
+          "expect": {
+            "enabled": true,
+            "isMoving": false,
+            "trackingMode": "location",
+            "phase": "settling",
+            "transitionId": 1,
+            "effectsContains": [
+              "emitEnabledChange:true",
+              "startMotionRecognition",
+              "keepAliveForSettlement",
+              "requestTransitionFix"
+            ]
+          }
+        },
+        {
+          "op": "start",
+          "expect": {
+            "enabled": true,
+            "phase": "settling",
+            "transitionId": 1,
+            "effectsAbsent": ["emitEnabledChange:true", "requestTransitionFix"]
+          }
+        },
+        {
+          "op": "transitionFixResult",
+          "transitionId": 1,
+          "fix": { "lat": 37.3318, "lon": -122.0312, "acc": 8.0, "tMs": 2000 },
+          "expect": {
+            "phase": "settling",
+            "effectsContains": ["recordTransitionFix:false", "armStationaryRegion"]
+          }
+        },
+        {
+          "op": "stationaryRegionArmed",
+          "transitionId": 1,
+          "success": true,
+          "anchor": { "lat": 37.3318, "lon": -122.0312, "acc": 8.0, "tMs": 2000 },
+          "expect": {
+            "phase": "stationary",
+            "isMoving": false,
+            "effectsContains": ["stopTrackingStreamIfNoOtherClients"]
+          }
+        }
+      ]
+    },
+    {
+      "id": "start-with-isMoving-true-still-applies-stop-detection",
+      "platform": "ios",
+      "config": { "isMoving": true, "stopTimeout": 5 },
+      "env": {
+        "authorization": "always",
+        "isForeground": true,
+        "motionPermissionGranted": true,
+        "nowElapsedMs": 1000,
+        "bootId": "boot-1"
+      },
+      "steps": [
+        {
+          "op": "start",
+          "expect": {
+            "enabled": true,
+            "isMoving": true,
+            "phase": "starting",
+            "transitionId": 1,
+            "effectsContains": [
+              "emitEnabledChange:true",
+              "startTrackingStream",
+              "requestTransitionFix"
+            ]
+          }
+        },
+        {
+          "op": "transitionFixResult",
+          "transitionId": 1,
+          "fix": { "lat": 37.3318, "lon": -122.0312, "acc": 6.0, "tMs": 2000 },
+          "expect": {
+            "phase": "tracking",
+            "isMoving": true,
+            "effectsContains": ["recordTransitionFix:true", "releaseHeldDelivery"]
+          }
+        },
+        {
+          "op": "activityUpdate",
+          "activity": { "type": "still", "confidence": 100, "tMs": 3000 },
+          "expect": {
+            "phase": "stopPending",
+            "isMoving": true,
+            "effectsContains": [
+              "emitActivityChange:still",
+              "keepUpdatesAtLowPrecision",
+              "scheduleStopTimeout"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "startGeofences-forces-stationary-even-when-isMoving-configured",
+      "platform": "ios",
+      "config": { "isMoving": true },
+      "env": {
+        "authorization": "always",
+        "isForeground": true,
+        "motionPermissionGranted": true,
+        "nowElapsedMs": 1000,
+        "bootId": "boot-1"
+      },
+      "steps": [
+        {
+          "op": "startGeofences",
+          "expect": {
+            "enabled": true,
+            "isMoving": false,
+            "trackingMode": "geofences",
+            "phase": "geofencesOnly",
+            "effectsContains": ["emitEnabledChange:true", "restoreGeofencesOnly"]
+          }
+        },
+        {
+          "op": "changePace",
+          "moving": true,
+          "expect": {
+            "phase": "geofencesOnly",
+            "isMoving": false,
+            "effectsAbsent": ["requestTransitionFix", "startTrackingStream"]
+          }
+        }
+      ]
+    },
+    {
+      "id": "stale-transitionId-callbacks-rejected",
+      "platform": "ios",
+      "config": {},
+      "env": {
+        "authorization": "always",
+        "isForeground": true,
+        "motionPermissionGranted": true,
+        "nowElapsedMs": 1000,
+        "bootId": "boot-1"
+      },
+      "steps": [
+        {
+          "op": "start",
+          "expect": { "phase": "settling", "transitionId": 1 }
+        },
+        {
+          "op": "changePace",
+          "moving": true,
+          "expect": {
+            "phase": "starting",
+            "isMoving": true,
+            "transitionId": 2,
+            "effectsContains": ["cancelTransitionFix", "requestTransitionFix"]
+          }
+        },
+        {
+          "op": "transitionFixResult",
+          "transitionId": 1,
+          "fix": { "lat": 37.3318, "lon": -122.0312, "acc": 5.0, "tMs": 2000 },
+          "expect": {
+            "phase": "starting",
+            "isMoving": true,
+            "transitionId": 2,
+            "effectsAbsent": [
+              "recordTransitionFix:false",
+              "recordTransitionFix:true",
+              "armStationaryRegion"
+            ]
+          }
+        },
+        {
+          "op": "stationaryRegionArmed",
+          "transitionId": 1,
+          "success": true,
+          "anchor": { "lat": 37.3318, "lon": -122.0312, "acc": 5.0, "tMs": 2000 },
+          "expect": {
+            "phase": "starting",
+            "isMoving": true,
+            "effectsAbsent": ["stopTrackingStreamIfNoOtherClients"]
+          }
+        },
+        {
+          "op": "transitionFixResult",
+          "transitionId": 2,
+          "fix": { "lat": 37.332, "lon": -122.031, "acc": 5.0, "tMs": 3000 },
+          "expect": {
+            "phase": "tracking",
+            "isMoving": true,
+            "effectsContains": ["recordTransitionFix:true", "releaseHeldDelivery"]
+          }
+        }
+      ]
+    },
+    {
+      "id": "android-whenInUse-refuses-background-changePace-true-but-allows-foreground",
+      "platform": "android",
+      "config": {},
+      "env": {
+        "authorization": "whenInUse",
+        "isForeground": false,
+        "motionPermissionGranted": true,
+        "nowElapsedMs": 1000,
+        "bootId": "boot-1"
+      },
+      "steps": [
+        {
+          "op": "start",
+          "expect": { "enabled": true, "phase": "settling", "isMoving": false }
+        },
+        {
+          "op": "changePace",
+          "moving": true,
+          "expect": {
+            "phase": "settling",
+            "isMoving": false,
+            "effectsAbsent": ["requestForegroundService"]
+          }
+        },
+        {
+          "op": "setEnv",
+          "isForeground": true
+        },
+        {
+          "op": "changePace",
+          "moving": true,
+          "expect": {
+            "phase": "starting",
+            "isMoving": true,
+            "effectsContains": ["requestForegroundService"]
+          }
+        }
+      ]
+    },
+    {
+      "id": "stopOnStationary-bound-to-stopTimeout-never-manual-changePace",
+      "platform": "ios",
+      "config": { "isMoving": true, "stopTimeout": 5, "stopOnStationary": true },
+      "env": {
+        "authorization": "always",
+        "isForeground": true,
+        "motionPermissionGranted": true,
+        "nowElapsedMs": 1000,
+        "bootId": "boot-1"
+      },
+      "steps": [
+        {
+          "op": "start",
+          "expect": { "phase": "starting", "transitionId": 1 }
+        },
+        {
+          "op": "transitionFixResult",
+          "transitionId": 1,
+          "fix": { "lat": 37.3318, "lon": -122.0312, "acc": 5.0, "tMs": 2000 },
+          "expect": { "phase": "tracking" }
+        },
+        {
+          "op": "changePace",
+          "moving": false,
+          "expect": { "phase": "settling", "transitionId": 2, "pendingStopTransitionId": null }
+        },
+        {
+          "op": "transitionFixResult",
+          "transitionId": 2,
+          "fix": { "lat": 37.3318, "lon": -122.0312, "acc": 5.0, "tMs": 3000 },
+          "expect": {
+            "enabled": true,
+            "phase": "settling",
+            "effectsContains": ["recordTransitionFix:false", "armStationaryRegion"],
+            "effectsAbsent": ["emitEnabledChange:false"]
+          }
+        },
+        {
+          "op": "changePace",
+          "moving": true,
+          "expect": { "phase": "starting", "transitionId": 3 }
+        },
+        {
+          "op": "transitionFixResult",
+          "transitionId": 3,
+          "fix": { "lat": 37.3319, "lon": -122.0312, "acc": 5.0, "tMs": 4000 },
+          "expect": { "phase": "tracking" }
+        },
+        {
+          "op": "activityUpdate",
+          "activity": { "type": "still", "confidence": 100, "tMs": 5000 },
+          "expect": { "phase": "stopPending" }
+        },
+        {
+          "op": "stopTimeoutFired",
+          "useCurrentStopToken": true,
+          "nowElapsedMs": 305000,
+          "expect": { "phase": "settling", "transitionId": 4, "pendingStopTransitionId": 4 }
+        },
+        {
+          "op": "transitionFixResult",
+          "transitionId": 4,
+          "fix": { "lat": 37.3319, "lon": -122.0312, "acc": 5.0, "tMs": 306000 },
+          "expect": {
+            "enabled": false,
+            "phase": "disabled",
+            "isMoving": false,
+            "effectsOrder": ["recordTransitionFix:false", "emitEnabledChange:false"]
+          }
+        }
+      ]
+    },
+    {
+      "id": "stopOnStationary-cancelled-when-changePace-true-interrupts-settling",
+      "platform": "ios",
+      "config": { "isMoving": true, "stopTimeout": 5, "stopOnStationary": true },
+      "env": {
+        "authorization": "always",
+        "isForeground": true,
+        "motionPermissionGranted": true,
+        "nowElapsedMs": 1000,
+        "bootId": "boot-1"
+      },
+      "steps": [
+        { "op": "start" },
+        {
+          "op": "transitionFixResult",
+          "transitionId": 1,
+          "fix": { "lat": 37.3318, "lon": -122.0312, "acc": 5.0, "tMs": 2000 }
+        },
+        {
+          "op": "activityUpdate",
+          "activity": { "type": "still", "confidence": 100, "tMs": 3000 }
+        },
+        {
+          "op": "stopTimeoutFired",
+          "useCurrentStopToken": true,
+          "nowElapsedMs": 303000,
+          "expect": { "phase": "settling", "transitionId": 2, "pendingStopTransitionId": 2 }
+        },
+        {
+          "op": "changePace",
+          "moving": true,
+          "expect": { "phase": "starting", "transitionId": 3, "pendingStopTransitionId": null }
+        },
+        {
+          "op": "transitionFixResult",
+          "transitionId": 2,
+          "fix": { "lat": 37.3318, "lon": -122.0312, "acc": 5.0, "tMs": 304000 },
+          "expect": {
+            "enabled": true,
+            "phase": "starting",
+            "effectsAbsent": ["emitEnabledChange:false"]
+          }
+        }
+      ]
+    },
+    {
+      "id": "stopAfterElapsedMinutes-auto-stops-tracking",
+      "platform": "ios",
+      "config": { "stopAfterElapsedMinutes": 10 },
+      "env": {
+        "authorization": "always",
+        "isForeground": true,
+        "motionPermissionGranted": true,
+        "nowElapsedMs": 1000,
+        "bootId": "boot-1"
+      },
+      "steps": [
+        {
+          "op": "start",
+          "expect": {
+            "enabled": true,
+            "phase": "settling",
+            "effectsContains": ["scheduleElapsedLimit"]
+          }
+        },
+        {
+          "op": "elapsedLimitFired",
+          "token": 999,
+          "expect": {
+            "enabled": true,
+            "phase": "settling",
+            "effectsAbsent": ["emitEnabledChange:false"]
+          }
+        },
+        {
+          "op": "elapsedLimitFired",
+          "useCurrentElapsedToken": true,
+          "expect": {
+            "enabled": false,
+            "phase": "disabled",
+            "isMoving": false,
+            "effectsContains": ["emitEnabledChange:false", "stopMotionRecognition"]
+          }
+        }
+      ]
+    },
+    {
+      "id": "disableStopDetection-ignores-still-and-ios-systemPause-enters-settling-without-stopOnStationary",
+      "platform": "ios",
+      "config": { "isMoving": true, "disableStopDetection": true, "stopOnStationary": true },
+      "env": {
+        "authorization": "always",
+        "isForeground": true,
+        "motionPermissionGranted": true,
+        "nowElapsedMs": 1000,
+        "bootId": "boot-1"
+      },
+      "steps": [
+        { "op": "start" },
+        {
+          "op": "transitionFixResult",
+          "transitionId": 1,
+          "fix": { "lat": 37.3318, "lon": -122.0312, "acc": 5.0, "tMs": 2000 },
+          "expect": { "phase": "tracking" }
+        },
+        {
+          "op": "activityUpdate",
+          "activity": { "type": "still", "confidence": 100, "tMs": 3000 },
+          "expect": {
+            "phase": "tracking",
+            "effectsAbsent": ["scheduleStopTimeout", "scheduleStopDelay"]
+          }
+        },
+        {
+          "op": "systemDidPauseLocationUpdates",
+          "expect": {
+            "phase": "settling",
+            "isMoving": false,
+            "pendingStopTransitionId": null,
+            "effectsContains": ["requestTransitionFix"]
+          }
+        }
+      ]
+    },
+    {
+      "id": "useSignificantChangesOnly-runtime-swap-no-enabledchange",
+      "platform": "android",
+      "config": { "useSignificantChangesOnly": false },
+      "env": {
+        "authorization": "always",
+        "isForeground": true,
+        "motionPermissionGranted": true,
+        "nowElapsedMs": 1000,
+        "bootId": "boot-1"
+      },
+      "steps": [
+        {
+          "op": "start",
+          "expect": {
+            "enabled": true,
+            "phase": "settling",
+            "significantChangesActive": false,
+            "effectsContains": ["emitEnabledChange:true", "startMotionRecognition"]
+          }
+        },
+        {
+          "op": "setConfig",
+          "config": { "useSignificantChangesOnly": true },
+          "expect": {
+            "enabled": true,
+            "significantChangesActive": true,
+            "effectsContains": ["stopMotionRecognition", "startSignificantChanges"],
+            "effectsAbsent": ["emitEnabledChange:false", "emitEnabledChange:true"]
+          }
+        },
+        {
+          "op": "setConfig",
+          "config": { "useSignificantChangesOnly": false },
+          "expect": {
+            "enabled": true,
+            "significantChangesActive": false,
+            "effectsContains": ["stopSignificantChanges:release", "startMotionRecognition"],
+            "effectsAbsent": ["emitEnabledChange:false", "emitEnabledChange:true"]
+          }
+        }
+      ]
+    }
+  ]
+}

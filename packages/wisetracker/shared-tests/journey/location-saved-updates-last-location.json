@@ -1,0 +1,109 @@
+{
+  "name": "after the process ends the gap starts at the last saved location, and a save that fails while paused records no gap",
+  "steps": [
+    {
+      "command": "start",
+      "args": {
+        "id": "j1",
+        "owner": "u1",
+        "timeLimitMs": 3600000,
+        "maxLimitMs": 43200000,
+        "accessLevel": "always",
+        "timeSource": "development"
+      },
+      "ports": {
+        "clockMs": 1000
+      },
+      "expect": {
+        "result": {
+          "ok": true,
+          "state": {
+            "status": "active"
+          }
+        }
+      }
+    },
+    {
+      "command": "locationSaved",
+      "args": {
+        "atMs": 4000
+      },
+      "expect": {
+        "result": {
+          "ok": true,
+          "state": {
+            "lastLocationAtMs": 4000,
+            "gaps": []
+          }
+        },
+        "calls": ["save:active"]
+      }
+    },
+    {
+      "command": "onLocationServices",
+      "args": {
+        "on": false
+      },
+      "ports": {
+        "clockMs": 7000
+      },
+      "expect": {
+        "result": {
+          "ok": true,
+          "state": {
+            "status": "paused",
+            "gaps": [
+              {
+                "fromMs": 7000,
+                "reason": "locationServicesOff"
+              }
+            ]
+          }
+        },
+        "calls": ["stopTracking", "save:paused"]
+      }
+    },
+    {
+      "command": "locationSaveFailed",
+      "args": {
+        "atMs": 8000
+      },
+      "expect": {
+        "result": {
+          "ok": true,
+          "state": {
+            "status": "paused",
+            "gaps": [
+              {
+                "fromMs": 7000,
+                "reason": "locationServicesOff"
+              }
+            ]
+          }
+        },
+        "calls": []
+      }
+    },
+    {
+      "command": "onLaunch",
+      "args": {
+        "isNewProcess": true
+      },
+      "expect": {
+        "result": {
+          "ok": true,
+          "state": {
+            "status": "needsResume",
+            "lastLocationAtMs": 4000,
+            "gaps": [
+              {
+                "fromMs": 7000,
+                "reason": "locationServicesOff"
+              }
+            ]
+          }
+        }
+      }
+    }
+  ]
+}

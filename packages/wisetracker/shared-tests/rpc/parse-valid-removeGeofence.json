@@ -1,0 +1,20 @@
+{
+  "name": "parseRpc: removeGeofence with a non-empty string is a command",
+  "input": {
+    "function": "parseRpc",
+    "args": [
+      {
+        "body": "{\"background_geolocation\":[[\"removeGeofence\",\"home\"]]}"
+      }
+    ]
+  },
+  "expected": {
+    "commands": [
+      {
+        "name": "removeGeofence",
+        "arg": "home"
+      }
+    ],
+    "invalid": []
+  }
+}

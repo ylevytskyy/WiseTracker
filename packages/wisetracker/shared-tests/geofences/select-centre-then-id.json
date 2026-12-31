@@ -1,0 +1,49 @@
+{
+  "name": "selectGeofences: edge ties (all containing) break by centre distance then id",
+  "input": {
+    "function": "selectGeofences",
+    "args": [
+      {
+        "location": {
+          "lat": 0,
+          "lon": 0,
+          "accuracy": 50
+        },
+        "candidates": [
+          {
+            "id": 1,
+            "latitude": 0.002697961091173614,
+            "longitude": 0,
+            "radius": 1000,
+            "entryState": 0
+          },
+          {
+            "id": 5,
+            "latitude": 0,
+            "longitude": 0.0008993203637245379,
+            "radius": 1000,
+            "entryState": 0
+          },
+          {
+            "id": 3,
+            "latitude": 0.0017986407274490758,
+            "longitude": 0,
+            "radius": 1000,
+            "entryState": 0
+          },
+          {
+            "id": 2,
+            "latitude": 0,
+            "longitude": 0.0008993203637245379,
+            "radius": 1000,
+            "entryState": 0
+          }
+        ],
+        "capacity": 10,
+        "proximityRadius": 1000,
+        "maxRegisterableRadius": null
+      }
+    ]
+  },
+  "expected": [2, 5, 3, 1]
+}

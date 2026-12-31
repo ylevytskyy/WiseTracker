@@ -1,0 +1,78 @@
+# Android background tracking, on the emulator wt_probe_36_1 (port 5556). Run it with
+# scripts/e2e-android.sh, which grants the permissions with adb, opens the app on its Metro server,
+# plays the made-up route (adb emu geo fix) and then runs this.
+# The app stays in the background past the journey's 3 minute limit; the limit must end the
+# journey there, and nothing may be saved after it. The script checks the foreground service and
+# its notification from outside.
+# Emulator results prove only the code path, not real background behaviour.
+appId: test.invalid.wisetracker.example
+---
+- extendedWaitUntil:
+    visible:
+      id: library-version
+    timeout: 240000
+- assertVisible: "status: none"
+- tapOn:
+    id: start-journey
+- assertVisible: "status: active"
+- takeScreenshot: logs/shots/android-bg-1-started
+# Let a few locations arrive, then read the saved count from the store (Refresh).
+- extendedWaitUntil:
+    visible: "events: [1-9].*"
+    timeout: 60000
+- tapOn:
+    id: refresh
+- copyTextFrom:
+    id: saved-count
+- evalScript: ${output.before = parseInt(maestro.copiedText.split(':')[1])}
+# Send the app to the background and keep it there for 200 s, which is past the 180 s limit.
+- pressKey: home
+- extendedWaitUntil:
+    visible: "text that never appears"
+    timeout: 200000
+    optional: true
+# Back to the app without restarting it.
+- launchApp:
+    appId: test.invalid.wisetracker.example
+    stopApp: false
+- extendedWaitUntil:
+    visible: "status: ended"
+    timeout: 30000
+- tapOn:
+    id: refresh
+- takeScreenshot: logs/shots/android-bg-2-back-ended
+- copyTextFrom:
+    id: saved-count
+- evalScript: ${output.after = parseInt(maestro.copiedText.split(':')[1])}
+- copyTextFrom:
+    id: status-count
+- evalScript: ${output.counted = parseInt(maestro.copiedText.split(':')[1])}
+- copyTextFrom:
+    id: after-limit
+- evalScript: ${output.afterLimit = parseInt(maestro.copiedText.split(':')[1])}
+- copyTextFrom:
+    id: past-limit
+- evalScript: ${output.pastLimit = parseInt(maestro.copiedText.split(':')[1])}
+- assertTrue:
+    condition: ${output.after >= output.before + 8}
+    label: "locations were saved while the app was in the background"
+- assertTrue:
+    condition: ${output.after == output.counted}
+    label: "the saved locations are readable after the end and match the status count"
+- assertTrue:
+    condition: ${output.afterLimit == 0 && output.pastLimit == 0}
+    label: "no saved location was recorded after the time limit"
+# The route is still playing; nothing more may be saved now that the journey has ended.
+- extendedWaitUntil:
+    visible: "text that never appears"
+    timeout: 20000
+    optional: true
+- tapOn:
+    id: refresh
+- copyTextFrom:
+    id: status-count
+- assertTrue:
+    condition: ${parseInt(maestro.copiedText.split(':')[1]) == output.counted}
+    label: "no location was saved after the journey ended"
+- assertVisible: "status: ended"
+- assertVisible: "error: none"

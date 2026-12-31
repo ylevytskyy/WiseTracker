@@ -1,0 +1,10 @@
+{
+  "platforms": ["apple", "android"],
+  "apple": {
+    "modules": ["WiseTrackerModule"],
+    "appDelegateSubscribers": ["WiseTrackerAppDelegateSubscriber"]
+  },
+  "android": {
+    "modules": ["test.invalid.wisetracker.WiseTrackerModule"]
+  }
+}

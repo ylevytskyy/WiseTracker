@@ -1,0 +1,18 @@
+# Child map: the parent's view of a child that moves. Re-centre on the child, pan a little (that stops the camera from
+# following, so the marker moves across the map when the child moves), screenshot, wait WAIT_MS while the script moves
+# the child, screenshot again. The script hashes the map area of both screenshots.
+appId: test.invalid.wisetracker.family
+---
+- tapOn:
+    id: follow
+    optional: true
+- swipe:
+    start: 50%, 45%
+    end: 50%, 38%
+    duration: 300
+- takeScreenshot: logs/family-e2e/shot-map-1
+- extendedWaitUntil:
+    visible: 'this text is never shown'
+    timeout: ${WAIT_MS}
+    optional: true
+- takeScreenshot: logs/family-e2e/shot-map-2

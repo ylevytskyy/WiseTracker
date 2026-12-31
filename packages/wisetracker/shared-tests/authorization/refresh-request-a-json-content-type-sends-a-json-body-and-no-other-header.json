@@ -1,0 +1,27 @@
+{
+  "name": "buildRefreshRequest: a JSON content type sends a JSON body and no other header",
+  "input": {
+    "function": "buildRefreshRequest",
+    "args": [
+      {
+        "refreshUrl": "https://auth.example.com/refresh",
+        "refreshHeaders": {
+          "Content-Type": "application/json"
+        },
+        "refreshPayload": {
+          "refreshToken": "{refreshToken}"
+        },
+        "accessToken": "AT-1",
+        "refreshToken": "RT-1"
+      }
+    ]
+  },
+  "expected": {
+    "url": "https://auth.example.com/refresh",
+    "headers": {
+      "Content-Type": "application/json"
+    },
+    "body": "{\"refreshToken\":\"RT-1\"}",
+    "json": true
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "name": "extractTokens: a root array is searched",
+  "input": {
+    "function": "extractTokens",
+    "args": [
+      {
+        "body": "[{\"token\": \"root-array\"}]",
+        "nowSeconds": 1700000000
+      }
+    ]
+  },
+  "expected": {
+    "accessToken": "root-array",
+    "refreshToken": null,
+    "expiresAt": null
+  }
+}

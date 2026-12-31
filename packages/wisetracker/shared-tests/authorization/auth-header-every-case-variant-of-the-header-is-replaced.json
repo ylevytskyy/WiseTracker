@@ -1,0 +1,22 @@
+{
+  "name": "applyAuthHeader: every case variant of the header is replaced",
+  "input": {
+    "function": "applyAuthHeader",
+    "args": [
+      {
+        "headers": {
+          "AUTHORIZATION": "a",
+          "Authorization": "b",
+          "authorization": "c"
+        },
+        "strategy": "SAS",
+        "accessToken": "sas-3"
+      }
+    ]
+  },
+  "expected": {
+    "headers": {
+      "Authorization": "sas-3"
+    }
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "name": "buildRefreshRequest: absent headers send the access token as a bearer and a form body",
+  "input": {
+    "function": "buildRefreshRequest",
+    "args": [
+      {
+        "refreshUrl": "https://auth.example.com/refresh",
+        "refreshHeaders": null,
+        "refreshPayload": {
+          "refresh_token": "{refreshToken}",
+          "grant_type": "refresh_token"
+        },
+        "accessToken": "AT-1",
+        "refreshToken": "RT-1"
+      }
+    ]
+  },
+  "expected": {
+    "url": "https://auth.example.com/refresh",
+    "headers": {
+      "Authorization": "Bearer AT-1",
+      "Content-Type": "application/x-www-form-urlencoded"
+    },
+    "body": "grant_type=refresh_token&refresh_token=RT-1",
+    "json": false
+  }
+}

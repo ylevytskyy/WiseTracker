@@ -1,0 +1,27 @@
+{
+  "name": "pathEvidenceFind: no points",
+  "input": {
+    "function": "pathEvidenceFind",
+    "args": [
+      {
+        "geofence": {
+          "lat": 0,
+          "lon": 0,
+          "radius": 100,
+          "notifyOnEntry": true,
+          "notifyOnExit": true,
+          "notifyOnDwell": false,
+          "loiteringDelayMs": 0,
+          "entryState": 0,
+          "pendingExitAtMs": null,
+          "pendingExitFix": null,
+          "dwellDueAtMs": null
+        },
+        "points": [],
+        "untilMs": 10000000,
+        "maxImpliedSpeedMps": 50
+      }
+    ]
+  },
+  "expected": null
+}

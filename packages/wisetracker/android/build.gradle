@@ -1,0 +1,36 @@
+plugins {
+  id 'com.android.library'
+  id 'expo-module-gradle-plugin'
+}
+
+group = 'test.invalid.wisetracker'
+version = '0.0.1'
+
+android {
+  namespace "test.invalid.wisetracker"
+  defaultConfig {
+    versionCode 1
+    versionName "0.0.1"
+    testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
+    consumerProguardFiles 'consumer-rules.pro'
+  }
+  sourceSets {
+    main.java.srcDirs += '../core/kotlin/src/main/kotlin'
+  }
+  lintOptions {
+    abortOnError false
+  }
+}
+
+dependencies {
+  // Fused Location Provider (Google Play services).
+  implementation 'com.google.android.gms:play-services-location:21.3.0'
+
+  // Stationary watchdog (Slice 7.2): unique periodic work. Its merged WAKE_LOCK is accepted.
+  implementation 'androidx.work:work-runtime:2.10.0'
+
+  // Instrumented tests (src/androidTest), run on an emulator.
+  androidTestImplementation 'androidx.test:runner:1.6.2'
+  androidTestImplementation 'androidx.test.ext:junit:1.2.1'
+  androidTestImplementation 'junit:junit:4.13.2'
+}

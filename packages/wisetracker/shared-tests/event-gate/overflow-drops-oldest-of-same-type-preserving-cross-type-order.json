@@ -1,0 +1,23 @@
+{
+  "name": "drops oldest of overflowing type while preserving cross-type order",
+  "maxPerType": 2,
+  "eventGateSteps": [
+    { "op": "attach", "bridgeId": "b1", "ready": false },
+    { "op": "emit", "name": "location", "payload": "loc-1" },
+    { "op": "emit", "name": "http", "payload": "http-1" },
+    { "op": "emit", "name": "location", "payload": "loc-2" },
+    { "op": "emit", "name": "heartbeat", "payload": "hb-1" },
+    { "op": "emit", "name": "location", "payload": "loc-3" },
+    { "op": "expectBufferedCount", "count": 4 },
+    { "op": "markReady", "bridgeId": "b1" },
+    {
+      "op": "expectDelivered",
+      "events": [
+        { "name": "http", "payload": "http-1" },
+        { "name": "location", "payload": "loc-2" },
+        { "name": "heartbeat", "payload": "hb-1" },
+        { "name": "location", "payload": "loc-3" }
+      ]
+    }
+  ]
+}

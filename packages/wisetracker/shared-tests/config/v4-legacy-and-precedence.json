@@ -1,0 +1,62 @@
+{
+  "name": "v4-legacy-and-precedence",
+  "configCases": [
+    {
+      "id": "v4-flat-keys-mapped-to-v5",
+      "platform": "android",
+      "reset": true,
+      "initial": null,
+      "incoming": {
+        "distanceFilter": 50,
+        "stopTimeout": 10,
+        "url": "https://legacy.invalid/track",
+        "autoSync": false,
+        "persistMode": "Geofence",
+        "maxDaysToPersist": 3,
+        "maxRecordsToPersist": 200,
+        "stopOnTerminate": false,
+        "logLevel": "Debug",
+        "httpTimeout": 30000
+      },
+      "expect": {
+        "values": {
+          "geolocation.distanceFilter": 50,
+          "activity.stopTimeout": 10,
+          "http.url": "https://legacy.invalid/track",
+          "http.autoSync": false,
+          "http.timeout": 30000,
+          "persistence.persistMode": "Geofence",
+          "persistence.maxDaysToPersist": 3,
+          "persistence.maxRecordsToPersist": 200,
+          "app.stopOnTerminate": false,
+          "logger.logLevel": "Debug"
+        },
+        "warningsCount": 0
+      }
+    },
+    {
+      "id": "v5-wins-over-v4-with-warning",
+      "platform": "ios",
+      "reset": true,
+      "initial": null,
+      "incoming": {
+        "distanceFilter": 99,
+        "autoSync": false,
+        "geolocation": {
+          "distanceFilter": 15
+        },
+        "http": {
+          "autoSync": true
+        }
+      },
+      "expect": {
+        "values": {
+          "geolocation.distanceFilter": 15,
+          "http.autoSync": true
+        },
+        "warningsCount": 2,
+        "warningSubstrings": ["geolocation.distanceFilter", "http.autoSync"]
+      }
+    }
+  ]
+}

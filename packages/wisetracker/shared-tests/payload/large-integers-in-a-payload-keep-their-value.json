@@ -1,0 +1,22 @@
+{
+  "name": "large integers in a payload keep their value",
+  "input": {
+    "function": "buildUploadBody",
+    "args": [
+      {
+        "payloads": ["{\"n\":123456789012,\"f\":1.5e3}"],
+        "batch": false,
+        "rootProperty": "location",
+        "params": {}
+      }
+    ]
+  },
+  "expected": {
+    "body": {
+      "location": {
+        "n": 123456789012,
+        "f": 1500
+      }
+    }
+  }
+}

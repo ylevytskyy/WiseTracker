@@ -1,0 +1,23 @@
+{
+  "name": "geofenceTrigger: negative accuracy never triggers",
+  "input": {
+    "function": "geofenceTrigger",
+    "args": [
+      {
+        "last": {
+          "lat": 0,
+          "lon": 0,
+          "monotonicMs": 0
+        },
+        "fix": {
+          "lat": 0.04496601818622689,
+          "lon": 0,
+          "accuracy": -1,
+          "monotonicMs": 900000
+        },
+        "proximityRadius": 1000
+      }
+    ]
+  },
+  "expected": false
+}

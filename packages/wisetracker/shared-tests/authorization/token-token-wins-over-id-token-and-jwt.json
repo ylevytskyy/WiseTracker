@@ -1,0 +1,17 @@
+{
+  "name": "extractTokens: token wins over id_token and jwt",
+  "input": {
+    "function": "extractTokens",
+    "args": [
+      {
+        "body": "{\"jwt\": \"j\", \"id_token\": \"i\", \"token\": \"t\"}",
+        "nowSeconds": 1700000000
+      }
+    ]
+  },
+  "expected": {
+    "accessToken": "t",
+    "refreshToken": null,
+    "expiresAt": null
+  }
+}

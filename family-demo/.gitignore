@@ -1,0 +1,4 @@
+# generated native projects (expo prebuild)
+/ios
+/android
+.expo/

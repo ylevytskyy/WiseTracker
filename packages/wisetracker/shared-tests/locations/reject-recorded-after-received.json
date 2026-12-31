@@ -1,0 +1,41 @@
+{
+  "name": "A fix recorded later than it was received is rejected as invalid",
+  "journey": {
+    "startedAtMs": 1000000,
+    "limitAtMs": 4600000
+  },
+  "locationSteps": [
+    {
+      "op": "fix",
+      "fix": {
+        "lat": 50,
+        "lon": 10,
+        "acc": 5,
+        "wall": 1000001010000,
+        "prot": 1010000,
+        "recv": 1009000,
+        "sim": false
+      },
+      "expect": {
+        "decision": "reject",
+        "reason": "invalid"
+      }
+    },
+    {
+      "op": "fix",
+      "fix": {
+        "lat": 50,
+        "lon": 10,
+        "acc": 5,
+        "wall": 1000001010000,
+        "prot": 1010000,
+        "recv": 1010000,
+        "sim": false
+      },
+      "expect": {
+        "decision": "save",
+        "reason": "first"
+      }
+    }
+  ]
+}

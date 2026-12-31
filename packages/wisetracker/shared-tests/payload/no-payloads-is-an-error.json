@@ -1,0 +1,17 @@
+{
+  "name": "no payloads is an error",
+  "input": {
+    "function": "buildUploadBody",
+    "args": [
+      {
+        "payloads": [],
+        "batch": false,
+        "rootProperty": "location",
+        "params": {}
+      }
+    ]
+  },
+  "expected": {
+    "errorCode": "NO_RECORDS"
+  }
+}

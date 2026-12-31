@@ -1,0 +1,17 @@
+{
+  "name": "RedirectPolicy: a Location without a host fails",
+  "input": {
+    "function": "redirectPolicy",
+    "args": [
+      {
+        "currentUrl": "https://api.example.com/v1/locations",
+        "status": 307,
+        "location": "https://",
+        "hops": 0
+      }
+    ]
+  },
+  "expected": {
+    "fail": true
+  }
+}

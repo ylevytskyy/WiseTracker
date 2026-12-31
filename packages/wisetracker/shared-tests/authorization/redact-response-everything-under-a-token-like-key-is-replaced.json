@@ -1,0 +1,18 @@
+{
+  "name": "redactResponse: everything under a token like key is replaced",
+  "input": {
+    "function": "redactResponse",
+    "args": [
+      {
+        "body": "{\"token\": {\"value\": \"x\", \"list\": [\"y\", 1, true, null]}}",
+        "secrets": []
+      }
+    ]
+  },
+  "expected": {
+    "token": {
+      "value": "[REDACTED]",
+      "list": ["[REDACTED]", 1, true, null]
+    }
+  }
+}

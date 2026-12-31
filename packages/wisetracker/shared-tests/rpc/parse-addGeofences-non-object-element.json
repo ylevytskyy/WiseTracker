@@ -1,0 +1,20 @@
+{
+  "name": "parseRpc: addGeofences with a non-object element is invalid",
+  "input": {
+    "function": "parseRpc",
+    "args": [
+      {
+        "body": "{\"background_geolocation\":[[\"addGeofences\",[{\"identifier\":\"a\"},\"b\"]]]}"
+      }
+    ]
+  },
+  "expected": {
+    "commands": [],
+    "invalid": [
+      {
+        "index": 0,
+        "name": "addGeofences"
+      }
+    ]
+  }
+}

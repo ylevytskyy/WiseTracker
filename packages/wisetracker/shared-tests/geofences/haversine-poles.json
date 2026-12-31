@@ -1,0 +1,15 @@
+{
+  "name": "haversine: pole to pole is half the circumference",
+  "input": {
+    "function": "haversine",
+    "args": [
+      {
+        "lat1": 90,
+        "lon1": 0,
+        "lat2": -90,
+        "lon2": 0
+      }
+    ]
+  },
+  "expected": 20015114.442035925
+}

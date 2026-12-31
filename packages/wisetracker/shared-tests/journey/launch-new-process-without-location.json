@@ -1,0 +1,51 @@
+{
+  "name": "a new process with no saved location records the gap from the journey start",
+  "steps": [
+    {
+      "command": "start",
+      "args": {
+        "id": "j1",
+        "owner": "u1",
+        "timeLimitMs": 3600000,
+        "maxLimitMs": 43200000,
+        "accessLevel": "always",
+        "timeSource": "development"
+      },
+      "ports": {
+        "clockMs": 1000
+      },
+      "expect": {
+        "result": {
+          "ok": true
+        }
+      }
+    },
+    {
+      "command": "onLaunch",
+      "args": {
+        "isNewProcess": true
+      },
+      "ports": {
+        "clockMs": 9000
+      },
+      "expect": {
+        "result": {
+          "ok": true,
+          "state": {
+            "id": "j1",
+            "needsResume": true,
+            "gaps": [
+              {
+                "fromMs": 1000,
+                "reason": "processEnded"
+              }
+            ],
+            "status": "needsResume",
+            "offers": ["end"]
+          }
+        },
+        "tracking": "off"
+      }
+    }
+  ]
+}

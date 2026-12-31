@@ -1,0 +1,17 @@
+{
+  "name": "extractTokens: a token key holding an object is searched inside",
+  "input": {
+    "function": "extractTokens",
+    "args": [
+      {
+        "body": "{\"token\": {\"accessToken\": \"inside\"}}",
+        "nowSeconds": 1700000000
+      }
+    ]
+  },
+  "expected": {
+    "accessToken": "inside",
+    "refreshToken": null,
+    "expiresAt": null
+  }
+}

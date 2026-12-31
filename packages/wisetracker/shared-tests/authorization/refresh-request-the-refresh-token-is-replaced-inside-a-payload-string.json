@@ -1,0 +1,27 @@
+{
+  "name": "buildRefreshRequest: the refresh token is replaced inside a payload string",
+  "input": {
+    "function": "buildRefreshRequest",
+    "args": [
+      {
+        "refreshUrl": "https://auth.example.com/refresh",
+        "refreshHeaders": {
+          "Content-Type": "application/json"
+        },
+        "refreshPayload": {
+          "Authorization": "Bearer {refreshToken}"
+        },
+        "accessToken": "AT-1",
+        "refreshToken": "RT-1"
+      }
+    ]
+  },
+  "expected": {
+    "url": "https://auth.example.com/refresh",
+    "headers": {
+      "Content-Type": "application/json"
+    },
+    "body": "{\"Authorization\":\"Bearer RT-1\"}",
+    "json": true
+  }
+}

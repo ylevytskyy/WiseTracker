@@ -1,0 +1,45 @@
+{
+  "name": "A location received after end was called is rejected even if recorded earlier",
+  "journey": {
+    "startedAtMs": 1000000,
+    "limitAtMs": 4600000
+  },
+  "locationSteps": [
+    {
+      "op": "endCalled",
+      "atMs": 1600000
+    },
+    {
+      "op": "fix",
+      "fix": {
+        "lat": 50,
+        "lon": 10,
+        "acc": 5,
+        "wall": 1000001000000,
+        "prot": 1599900,
+        "recv": 1600100,
+        "sim": false
+      },
+      "expect": {
+        "decision": "reject",
+        "reason": "receivedAfterEnd"
+      }
+    },
+    {
+      "op": "fix",
+      "fix": {
+        "lat": 50,
+        "lon": 10,
+        "acc": 5,
+        "wall": 1000001000000,
+        "prot": 1599900,
+        "recv": 1600000,
+        "sim": false
+      },
+      "expect": {
+        "decision": "reject",
+        "reason": "receivedAfterEnd"
+      }
+    }
+  ]
+}

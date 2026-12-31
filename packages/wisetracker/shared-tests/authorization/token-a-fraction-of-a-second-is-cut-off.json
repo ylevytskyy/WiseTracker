@@ -1,0 +1,17 @@
+{
+  "name": "extractTokens: a fraction of a second is cut off",
+  "input": {
+    "function": "extractTokens",
+    "args": [
+      {
+        "body": "{\"expires_in\": 59.9}",
+        "nowSeconds": 1700000000
+      }
+    ]
+  },
+  "expected": {
+    "accessToken": null,
+    "refreshToken": null,
+    "expiresAt": 1700000059
+  }
+}

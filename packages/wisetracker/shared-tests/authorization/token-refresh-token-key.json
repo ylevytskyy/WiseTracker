@@ -1,0 +1,17 @@
+{
+  "name": "extractTokens: refresh_token key",
+  "input": {
+    "function": "extractTokens",
+    "args": [
+      {
+        "body": "{\"refresh_token\": \"R-snake\"}",
+        "nowSeconds": 1700000000
+      }
+    ]
+  },
+  "expected": {
+    "accessToken": null,
+    "refreshToken": "R-snake",
+    "expiresAt": null
+  }
+}

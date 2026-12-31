@@ -1,0 +1,17 @@
+{
+  "name": "RedirectPolicy: http to https on the same host follows",
+  "input": {
+    "function": "redirectPolicy",
+    "args": [
+      {
+        "currentUrl": "http://api.example.com/v1",
+        "status": 307,
+        "location": "https://api.example.com/v1",
+        "hops": 0
+      }
+    ]
+  },
+  "expected": {
+    "follow": "https://api.example.com/v1"
+  }
+}

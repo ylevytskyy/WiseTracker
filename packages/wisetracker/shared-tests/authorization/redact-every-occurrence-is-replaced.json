@@ -1,0 +1,13 @@
+{
+  "name": "redactSecrets: every occurrence is replaced",
+  "input": {
+    "function": "redactSecrets",
+    "args": [
+      {
+        "text": "tok-AAA and tok-AAA",
+        "secrets": ["tok-AAA"]
+      }
+    ]
+  },
+  "expected": "[REDACTED] and [REDACTED]"
+}

@@ -1,0 +1,20 @@
+{
+  "name": "applyAuthHeader: a configured authorization header is replaced without regard to case",
+  "input": {
+    "function": "applyAuthHeader",
+    "args": [
+      {
+        "headers": {
+          "authorization": "Basic abc"
+        },
+        "strategy": "JWT",
+        "accessToken": "tok-4"
+      }
+    ]
+  },
+  "expected": {
+    "headers": {
+      "Authorization": "Bearer tok-4"
+    }
+  }
+}

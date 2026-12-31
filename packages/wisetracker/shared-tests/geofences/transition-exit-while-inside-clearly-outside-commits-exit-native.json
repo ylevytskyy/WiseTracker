@@ -1,0 +1,52 @@
+{
+  "name": "geofenceTransition: EXIT while INSIDE clearly outside commits EXIT (native)",
+  "input": {
+    "function": "geofenceTransition",
+    "args": [
+      {
+        "geofence": {
+          "lat": 0,
+          "lon": 0,
+          "radius": 100,
+          "notifyOnEntry": true,
+          "notifyOnExit": true,
+          "notifyOnDwell": false,
+          "loiteringDelayMs": 0,
+          "entryState": 1,
+          "pendingExitAtMs": null,
+          "pendingExitFix": null,
+          "dwellDueAtMs": null
+        },
+        "action": "EXIT",
+        "fix": {
+          "lat": 0.0,
+          "lon": 0.002697961091173614,
+          "accuracy": 20,
+          "timeMs": 1000000
+        },
+        "nowMs": 1000000,
+        "dwellMode": "NATIVE",
+        "visit": null
+      }
+    ]
+  },
+  "expected": {
+    "state": 0,
+    "emits": [
+      {
+        "action": "EXIT",
+        "fix": {
+          "lat": 0.0,
+          "lon": 0.002697961091173614,
+          "accuracy": 20,
+          "timeMs": 1000000
+        }
+      }
+    ],
+    "reject": null,
+    "pending": "CLEAR",
+    "freshFix": false,
+    "dwell": "KEEP",
+    "dwellDueAtMs": null
+  }
+}

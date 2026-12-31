@@ -1,0 +1,20 @@
+{
+  "name": "parseRpc: setConfig with null is invalid",
+  "input": {
+    "function": "parseRpc",
+    "args": [
+      {
+        "body": "{\"background_geolocation\":[[\"setConfig\",null]]}"
+      }
+    ]
+  },
+  "expected": {
+    "commands": [],
+    "invalid": [
+      {
+        "index": 0,
+        "name": "setConfig"
+      }
+    ]
+  }
+}

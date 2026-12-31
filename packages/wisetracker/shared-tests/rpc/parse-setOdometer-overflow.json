@@ -1,0 +1,15 @@
+{
+  "name": "parseRpc: a number beyond the double range makes the whole body unreadable",
+  "input": {
+    "function": "parseRpc",
+    "args": [
+      {
+        "body": "{\"background_geolocation\":[[\"stop\"],[\"setOdometer\",1e999]]}"
+      }
+    ]
+  },
+  "expected": {
+    "commands": [],
+    "invalid": []
+  }
+}

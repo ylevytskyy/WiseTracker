@@ -1,0 +1,17 @@
+{
+  "name": "extractTokens: token key",
+  "input": {
+    "function": "extractTokens",
+    "args": [
+      {
+        "body": "{\"token\": \"A-token\"}",
+        "nowSeconds": 1700000000
+      }
+    ]
+  },
+  "expected": {
+    "accessToken": "A-token",
+    "refreshToken": null,
+    "expiresAt": null
+  }
+}

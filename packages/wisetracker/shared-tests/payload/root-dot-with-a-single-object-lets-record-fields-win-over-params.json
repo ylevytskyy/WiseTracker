@@ -1,0 +1,24 @@
+{
+  "name": "root dot with a single object lets record fields win over params",
+  "input": {
+    "function": "buildUploadBody",
+    "args": [
+      {
+        "payloads": ["{\"id\":1,\"v\":\"a\"}"],
+        "batch": false,
+        "rootProperty": ".",
+        "params": {
+          "id": 99,
+          "user_id": 7
+        }
+      }
+    ]
+  },
+  "expected": {
+    "body": {
+      "id": 1,
+      "v": "a",
+      "user_id": 7
+    }
+  }
+}

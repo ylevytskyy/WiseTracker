@@ -1,0 +1,63 @@
+{
+  "name": "Finishing keeps the pending fix recorded latest, never an older one that arrived later",
+  "journey": {
+    "startedAtMs": 1000000,
+    "limitAtMs": 4600000
+  },
+  "locationSteps": [
+    {
+      "op": "fix",
+      "fix": {
+        "lat": 50,
+        "lon": 10,
+        "acc": 5,
+        "wall": 1000001000000,
+        "prot": 1000000,
+        "recv": 1001000,
+        "sim": false
+      },
+      "expect": {
+        "decision": "save",
+        "reason": "first"
+      }
+    },
+    {
+      "op": "fix",
+      "fix": {
+        "lat": 50.0001,
+        "lon": 10,
+        "acc": 5,
+        "wall": 1000001010000,
+        "prot": 1010000,
+        "recv": 1011000,
+        "sim": false
+      },
+      "expect": {
+        "decision": "skip"
+      }
+    },
+    {
+      "op": "fix",
+      "fix": {
+        "lat": 50,
+        "lon": 10,
+        "acc": 5,
+        "wall": 1000001008000,
+        "prot": 1008000,
+        "recv": 1009000,
+        "sim": false
+      },
+      "expect": {
+        "decision": "skip"
+      }
+    },
+    {
+      "op": "finish",
+      "expect": {
+        "decision": "save",
+        "reason": "last",
+        "prot": 1010000
+      }
+    }
+  ]
+}

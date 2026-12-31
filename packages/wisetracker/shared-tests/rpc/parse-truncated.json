@@ -1,0 +1,15 @@
+{
+  "name": "parseRpc: a cut-off body gives nothing",
+  "input": {
+    "function": "parseRpc",
+    "args": [
+      {
+        "body": "{\"background_geolocation\":[[\"stop\"]"
+      }
+    ]
+  },
+  "expected": {
+    "commands": [],
+    "invalid": []
+  }
+}

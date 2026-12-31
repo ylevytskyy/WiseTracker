@@ -1,0 +1,61 @@
+# The example app's tracking screen on both platforms (slice 7): request access, pick a time limit,
+# Start, watch the status and the saved count, then End. Run with scripts/e2e-ios.sh (first flow) or
+# scripts/e2e-android.sh (run 7); both grant access, play the made-up route and pass -e PLATFORM=ios|android.
+# The screen shows counts, times and status names, never coordinates; this flow reads nothing else.
+# Simulator and emulator results prove only the code path, not real background behaviour.
+appId: test.invalid.wisetracker.example
+---
+- launchApp:
+    stopApp: true
+- extendedWaitUntil:
+    visible:
+      id: library-version
+    timeout: 240000
+- assertVisible: 'status: none'
+- assertVisible: 'saved: 0'
+- assertVisible: 'latest location: none yet'
+- assertVisible: 'error: none'
+- takeScreenshot: logs/shots/journey-${PLATFORM}-1-none
+# Ask for access (already granted by the script; the answer shows on the screen).
+- tapOn:
+    id: request-access
+- assertVisible: 'access: always.*'
+- assertVisible: 'error: none'
+# Pick the 1 minute limit, then Start.
+- tapOn:
+    id: limit-1
+- tapOn:
+    id: start-journey
+- assertVisible: 'status: active'
+- assertVisible: 'mode: full'
+- extendedWaitUntil:
+    visible: 'events: [1-9].*'
+    timeout: 60000
+- extendedWaitUntil:
+    visible: 'latest location: [0-9]+ s ago'
+    timeout: 10000
+- tapOn:
+    id: refresh
+- assertVisible: 'saved: [1-9][0-9]*'
+- assertVisible: 'gaps: 0'
+- assertVisible: 'error: none'
+- takeScreenshot: logs/shots/journey-${PLATFORM}-2-active
+# End by hand: the status goes to ended and the saved count stays readable.
+- tapOn:
+    id: end-journey
+- extendedWaitUntil:
+    visible: 'status: ended'
+    timeout: 20000
+- tapOn:
+    id: refresh
+- copyTextFrom:
+    id: saved-count
+- evalScript: ${output.saved = parseInt(maestro.copiedText.split(':')[1])}
+- copyTextFrom:
+    id: status-count
+- evalScript: ${output.counted = parseInt(maestro.copiedText.split(':')[1])}
+- assertTrue:
+    condition: ${output.saved >= 1 && output.saved == output.counted}
+    label: 'the saved locations are readable after End and match the status count'
+- assertVisible: 'error: none'
+- takeScreenshot: logs/shots/journey-${PLATFORM}-3-ended

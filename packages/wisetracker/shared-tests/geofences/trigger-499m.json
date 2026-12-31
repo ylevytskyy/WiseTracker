@@ -1,0 +1,23 @@
+{
+  "name": "geofenceTrigger: 499 m in 10 s with 1,000 m proximity does not trigger",
+  "input": {
+    "function": "geofenceTrigger",
+    "args": [
+      {
+        "last": {
+          "lat": 0,
+          "lon": 0,
+          "monotonicMs": 0
+        },
+        "fix": {
+          "lat": 0.004487608614985444,
+          "lon": 0,
+          "accuracy": 10,
+          "monotonicMs": 10000
+        },
+        "proximityRadius": 1000
+      }
+    ]
+  },
+  "expected": false
+}

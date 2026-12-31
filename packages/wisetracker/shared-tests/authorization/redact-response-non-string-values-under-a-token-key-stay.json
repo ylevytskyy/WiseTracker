@@ -1,0 +1,16 @@
+{
+  "name": "redactResponse: non string values under a token key stay",
+  "input": {
+    "function": "redactResponse",
+    "args": [
+      {
+        "body": "{\"token\": null, \"refresh_token\": 5}",
+        "secrets": []
+      }
+    ]
+  },
+  "expected": {
+    "token": null,
+    "refresh_token": 5
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "name": "haversine: Warsaw to Poznan",
+  "input": {
+    "function": "haversine",
+    "args": [
+      {
+        "lat1": 52.2296756,
+        "lon1": 21.0122287,
+        "lat2": 52.406374,
+        "lon2": 16.9251681
+      }
+    ]
+  },
+  "expected": 278458.5596982323
+}

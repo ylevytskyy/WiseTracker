@@ -1,0 +1,17 @@
+{
+  "name": "extractTokens: access and refresh tokens are read together",
+  "input": {
+    "function": "extractTokens",
+    "args": [
+      {
+        "body": "{\"access_token\": \"AA\", \"refresh_token\": \"RR\"}",
+        "nowSeconds": 1700000000
+      }
+    ]
+  },
+  "expected": {
+    "accessToken": "AA",
+    "refreshToken": "RR",
+    "expiresAt": null
+  }
+}

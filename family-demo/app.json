@@ -1,0 +1,53 @@
+{
+  "expo": {
+    "name": "WiseTracker Family",
+    "slug": "wisetracker-family",
+    "scheme": "wisetracker-family",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "light",
+    "newArchEnabled": true,
+    "ios": {
+      "supportsTablet": false,
+      "bundleIdentifier": "test.invalid.wisetracker.family",
+      "infoPlist": {
+        "UIBackgroundModes": ["location"],
+        "NSLocationWhenInUseUsageDescription": "WiseTracker Family shares this phone's location with the parent who paired it while the app is open.",
+        "NSLocationAlwaysAndWhenInUseUsageDescription": "WiseTracker Family shares this phone's location with the parent who paired it, also when the app is in the background or the phone is locked. You can pause sharing in the app at any time.",
+        "NSMotionUsageDescription": "WiseTracker Family reads motion activity (still, walking, driving) to save battery while this phone is still. The data is not shared."
+      }
+    },
+    "android": {
+      "package": "test.invalid.wisetracker.family",
+      "adaptiveIcon": {
+        "backgroundColor": "#E6F4FE",
+        "foregroundImage": "./assets/android-icon-foreground.png",
+        "backgroundImage": "./assets/android-icon-background.png",
+        "monochromeImage": "./assets/android-icon-monochrome.png"
+      },
+      "predictiveBackGestureEnabled": false,
+      "allowBackup": false,
+      "blockedPermissions": [
+        "android.permission.SYSTEM_ALERT_WINDOW",
+        "android.permission.READ_EXTERNAL_STORAGE",
+        "android.permission.WRITE_EXTERNAL_STORAGE",
+        "android.permission.VIBRATE"
+      ]
+    },
+    "plugins": [
+      "./plugins/with-no-backup",
+      "./plugins/with-maplibre-buildconfig",
+      "@maplibre/maplibre-react-native",
+      "expo-secure-store",
+      [
+        "expo-camera",
+        {
+          "cameraPermission": "WiseTracker Family uses the camera only to scan the pairing or setup QR code.",
+          "recordAudioAndroid": false
+        }
+      ]
+    ],
+    "platforms": ["ios", "android"]
+  }
+}

@@ -1,0 +1,20 @@
+{
+  "name": "validateGeofence: array extras are invalid",
+  "input": {
+    "function": "validateGeofence",
+    "args": [
+      {
+        "identifier": "a",
+        "latitude": 10,
+        "longitude": 20,
+        "radius": 100,
+        "extras": [1]
+      }
+    ]
+  },
+  "expected": {
+    "invalid": {
+      "field": "extras"
+    }
+  }
+}

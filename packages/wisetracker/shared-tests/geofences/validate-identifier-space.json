@@ -1,0 +1,27 @@
+{
+  "name": "validateGeofence: an identifier of one space is valid (no trimming)",
+  "input": {
+    "function": "validateGeofence",
+    "args": [
+      {
+        "identifier": " ",
+        "latitude": 10,
+        "longitude": 20,
+        "radius": 100
+      }
+    ]
+  },
+  "expected": {
+    "ok": {
+      "identifier": " ",
+      "latitude": 10,
+      "longitude": 20,
+      "radius": 100,
+      "notifyOnEntry": false,
+      "notifyOnExit": false,
+      "notifyOnDwell": false,
+      "loiteringDelay": 0,
+      "extras": null
+    }
+  }
+}

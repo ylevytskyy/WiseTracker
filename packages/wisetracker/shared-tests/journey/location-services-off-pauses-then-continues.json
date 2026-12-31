@@ -1,0 +1,101 @@
+{
+  "name": "Location Services off pauses the journey and turning it back on with the same access continues by itself",
+  "steps": [
+    {
+      "command": "start",
+      "args": {
+        "id": "j1",
+        "owner": "u1",
+        "timeLimitMs": 3600000,
+        "maxLimitMs": 43200000,
+        "accessLevel": "always",
+        "timeSource": "development"
+      },
+      "ports": {
+        "clockMs": 1000
+      },
+      "expect": {
+        "result": {
+          "ok": true
+        }
+      }
+    },
+    {
+      "command": "onLocationServices",
+      "args": {
+        "on": false
+      },
+      "ports": {
+        "clockMs": 2000
+      },
+      "expect": {
+        "result": {
+          "ok": true,
+          "state": {
+            "id": "j1",
+            "needsResume": false,
+            "gaps": [
+              {
+                "fromMs": 2000,
+                "reason": "locationServicesOff"
+              }
+            ],
+            "status": "paused",
+            "pauseReason": "locationServicesOff",
+            "offers": ["end"]
+          }
+        },
+        "calls": ["stopTracking", "save:paused"],
+        "tracking": "off",
+        "key": "present",
+        "stored": "paused"
+      }
+    },
+    {
+      "command": "resume",
+      "args": {
+        "id": "j1"
+      },
+      "expect": {
+        "result": {
+          "ok": false,
+          "error": "NOT_RESUMABLE"
+        },
+        "calls": [],
+        "tracking": "off"
+      }
+    },
+    {
+      "command": "onLocationServices",
+      "args": {
+        "on": true
+      },
+      "ports": {
+        "clockMs": 5000
+      },
+      "expect": {
+        "result": {
+          "ok": true,
+          "state": {
+            "id": "j1",
+            "needsResume": false,
+            "gaps": [
+              {
+                "fromMs": 2000,
+                "toMs": 5000,
+                "reason": "locationServicesOff"
+              }
+            ],
+            "status": "active",
+            "mode": "full",
+            "offers": ["end"],
+            "pauseReason": null
+          }
+        },
+        "calls": ["requestTracking", "save:active"],
+        "tracking": "on",
+        "stored": "active"
+      }
+    }
+  ]
+}

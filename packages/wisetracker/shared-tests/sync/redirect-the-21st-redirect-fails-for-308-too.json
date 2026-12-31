@@ -1,0 +1,17 @@
+{
+  "name": "RedirectPolicy: the 21st redirect fails for 308 too",
+  "input": {
+    "function": "redirectPolicy",
+    "args": [
+      {
+        "currentUrl": "https://api.example.com/v1/locations",
+        "status": 308,
+        "location": "/v2",
+        "hops": 20
+      }
+    ]
+  },
+  "expected": {
+    "fail": true
+  }
+}

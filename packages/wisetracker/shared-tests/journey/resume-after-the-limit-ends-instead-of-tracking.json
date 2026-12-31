@@ -1,0 +1,63 @@
+{
+  "name": "resume after the time limit ends the journey and never turns tracking on",
+  "steps": [
+    {
+      "command": "start",
+      "args": {
+        "id": "j1",
+        "owner": "u1",
+        "timeLimitMs": 3600000,
+        "maxLimitMs": 43200000,
+        "accessLevel": "always",
+        "timeSource": "development"
+      },
+      "ports": {
+        "clockMs": 1000
+      },
+      "expect": {
+        "result": {
+          "ok": true
+        }
+      }
+    },
+    {
+      "command": "onAccessChanged",
+      "args": {
+        "level": "approximate"
+      },
+      "ports": {
+        "clockMs": 2000
+      },
+      "expect": {
+        "result": {
+          "ok": true,
+          "state": {
+            "status": "paused",
+            "needsResume": true
+          }
+        }
+      }
+    },
+    {
+      "command": "resume",
+      "args": {
+        "id": "j1"
+      },
+      "ports": {
+        "clockMs": 4000000
+      },
+      "expect": {
+        "result": {
+          "ok": true,
+          "state": {
+            "status": "ended",
+            "endReason": "timeLimit"
+          }
+        },
+        "calls": ["stopTracking", "save:ended"],
+        "tracking": "off",
+        "stored": "ended"
+      }
+    }
+  ]
+}

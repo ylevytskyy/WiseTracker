@@ -1,0 +1,36 @@
+{
+  "name": "Haversine distance uses the mean earth radius 6371008.8 m",
+  "journey": {
+    "startedAtMs": 1000000,
+    "limitAtMs": 4600000
+  },
+  "locationSteps": [
+    {
+      "op": "distance",
+      "a": [0, 0],
+      "b": [1, 0],
+      "expect": {
+        "meters": 111195.08,
+        "tol": 0.01
+      }
+    },
+    {
+      "op": "distance",
+      "a": [0, 0],
+      "b": [0, 1],
+      "expect": {
+        "meters": 111195.08,
+        "tol": 0.01
+      }
+    },
+    {
+      "op": "distance",
+      "a": [50, 10],
+      "b": [50, 10],
+      "expect": {
+        "meters": 0,
+        "tol": 0.0001
+      }
+    }
+  ]
+}

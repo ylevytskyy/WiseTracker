@@ -1,0 +1,19 @@
+# Android: notifications refused. Tracking goes on and the status says End may be hidden
+# (notificationsAllowed is false). Run 6 of scripts/e2e-android.sh, which revokes the permission first.
+appId: test.invalid.wisetracker.example
+---
+- extendedWaitUntil:
+    visible:
+      id: library-version
+    timeout: 240000
+- tapOn:
+    id: start-journey
+- assertVisible: "status: active"
+- tapOn:
+    id: refresh
+- assertVisible: "notifications: false"
+- assertVisible: "status: active"
+- tapOn:
+    id: end-journey
+- assertVisible: "status: ended"
+- assertVisible: "error: none"

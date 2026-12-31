@@ -1,0 +1,19 @@
+{
+  "name": "root dot with a batch and params is a config error",
+  "input": {
+    "function": "buildUploadBody",
+    "args": [
+      {
+        "payloads": ["{\"id\":1,\"v\":\"a\"}", "{\"id\":2}"],
+        "batch": true,
+        "rootProperty": ".",
+        "params": {
+          "user_id": 7
+        }
+      }
+    ]
+  },
+  "expected": {
+    "errorCode": "ROOT_ARRAY_WITH_PARAMS"
+  }
+}

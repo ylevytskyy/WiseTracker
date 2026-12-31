@@ -1,0 +1,17 @@
+{
+  "name": "RedirectPolicy: garbage after an IPv6 literal fails",
+  "input": {
+    "function": "redirectPolicy",
+    "args": [
+      {
+        "currentUrl": "https://[::1]/v1",
+        "status": 308,
+        "location": "https://[::1]x/v1",
+        "hops": 0
+      }
+    ]
+  },
+  "expected": {
+    "fail": true
+  }
+}

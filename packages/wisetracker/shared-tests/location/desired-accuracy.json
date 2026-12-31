@@ -1,0 +1,26 @@
+{
+  "name": "DesiredAccuracy boundary conversion",
+  "description": "Typed desiredAccuracy boundary conversion shared across Swift and Kotlin (prevents plugin 100 Low vs Android PRIORITY_HIGH_ACCURACY=100 collision).",
+  "accuracyCases": [
+    { "id": "nav-neg-2", "input": -2, "expected": "navigation", "rank": 0 },
+    { "id": "nav-neg-10", "input": -10, "expected": "navigation", "rank": 0 },
+    { "id": "high-neg-1", "input": -1, "expected": "high", "rank": 1 },
+    { "id": "high-0", "input": 0, "expected": "high", "rank": 1 },
+    { "id": "medium-10", "input": 10, "expected": "medium", "rank": 2 },
+    { "id": "medium-5.5", "input": 5.5, "expected": "medium", "rank": 2 },
+    { "id": "low-100-no-android-collision", "input": 100, "expected": "low", "rank": 3 },
+    { "id": "low-50", "input": 50, "expected": "low", "rank": 3 },
+    { "id": "very-low-200", "input": 200, "expected": "veryLow", "rank": 4 },
+    { "id": "very-low-1000", "input": 1000, "expected": "veryLow", "rank": 4 },
+    { "id": "lowest-3000", "input": 3000, "expected": "lowest", "rank": 5 },
+    { "id": "str-navigation", "input": "Navigation", "expected": "navigation", "rank": 0 },
+    { "id": "str-high", "input": "high", "expected": "high", "rank": 1 },
+    { "id": "str-medium", "input": "MEDIUM", "expected": "medium", "rank": 2 },
+    { "id": "str-low", "input": "low", "expected": "low", "rank": 3 },
+    { "id": "str-veryLow", "input": "veryLow", "expected": "veryLow", "rank": 4 },
+    { "id": "str-very_low", "input": "very_low", "expected": "veryLow", "rank": 4 },
+    { "id": "str-lowest", "input": "lowest", "expected": "lowest", "rank": 5 },
+    { "id": "null-defaults-high", "input": null, "expected": "high", "rank": 1 },
+    { "id": "unknown-defaults-high", "input": "ultra", "expected": "high", "rank": 1 }
+  ]
+}

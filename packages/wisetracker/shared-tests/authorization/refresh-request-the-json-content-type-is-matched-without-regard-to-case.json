@@ -1,0 +1,27 @@
+{
+  "name": "buildRefreshRequest: the JSON content type is matched without regard to case",
+  "input": {
+    "function": "buildRefreshRequest",
+    "args": [
+      {
+        "refreshUrl": "https://auth.example.com/refresh",
+        "refreshHeaders": {
+          "content-type": "Application/JSON"
+        },
+        "refreshPayload": {
+          "t": "{refreshToken}"
+        },
+        "accessToken": "AT-1",
+        "refreshToken": "RT-1"
+      }
+    ]
+  },
+  "expected": {
+    "url": "https://auth.example.com/refresh",
+    "headers": {
+      "content-type": "Application/JSON"
+    },
+    "body": "{\"t\":\"RT-1\"}",
+    "json": true
+  }
+}

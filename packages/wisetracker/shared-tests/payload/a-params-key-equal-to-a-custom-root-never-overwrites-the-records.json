@@ -1,0 +1,26 @@
+{
+  "name": "a params key equal to a custom root never overwrites the records",
+  "input": {
+    "function": "buildUploadBody",
+    "args": [
+      {
+        "payloads": ["{\"id\":1,\"v\":\"a\"}"],
+        "batch": false,
+        "rootProperty": "data",
+        "params": {
+          "data": 1,
+          "location": 2
+        }
+      }
+    ]
+  },
+  "expected": {
+    "body": {
+      "data": {
+        "id": 1,
+        "v": "a"
+      },
+      "location": 2
+    }
+  }
+}

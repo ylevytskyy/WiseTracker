@@ -1,0 +1,89 @@
+{
+  "name": "a start whose undo cannot stop tracking keeps the starting record and retries the undo on the next tick",
+  "steps": [
+    {
+      "command": "start",
+      "args": {
+        "id": "j1",
+        "owner": "u1",
+        "timeLimitMs": 3600000,
+        "maxLimitMs": 43200000,
+        "accessLevel": "always",
+        "timeSource": "development"
+      },
+      "ports": {
+        "clockMs": 1000,
+        "saveFailsFor": ["active"],
+        "trackingStopFails": true
+      },
+      "expect": {
+        "result": {
+          "ok": false,
+          "error": "START_FAILED",
+          "state": {
+            "status": "starting",
+            "stopPending": true
+          }
+        },
+        "calls": ["save:starting", "createKey", "requestTracking", "save:active", "stopTracking"],
+        "tracking": "on",
+        "key": "present",
+        "stored": "starting"
+      }
+    },
+    {
+      "command": "start",
+      "args": {
+        "id": "j1",
+        "owner": "u1",
+        "timeLimitMs": 3600000,
+        "maxLimitMs": 43200000,
+        "accessLevel": "always",
+        "timeSource": "development"
+      },
+      "expect": {
+        "result": {
+          "ok": false,
+          "error": "START_FAILED"
+        },
+        "calls": ["stopTracking"],
+        "tracking": "on",
+        "stored": "starting"
+      }
+    },
+    {
+      "command": "end",
+      "args": {
+        "id": "j1"
+      },
+      "expect": {
+        "result": {
+          "ok": false,
+          "error": "NOT_FOUND"
+        },
+        "calls": ["stopTracking"],
+        "tracking": "on",
+        "stored": "starting"
+      }
+    },
+    {
+      "command": "tick",
+      "args": {
+        "nowMs": 2000
+      },
+      "ports": {
+        "trackingStopFails": false,
+        "saveFailsFor": []
+      },
+      "expect": {
+        "result": {
+          "ok": true
+        },
+        "calls": ["stopTracking", "destroyKey", "clear"],
+        "tracking": "off",
+        "key": "absent",
+        "stored": null
+      }
+    }
+  ]
+}

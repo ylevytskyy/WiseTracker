@@ -1,0 +1,21 @@
+{
+  "name": "configured string headers are kept",
+  "input": {
+    "function": "mergeHeaders",
+    "args": [
+      {
+        "headers": {
+          "X-Api": "k1",
+          "Accept": "text/plain"
+        }
+      }
+    ]
+  },
+  "expected": {
+    "headers": {
+      "Content-Type": "application/json",
+      "X-Api": "k1",
+      "Accept": "text/plain"
+    }
+  }
+}

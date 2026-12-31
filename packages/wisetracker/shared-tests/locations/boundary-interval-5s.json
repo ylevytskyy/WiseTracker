@@ -1,0 +1,56 @@
+{
+  "name": "Moving keeps a far fix 5 s after the last saved and skips one 4.999 s after",
+  "journey": {
+    "startedAtMs": 1000000,
+    "limitAtMs": 4600000
+  },
+  "locationSteps": [
+    {
+      "op": "fix",
+      "fix": {
+        "lat": 50,
+        "lon": 10,
+        "acc": 5,
+        "wall": 1000001000000,
+        "prot": 1000000,
+        "recv": 1001000,
+        "sim": false
+      },
+      "expect": {
+        "decision": "save",
+        "reason": "first"
+      }
+    },
+    {
+      "op": "fix",
+      "fix": {
+        "lat": 50.0005,
+        "lon": 10,
+        "acc": 5,
+        "wall": 1000001004999,
+        "prot": 1004999,
+        "recv": 1005999,
+        "sim": false
+      },
+      "expect": {
+        "decision": "skip"
+      }
+    },
+    {
+      "op": "fix",
+      "fix": {
+        "lat": 50.0005,
+        "lon": 10,
+        "acc": 5,
+        "wall": 1000001005000,
+        "prot": 1005000,
+        "recv": 1006000,
+        "sim": false
+      },
+      "expect": {
+        "decision": "save",
+        "reason": "moved"
+      }
+    }
+  ]
+}

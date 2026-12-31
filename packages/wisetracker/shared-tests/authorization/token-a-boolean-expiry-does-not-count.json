@@ -1,0 +1,17 @@
+{
+  "name": "extractTokens: a boolean expiry does not count",
+  "input": {
+    "function": "extractTokens",
+    "args": [
+      {
+        "body": "{\"expires_in\": true}",
+        "nowSeconds": 1700000000
+      }
+    ]
+  },
+  "expected": {
+    "accessToken": null,
+    "refreshToken": null,
+    "expiresAt": null
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "name": "geoBox: lon -179.9 splits across the antimeridian",
+  "input": {
+    "function": "geoBox",
+    "args": [
+      {
+        "lat": 10,
+        "lon": -179.9,
+        "distance": 50000
+      }
+    ]
+  },
+  "expected": [
+    {
+      "minLat": 9.550339818137731,
+      "maxLat": 10.449660181862269,
+      "minLon": 179.6434029393,
+      "maxLon": 180.0
+    },
+    {
+      "minLat": 9.550339818137731,
+      "maxLat": 10.449660181862269,
+      "minLon": -180.0,
+      "maxLon": -179.4434029393
+    }
+  ]
+}

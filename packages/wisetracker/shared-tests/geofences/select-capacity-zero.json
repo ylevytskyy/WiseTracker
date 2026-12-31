@@ -1,0 +1,28 @@
+{
+  "name": "selectGeofences: capacity 0 selects nothing",
+  "input": {
+    "function": "selectGeofences",
+    "args": [
+      {
+        "location": {
+          "lat": 0,
+          "lon": 0,
+          "accuracy": 50
+        },
+        "candidates": [
+          {
+            "id": 1,
+            "latitude": 0.0017986407274490758,
+            "longitude": 0,
+            "radius": 100,
+            "entryState": 0
+          }
+        ],
+        "capacity": 0,
+        "proximityRadius": 1000,
+        "maxRegisterableRadius": null
+      }
+    ]
+  },
+  "expected": []
+}

@@ -1,0 +1,17 @@
+{
+  "name": "extractTokens: the same key at the top wins over a nested one",
+  "input": {
+    "function": "extractTokens",
+    "args": [
+      {
+        "body": "{\"a\": {\"token\": \"nested-one\"}, \"token\": \"top-one\"}",
+        "nowSeconds": 1700000000
+      }
+    ]
+  },
+  "expected": {
+    "accessToken": "top-one",
+    "refreshToken": null,
+    "expiresAt": null
+  }
+}

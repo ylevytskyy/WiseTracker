@@ -1,0 +1,116 @@
+{
+  "name": "access lost and restored while Location Services is off still needs Resume after it comes back",
+  "steps": [
+    {
+      "command": "start",
+      "args": {
+        "id": "j1",
+        "owner": "u1",
+        "timeLimitMs": 3600000,
+        "maxLimitMs": 43200000,
+        "accessLevel": "always",
+        "timeSource": "development"
+      },
+      "ports": {
+        "clockMs": 1000
+      },
+      "expect": {
+        "result": {
+          "ok": true
+        },
+        "stored": "active"
+      }
+    },
+    {
+      "command": "onLocationServices",
+      "args": {
+        "on": false
+      },
+      "ports": {
+        "clockMs": 2000
+      },
+      "expect": {
+        "result": {
+          "ok": true
+        },
+        "tracking": "off"
+      }
+    },
+    {
+      "command": "onAccessChanged",
+      "args": {
+        "level": "none"
+      },
+      "expect": {
+        "result": {
+          "ok": true,
+          "state": {
+            "status": "paused",
+            "needsResume": true
+          }
+        },
+        "tracking": "off"
+      }
+    },
+    {
+      "command": "onAccessChanged",
+      "args": {
+        "level": "always"
+      },
+      "expect": {
+        "result": {
+          "ok": true,
+          "state": {
+            "status": "paused",
+            "needsResume": true
+          }
+        },
+        "tracking": "off"
+      }
+    },
+    {
+      "command": "onLocationServices",
+      "args": {
+        "on": true
+      },
+      "ports": {
+        "clockMs": 3000
+      },
+      "expect": {
+        "result": {
+          "ok": true,
+          "state": {
+            "status": "paused",
+            "pauseReason": "accessReduced",
+            "needsResume": true,
+            "offers": ["end", "resume"]
+          }
+        },
+        "calls": [],
+        "tracking": "off"
+      }
+    },
+    {
+      "command": "resume",
+      "args": {
+        "id": "j1"
+      },
+      "ports": {
+        "clockMs": 4000
+      },
+      "expect": {
+        "result": {
+          "ok": true,
+          "state": {
+            "status": "active",
+            "mode": "full",
+            "pauseReason": null,
+            "needsResume": false
+          }
+        },
+        "tracking": "on",
+        "trackingMode": "full"
+      }
+    }
+  ]
+}

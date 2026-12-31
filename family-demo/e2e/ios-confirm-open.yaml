@@ -1,0 +1,6 @@
+# iOS asks "Open in WiseTracker Family?" after xcrun simctl openurl with a custom scheme; this taps Open.
+appId: test.invalid.wisetracker.family
+---
+- tapOn:
+    text: Open
+    optional: true

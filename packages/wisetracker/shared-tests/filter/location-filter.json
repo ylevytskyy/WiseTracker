@@ -1,0 +1,298 @@
+{
+  "name": "multi-policy-location-filter",
+  "locationFilterCases": [
+    {
+      "id": "accuracy-gate-all-policies-and-zero-disables",
+      "settings": {
+        "policy": "PassThrough",
+        "trackingAccuracyThreshold": 100,
+        "maxImpliedSpeed": 60,
+        "burstWindowSeconds": 10,
+        "maxBurstDistanceMeters": 300,
+        "rollingWindow": 5
+      },
+      "steps": [
+        {
+          "op": "evaluate",
+          "fix": { "lat": 37.0, "lon": -122.0, "acc": 150, "tMs": 1000 },
+          "expect": {
+            "decision": "reject",
+            "reason": "low-accuracy",
+            "threshold": 100,
+            "lat": 37.0,
+            "lon": -122.0
+          }
+        },
+        {
+          "op": "evaluate",
+          "fix": { "lat": 37.0, "lon": -122.0, "acc": 10, "tMs": 2000 },
+          "expect": { "decision": "accept", "step": 0, "tol": 0.01, "lat": 37.0, "lon": -122.0 }
+        },
+        {
+          "op": "setSettings",
+          "settings": {
+            "policy": "Conservative",
+            "trackingAccuracyThreshold": 0,
+            "maxImpliedSpeed": 60,
+            "burstWindowSeconds": 10,
+            "maxBurstDistanceMeters": 300,
+            "rollingWindow": 5
+          }
+        },
+        {
+          "op": "evaluate",
+          "fix": { "lat": 37.0001, "lon": -122.0, "acc": 250, "tMs": 7000 },
+          "expect": {
+            "decision": "accept",
+            "step": 11.12,
+            "tol": 0.2,
+            "lat": 37.0001,
+            "lon": -122.0
+          }
+        }
+      ]
+    },
+    {
+      "id": "thousand-meter-jump-in-5s-conservative-rejects-and-recovers",
+      "settings": {
+        "policy": "Conservative",
+        "trackingAccuracyThreshold": 100,
+        "maxImpliedSpeed": 60,
+        "burstWindowSeconds": 10,
+        "maxBurstDistanceMeters": 300,
+        "rollingWindow": 5
+      },
+      "steps": [
+        {
+          "op": "evaluate",
+          "fix": { "lat": 37.0, "lon": -122.0, "acc": 10, "tMs": 1000 },
+          "expect": { "decision": "accept", "step": 0, "tol": 0.01, "lat": 37.0, "lon": -122.0 }
+        },
+        {
+          "op": "evaluate",
+          "fix": { "lat": 37.009, "lon": -122.0, "acc": 10, "tMs": 6000 },
+          "expect": {
+            "decision": "reject",
+            "reason": "implied-speed",
+            "threshold": 100,
+            "lat": 37.009,
+            "lon": -122.0
+          }
+        },
+        {
+          "op": "evaluate",
+          "fix": { "lat": 37.0005, "lon": -122.0, "acc": 10, "tMs": 11000 },
+          "expect": {
+            "decision": "accept",
+            "step": 55.6,
+            "tol": 0.5,
+            "lat": 37.0005,
+            "lon": -122.0
+          }
+        }
+      ]
+    },
+    {
+      "id": "thousand-meter-jump-in-5s-adjust-and-passthrough-preserve-coords-and-clamp-step",
+      "settings": {
+        "policy": "Adjust",
+        "trackingAccuracyThreshold": 100,
+        "maxImpliedSpeed": 60,
+        "burstWindowSeconds": 10,
+        "maxBurstDistanceMeters": 300,
+        "rollingWindow": 5
+      },
+      "steps": [
+        {
+          "op": "evaluate",
+          "fix": { "lat": 37.0, "lon": -122.0, "acc": 10, "tMs": 1000 },
+          "expect": { "decision": "accept", "step": 0, "tol": 0.01, "lat": 37.0, "lon": -122.0 }
+        },
+        {
+          "op": "evaluate",
+          "fix": { "lat": 37.009, "lon": -122.0, "acc": 10, "tMs": 6000 },
+          "expect": {
+            "decision": "accept",
+            "step": 300.0,
+            "tol": 0.01,
+            "lat": 37.009,
+            "lon": -122.0
+          }
+        },
+        {
+          "op": "reset"
+        },
+        {
+          "op": "setSettings",
+          "settings": {
+            "policy": "PassThrough",
+            "trackingAccuracyThreshold": 100,
+            "maxImpliedSpeed": 60,
+            "burstWindowSeconds": 10,
+            "maxBurstDistanceMeters": 300,
+            "rollingWindow": 5
+          }
+        },
+        {
+          "op": "evaluate",
+          "fix": { "lat": 37.0, "lon": -122.0, "acc": 10, "tMs": 1000 },
+          "expect": { "decision": "accept", "step": 0, "tol": 0.01, "lat": 37.0, "lon": -122.0 }
+        },
+        {
+          "op": "evaluate",
+          "fix": { "lat": 37.009, "lon": -122.0, "acc": 10, "tMs": 6000 },
+          "expect": {
+            "decision": "accept",
+            "step": 300.0,
+            "tol": 0.01,
+            "lat": 37.009,
+            "lon": -122.0
+          }
+        }
+      ]
+    },
+    {
+      "id": "burst-jump-under-max-speed-conservative-rejects-adjust-caps-passthrough-accepts",
+      "settings": {
+        "policy": "Conservative",
+        "trackingAccuracyThreshold": 100,
+        "maxImpliedSpeed": 60,
+        "burstWindowSeconds": 10,
+        "maxBurstDistanceMeters": 300,
+        "rollingWindow": 5
+      },
+      "steps": [
+        {
+          "op": "evaluate",
+          "fix": { "lat": 37.0, "lon": -122.0, "acc": 10, "tMs": 1000 },
+          "expect": { "decision": "accept", "step": 0, "tol": 0.01 }
+        },
+        {
+          "op": "evaluate",
+          "fix": { "lat": 37.0032, "lon": -122.0, "acc": 10, "tMs": 9000 },
+          "expect": { "decision": "reject", "reason": "implied-speed" }
+        },
+        {
+          "op": "setSettings",
+          "settings": {
+            "policy": "Adjust",
+            "trackingAccuracyThreshold": 100,
+            "maxImpliedSpeed": 60,
+            "burstWindowSeconds": 10,
+            "maxBurstDistanceMeters": 300,
+            "rollingWindow": 5
+          }
+        },
+        {
+          "op": "evaluate",
+          "fix": { "lat": 37.0032, "lon": -122.0, "acc": 10, "tMs": 9000 },
+          "expect": {
+            "decision": "accept",
+            "step": 300.0,
+            "tol": 0.01,
+            "lat": 37.0032,
+            "lon": -122.0
+          }
+        }
+      ]
+    },
+    {
+      "id": "statistical-outlier-rejected-by-conservative-and-capped-by-adjust",
+      "settings": {
+        "policy": "Conservative",
+        "trackingAccuracyThreshold": 100,
+        "maxImpliedSpeed": 60,
+        "burstWindowSeconds": 10,
+        "maxBurstDistanceMeters": 300,
+        "rollingWindow": 5
+      },
+      "steps": [
+        {
+          "op": "evaluate",
+          "fix": { "lat": 37.0, "lon": -122.0, "acc": 5, "speed": 1.0, "tMs": 1000 },
+          "expect": { "decision": "accept", "step": 0, "tol": 0.01 }
+        },
+        {
+          "op": "evaluate",
+          "fix": { "lat": 37.00009, "lon": -122.0, "acc": 5, "speed": 1.0, "tMs": 11000 },
+          "expect": { "decision": "accept", "step": 10.0, "tol": 0.2 }
+        },
+        {
+          "op": "evaluate",
+          "fix": { "lat": 37.00018, "lon": -122.0, "acc": 5, "speed": 1.0, "tMs": 21000 },
+          "expect": { "decision": "accept", "step": 10.0, "tol": 0.2 }
+        },
+        {
+          "op": "evaluate",
+          "fix": { "lat": 37.00027, "lon": -122.0, "acc": 5, "speed": 1.0, "tMs": 31000 },
+          "expect": { "decision": "accept", "step": 10.0, "tol": 0.2 }
+        },
+        {
+          "op": "evaluate",
+          "fix": { "lat": 37.00207, "lon": -122.0, "acc": 5, "speed": 1.0, "tMs": 41000 },
+          "expect": {
+            "decision": "reject",
+            "reason": "outlier-capped",
+            "lat": 37.00207,
+            "lon": -122.0
+          }
+        },
+        {
+          "op": "evaluate",
+          "fix": { "lat": 37.00036, "lon": -122.0, "acc": 5, "speed": 1.0, "tMs": 51000 },
+          "expect": { "decision": "accept", "step": 10.0, "tol": 0.2 }
+        },
+        {
+          "op": "setSettings",
+          "settings": {
+            "policy": "Adjust",
+            "trackingAccuracyThreshold": 100,
+            "maxImpliedSpeed": 60,
+            "burstWindowSeconds": 10,
+            "maxBurstDistanceMeters": 300,
+            "rollingWindow": 5
+          }
+        },
+        {
+          "op": "evaluate",
+          "activeDistanceFilter": 15,
+          "fix": { "lat": 37.00216, "lon": -122.0, "acc": 5, "speed": 1.0, "tMs": 61000 },
+          "expect": { "decision": "accept", "maxStep": 120.0, "lat": 37.00216, "lon": -122.0 }
+        }
+      ]
+    },
+    {
+      "id": "invalid-and-out-of-order-fixes-are-ignored",
+      "settings": {
+        "policy": "Conservative",
+        "trackingAccuracyThreshold": 100,
+        "maxImpliedSpeed": 60,
+        "burstWindowSeconds": 10,
+        "maxBurstDistanceMeters": 300,
+        "rollingWindow": 5
+      },
+      "steps": [
+        {
+          "op": "evaluate",
+          "fix": { "lat": 95.0, "lon": -122.0, "acc": 5, "tMs": 1000 },
+          "expect": { "decision": "ignore", "reason": "invalid" }
+        },
+        {
+          "op": "evaluate",
+          "fix": { "lat": 37.0, "lon": -122.0, "acc": 5, "tMs": 5000 },
+          "expect": { "decision": "accept", "step": 0, "tol": 0.01 }
+        },
+        {
+          "op": "evaluate",
+          "fix": { "lat": 37.0001, "lon": -122.0, "acc": 5, "tMs": 5000 },
+          "expect": { "decision": "ignore", "reason": "out-of-order" }
+        },
+        {
+          "op": "evaluate",
+          "fix": { "lat": 37.0001, "lon": -122.0, "acc": 5, "tMs": 4000 },
+          "expect": { "decision": "ignore", "reason": "out-of-order" }
+        }
+      ]
+    }
+  ]
+}

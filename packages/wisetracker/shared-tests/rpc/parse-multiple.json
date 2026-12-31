@@ -1,0 +1,28 @@
+{
+  "name": "parseRpc: several commands keep their order",
+  "input": {
+    "function": "parseRpc",
+    "args": [
+      {
+        "body": "{\"background_geolocation\":[[\"start\"],[\"changePace\",false],[\"stop\"]]}"
+      }
+    ]
+  },
+  "expected": {
+    "commands": [
+      {
+        "name": "start",
+        "arg": null
+      },
+      {
+        "name": "changePace",
+        "arg": false
+      },
+      {
+        "name": "stop",
+        "arg": null
+      }
+    ],
+    "invalid": []
+  }
+}

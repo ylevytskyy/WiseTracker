@@ -1,0 +1,58 @@
+# Android: Location Services off and on during a journey (run 4 of scripts/e2e-android.sh; the
+# script switches Location Services off and on with adb while this flow waits). The journey must
+# pause when it goes off and continue by itself, with the same access, when it is back on.
+appId: test.invalid.wisetracker.example
+---
+- extendedWaitUntil:
+    visible:
+      id: library-version
+    timeout: 240000
+- tapOn:
+    id: start-journey
+- assertVisible: "status: active"
+- extendedWaitUntil:
+    visible: "events: [1-9].*"
+    timeout: 60000
+# Waiting is done by tapping Refresh until the status shows (a plain timed wait ends early here).
+- repeat:
+    while:
+      notVisible: "status: paused"
+    times: 120
+    commands:
+      - tapOn:
+          id: refresh
+- assertVisible: "status: paused"
+- takeScreenshot: logs/shots/android-services-1-paused
+# Google Play services shows its own "No location access" dialog over the app when Location
+# Services goes off; close it if it is still there.
+- tapOn:
+    text: "Close"
+    optional: true
+# Location Services comes back on 25 s after it went off; the journey must continue by itself.
+- repeat:
+    while:
+      notVisible: "status: active"
+    times: 120
+    commands:
+      - tapOn:
+          id: refresh
+- assertVisible: "status: active"
+- takeScreenshot: logs/shots/android-services-2-active
+# Saving goes on after it continued: the event count must grow again.
+- copyTextFrom:
+    id: event-count
+- evalScript: ${output.events = parseInt(maestro.copiedText.split(':')[1])}
+- repeat:
+    times: 15
+    commands:
+      - tapOn:
+          id: refresh
+- copyTextFrom:
+    id: event-count
+- assertTrue:
+    condition: ${parseInt(maestro.copiedText.split(':')[1]) > output.events}
+    label: "locations are saved again after Location Services is back on"
+- tapOn:
+    id: end-journey
+- assertVisible: "status: ended"
+- assertVisible: "error: none"

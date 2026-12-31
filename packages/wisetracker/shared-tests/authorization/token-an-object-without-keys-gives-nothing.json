@@ -1,0 +1,17 @@
+{
+  "name": "extractTokens: an object without keys gives nothing",
+  "input": {
+    "function": "extractTokens",
+    "args": [
+      {
+        "body": "{\"hello\": \"world\"}",
+        "nowSeconds": 1700000000
+      }
+    ]
+  },
+  "expected": {
+    "accessToken": null,
+    "refreshToken": null,
+    "expiresAt": null
+  }
+}

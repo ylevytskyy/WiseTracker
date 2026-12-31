@@ -1,0 +1,20 @@
+{
+  "name": "parseRpc: single-command form with a bad argument reports index 0 and the name",
+  "input": {
+    "function": "parseRpc",
+    "args": [
+      {
+        "body": "{\"background_geolocation\":[\"changePace\",\"yes\"]}"
+      }
+    ]
+  },
+  "expected": {
+    "commands": [],
+    "invalid": [
+      {
+        "index": 0,
+        "name": "changePace"
+      }
+    ]
+  }
+}

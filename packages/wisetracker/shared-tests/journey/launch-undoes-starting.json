@@ -1,0 +1,70 @@
+{
+  "name": "a launch that finds a journey still starting undoes it",
+  "steps": [
+    {
+      "command": "start",
+      "args": {
+        "id": "j1",
+        "owner": "u1",
+        "timeLimitMs": 3600000,
+        "maxLimitMs": 43200000,
+        "accessLevel": "always",
+        "timeSource": "development"
+      },
+      "ports": {
+        "clockMs": 1000,
+        "saveFailsFor": ["active"],
+        "clearFails": true
+      },
+      "expect": {
+        "result": {
+          "ok": false,
+          "error": "START_FAILED"
+        },
+        "stored": "starting"
+      }
+    },
+    {
+      "command": "onLaunch",
+      "args": {
+        "isNewProcess": true
+      },
+      "ports": {
+        "saveFailsFor": [],
+        "clearFails": false
+      },
+      "expect": {
+        "result": {
+          "ok": true
+        },
+        "calls": ["stopTracking", "destroyKey", "clear"],
+        "tracking": "off",
+        "key": "absent",
+        "stored": null
+      }
+    },
+    {
+      "command": "start",
+      "args": {
+        "id": "j1",
+        "owner": "u1",
+        "timeLimitMs": 3600000,
+        "maxLimitMs": 43200000,
+        "accessLevel": "always",
+        "timeSource": "development"
+      },
+      "ports": {
+        "clockMs": 2000
+      },
+      "expect": {
+        "result": {
+          "ok": true,
+          "state": {
+            "status": "active"
+          }
+        },
+        "stored": "active"
+      }
+    }
+  ]
+}

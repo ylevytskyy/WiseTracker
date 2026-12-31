@@ -1,0 +1,42 @@
+{
+  "name": "selectGeofences: phase-5 example: A and B are selected, C is not (Android 1,000 m, accuracy 50)",
+  "input": {
+    "function": "selectGeofences",
+    "args": [
+      {
+        "location": {
+          "lat": 0,
+          "lon": 0,
+          "accuracy": 50
+        },
+        "candidates": [
+          {
+            "id": 3,
+            "latitude": 0,
+            "longitude": 0.011691164728418992,
+            "radius": 100,
+            "entryState": 0
+          },
+          {
+            "id": 2,
+            "latitude": 0,
+            "longitude": 0.009892524000969917,
+            "radius": 100,
+            "entryState": 0
+          },
+          {
+            "id": 1,
+            "latitude": 0.004496601818622689,
+            "longitude": 0,
+            "radius": 100,
+            "entryState": 0
+          }
+        ],
+        "capacity": 10,
+        "proximityRadius": 1000,
+        "maxRegisterableRadius": null
+      }
+    ]
+  },
+  "expected": [1, 2]
+}

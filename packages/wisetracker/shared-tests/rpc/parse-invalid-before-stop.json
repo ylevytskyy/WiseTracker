@@ -1,0 +1,25 @@
+{
+  "name": "parseRpc: an invalid entry is skipped and the next command still runs",
+  "input": {
+    "function": "parseRpc",
+    "args": [
+      {
+        "body": "{\"background_geolocation\":[[\"bogus\"],[\"stop\"]]}"
+      }
+    ]
+  },
+  "expected": {
+    "commands": [
+      {
+        "name": "stop",
+        "arg": null
+      }
+    ],
+    "invalid": [
+      {
+        "index": 0,
+        "name": null
+      }
+    ]
+  }
+}

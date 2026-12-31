@@ -1,0 +1,27 @@
+{
+  "name": "motion transition always emits location before motionchange",
+  "maxPerType": 100,
+  "eventGateSteps": [
+    { "op": "attach", "bridgeId": "b1", "ready": false },
+    {
+      "op": "emitMotionTransition",
+      "locationPayload": "loc-t1",
+      "motionChangePayload": "mc-t1"
+    },
+    { "op": "markReady", "bridgeId": "b1" },
+    {
+      "op": "emitMotionTransition",
+      "locationPayload": "loc-t2",
+      "motionChangePayload": "mc-t2"
+    },
+    {
+      "op": "expectDelivered",
+      "events": [
+        { "name": "location", "payload": "loc-t1" },
+        { "name": "motionchange", "payload": "mc-t1" },
+        { "name": "location", "payload": "loc-t2" },
+        { "name": "motionchange", "payload": "mc-t2" }
+      ]
+    }
+  ]
+}

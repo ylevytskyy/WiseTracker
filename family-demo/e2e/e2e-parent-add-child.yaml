@@ -1,0 +1,15 @@
+# Parent home to the add-child screen; the pairing code is copied from the screen and posted to the script's
+# loopback listener (env CODE_PORT) so the script can open the pair link on the child. The code is never logged.
+appId: test.invalid.wisetracker.family
+---
+- tapOn:
+    id: add-child
+- extendedWaitUntil:
+    visible:
+      id: pairing-code
+    timeout: 30000
+- copyTextFrom:
+    id: pairing-code
+- evalScript: "${http.post('http://127.0.0.1:' + CODE_PORT + '/code', { body: maestro.copiedText })}"
+- tapOn:
+    id: done

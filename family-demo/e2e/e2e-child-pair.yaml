@@ -1,0 +1,35 @@
+# Two-device run, child on emulator-5556: after the pair link was opened (adb shell am start -d), clear a system
+# "not responding" dialog if one shows, type the child name (env CHILD_NAME), confirm the host, tap Allow location (the permissions were granted with adb, so no system
+# dialog shows) and reach the child home.
+appId: test.invalid.wisetracker.family
+---
+- tapOn:
+    text: Wait
+    optional: true
+- extendedWaitUntil:
+    visible:
+      id: continue
+    timeout: 60000
+- tapOn:
+    id: name
+- eraseText: 30
+- inputText: ${CHILD_NAME}
+- hideKeyboard
+- tapOn:
+    id: continue
+- extendedWaitUntil:
+    visible:
+      id: confirm-host
+    timeout: 15000
+- tapOn:
+    id: confirm
+- extendedWaitUntil:
+    visible:
+      id: allow
+    timeout: 30000
+- tapOn:
+    id: allow
+- extendedWaitUntil:
+    visible:
+      id: child-status
+    timeout: 30000

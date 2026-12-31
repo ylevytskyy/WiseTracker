@@ -1,0 +1,49 @@
+{
+  "name": "end for an unknown id returns NOT_FOUND",
+  "steps": [
+    {
+      "command": "end",
+      "args": {
+        "id": "j1"
+      },
+      "expect": {
+        "result": {
+          "ok": false,
+          "error": "NOT_FOUND"
+        },
+        "calls": []
+      }
+    },
+    {
+      "command": "start",
+      "args": {
+        "id": "j1",
+        "owner": "u1",
+        "timeLimitMs": 3600000,
+        "maxLimitMs": 43200000,
+        "accessLevel": "always",
+        "timeSource": "development"
+      },
+      "expect": {
+        "result": {
+          "ok": true
+        }
+      }
+    },
+    {
+      "command": "end",
+      "args": {
+        "id": "other"
+      },
+      "expect": {
+        "result": {
+          "ok": false,
+          "error": "NOT_FOUND"
+        },
+        "calls": [],
+        "tracking": "on",
+        "stored": "active"
+      }
+    }
+  ]
+}

@@ -1,0 +1,152 @@
+{
+  "name": "a store that cannot be read returns STORE_UNREADABLE and is never treated as empty or overwritten",
+  "steps": [
+    {
+      "command": "start",
+      "args": {
+        "id": "j1",
+        "owner": "u1",
+        "timeLimitMs": 3600000,
+        "maxLimitMs": 43200000,
+        "accessLevel": "always",
+        "timeSource": "development"
+      },
+      "ports": {
+        "clockMs": 1000
+      },
+      "expect": {
+        "result": {
+          "ok": true
+        },
+        "stored": "active"
+      }
+    },
+    {
+      "command": "onLaunch",
+      "args": {
+        "isNewProcess": true
+      },
+      "ports": {
+        "loadFails": true
+      },
+      "expect": {
+        "result": {
+          "ok": false,
+          "error": "STORE_UNREADABLE"
+        },
+        "calls": [],
+        "tracking": "on",
+        "stored": "active"
+      }
+    },
+    {
+      "command": "start",
+      "args": {
+        "id": "j2",
+        "owner": "u1",
+        "timeLimitMs": 3600000,
+        "maxLimitMs": 43200000,
+        "accessLevel": "always",
+        "timeSource": "development"
+      },
+      "expect": {
+        "result": {
+          "ok": false,
+          "error": "STORE_UNREADABLE"
+        },
+        "calls": [],
+        "stored": "active"
+      }
+    },
+    {
+      "command": "end",
+      "args": {
+        "id": "j1"
+      },
+      "expect": {
+        "result": {
+          "ok": false,
+          "error": "STORE_UNREADABLE"
+        },
+        "calls": [],
+        "stored": "active"
+      }
+    },
+    {
+      "command": "resume",
+      "args": {
+        "id": "j1"
+      },
+      "expect": {
+        "result": {
+          "ok": false,
+          "error": "STORE_UNREADABLE"
+        },
+        "calls": [],
+        "stored": "active"
+      }
+    },
+    {
+      "command": "tick",
+      "args": {
+        "nowMs": 2000
+      },
+      "expect": {
+        "result": {
+          "ok": false,
+          "error": "STORE_UNREADABLE"
+        },
+        "calls": [],
+        "stored": "active"
+      }
+    },
+    {
+      "command": "onAccessChanged",
+      "args": {
+        "level": "none"
+      },
+      "expect": {
+        "result": {
+          "ok": false,
+          "error": "STORE_UNREADABLE"
+        },
+        "calls": [],
+        "stored": "active"
+      }
+    },
+    {
+      "command": "onLocationServices",
+      "args": {
+        "on": false
+      },
+      "expect": {
+        "result": {
+          "ok": false,
+          "error": "STORE_UNREADABLE"
+        },
+        "calls": [],
+        "stored": "active"
+      }
+    },
+    {
+      "command": "onLaunch",
+      "args": {
+        "isNewProcess": true
+      },
+      "ports": {
+        "loadFails": false
+      },
+      "expect": {
+        "result": {
+          "ok": true,
+          "state": {
+            "status": "needsResume"
+          }
+        },
+        "calls": ["stopTracking", "save:needsResume"],
+        "tracking": "off",
+        "stored": "needsResume"
+      }
+    }
+  ]
+}

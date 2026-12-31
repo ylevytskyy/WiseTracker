@@ -1,0 +1,17 @@
+{
+  "name": "redactResponse: plain strings and numbers are kept",
+  "input": {
+    "function": "redactResponse",
+    "args": [
+      {
+        "body": "{\"user\": \"bob\", \"n\": 1.5, \"ok\": true}",
+        "secrets": []
+      }
+    ]
+  },
+  "expected": {
+    "user": "bob",
+    "n": 1.5,
+    "ok": true
+  }
+}

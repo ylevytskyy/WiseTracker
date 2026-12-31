@@ -1,0 +1,25 @@
+{
+  "name": "parseRpc: an empty command array is invalid",
+  "input": {
+    "function": "parseRpc",
+    "args": [
+      {
+        "body": "{\"background_geolocation\":[[],[\"stop\"]]}"
+      }
+    ]
+  },
+  "expected": {
+    "commands": [
+      {
+        "name": "stop",
+        "arg": null
+      }
+    ],
+    "invalid": [
+      {
+        "index": 0,
+        "name": null
+      }
+    ]
+  }
+}

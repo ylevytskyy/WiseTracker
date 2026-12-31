@@ -1,0 +1,27 @@
+{
+  "name": "parseRpc: addGeofences with objects is a command",
+  "input": {
+    "function": "parseRpc",
+    "args": [
+      {
+        "body": "{\"background_geolocation\":[[\"addGeofences\",[{\"identifier\":\"a\"},{\"identifier\":\"b\"}]]]}"
+      }
+    ]
+  },
+  "expected": {
+    "commands": [
+      {
+        "name": "addGeofences",
+        "arg": [
+          {
+            "identifier": "a"
+          },
+          {
+            "identifier": "b"
+          }
+        ]
+      }
+    ],
+    "invalid": []
+  }
+}

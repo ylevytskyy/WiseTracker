@@ -1,0 +1,15 @@
+{
+  "name": "haversine: points across the antimeridian are close",
+  "input": {
+    "function": "haversine",
+    "args": [
+      {
+        "lat1": 0,
+        "lon1": 179.9,
+        "lat2": 0,
+        "lon2": -179.9
+      }
+    ]
+  },
+  "expected": 22239.016046706758
+}

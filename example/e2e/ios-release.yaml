@@ -1,0 +1,13 @@
+# Release build check: a Release build must refuse to start a journey, because it can only use the
+# development time source (milestone 2 adds the trusted one). Run it with scripts/release-check-ios.sh.
+appId: test.invalid.wisetracker.example
+---
+- launchApp:
+    stopApp: true
+- assertVisible:
+    id: library-version
+- tapOn:
+    id: start-journey
+- assertVisible: "error: DEV_TIME_SOURCE_IN_RELEASE"
+- assertVisible: "status: none"
+- takeScreenshot: logs/shots/ios-release-refused

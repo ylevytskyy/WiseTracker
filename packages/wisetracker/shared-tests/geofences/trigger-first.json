@@ -1,0 +1,19 @@
+{
+  "name": "geofenceTrigger: no previous evaluation triggers",
+  "input": {
+    "function": "geofenceTrigger",
+    "args": [
+      {
+        "last": null,
+        "fix": {
+          "lat": 0,
+          "lon": 0,
+          "accuracy": 10,
+          "monotonicMs": 5
+        },
+        "proximityRadius": 1000
+      }
+    ]
+  },
+  "expected": true
+}

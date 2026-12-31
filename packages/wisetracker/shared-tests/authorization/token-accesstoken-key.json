@@ -1,0 +1,17 @@
+{
+  "name": "extractTokens: accessToken key",
+  "input": {
+    "function": "extractTokens",
+    "args": [
+      {
+        "body": "{\"accessToken\": \"A-camel\"}",
+        "nowSeconds": 1700000000
+      }
+    ]
+  },
+  "expected": {
+    "accessToken": "A-camel",
+    "refreshToken": null,
+    "expiresAt": null
+  }
+}

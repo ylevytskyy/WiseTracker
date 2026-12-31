@@ -1,0 +1,10 @@
+# Parent home to the add-child screen with the pairing code and QR.
+appId: test.invalid.wisetracker.family
+---
+- tapOn:
+    id: add-child
+- extendedWaitUntil:
+    visible:
+      id: pairing-code
+    timeout: 15000
+- takeScreenshot: logs/family/ios-6-parent-add-child

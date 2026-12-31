@@ -1,0 +1,15 @@
+{
+  "name": "haversine: a 25 m offset",
+  "input": {
+    "function": "haversine",
+    "args": [
+      {
+        "lat1": 50,
+        "lon1": 10,
+        "lat2": 50.000224,
+        "lon2": 10
+      }
+    ]
+  },
+  "expected": 24.90769797247845
+}

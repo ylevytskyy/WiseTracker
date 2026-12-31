@@ -1,0 +1,20 @@
+{
+  "name": "parseRpc: a null argument on a no-argument command is invalid",
+  "input": {
+    "function": "parseRpc",
+    "args": [
+      {
+        "body": "{\"background_geolocation\":[[\"stop\",null]]}"
+      }
+    ]
+  },
+  "expected": {
+    "commands": [],
+    "invalid": [
+      {
+        "index": 0,
+        "name": "stop"
+      }
+    ]
+  }
+}

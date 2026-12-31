@@ -1,0 +1,20 @@
+{
+  "name": "wakePlan: high accuracy off wants no updates",
+  "input": {
+    "function": "wakePlan",
+    "args": [
+      {
+        "enabled": true,
+        "mode": "GEOFENCES",
+        "storedCount": 97,
+        "capacity": 96,
+        "highAccuracy": false,
+        "platform": "ANDROID"
+      }
+    ]
+  },
+  "expected": {
+    "proximity": true,
+    "highAccuracyUpdates": false
+  }
+}

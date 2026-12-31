@@ -1,0 +1,17 @@
+{
+  "name": "extractTokens: exp as a numeric string",
+  "input": {
+    "function": "extractTokens",
+    "args": [
+      {
+        "body": "{\"exp\": \"1900000000\"}",
+        "nowSeconds": 1700000000
+      }
+    ]
+  },
+  "expected": {
+    "accessToken": null,
+    "refreshToken": null,
+    "expiresAt": 1900000000
+  }
+}

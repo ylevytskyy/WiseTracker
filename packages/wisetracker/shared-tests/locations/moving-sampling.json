@@ -1,0 +1,110 @@
+{
+  "name": "While moving only locations 30 m and 5 s past the last saved are kept, and the last fresh one is kept at the end",
+  "journey": {
+    "startedAtMs": 1000000,
+    "limitAtMs": 4600000
+  },
+  "locationSteps": [
+    {
+      "op": "fix",
+      "fix": {
+        "lat": 50,
+        "lon": 10,
+        "acc": 5,
+        "wall": 1000001000000,
+        "prot": 1000000,
+        "recv": 1001000,
+        "sim": false
+      },
+      "expect": {
+        "decision": "save",
+        "reason": "first"
+      }
+    },
+    {
+      "op": "fix",
+      "fix": {
+        "lat": 50.0003,
+        "lon": 10,
+        "acc": 5,
+        "wall": 1000001006000,
+        "prot": 1006000,
+        "recv": 1007000,
+        "sim": false
+      },
+      "expect": {
+        "decision": "save",
+        "reason": "moved"
+      }
+    },
+    {
+      "op": "fix",
+      "fix": {
+        "lat": 50.0006,
+        "lon": 10,
+        "acc": 5,
+        "wall": 1000001008000,
+        "prot": 1008000,
+        "recv": 1009000,
+        "sim": false
+      },
+      "expect": {
+        "decision": "skip"
+      }
+    },
+    {
+      "op": "fix",
+      "fix": {
+        "lat": 50.0006,
+        "lon": 10,
+        "acc": 5,
+        "wall": 1000001012000,
+        "prot": 1012000,
+        "recv": 1013000,
+        "sim": false
+      },
+      "expect": {
+        "decision": "save",
+        "reason": "moved"
+      }
+    },
+    {
+      "op": "fix",
+      "fix": {
+        "lat": 50.0007,
+        "lon": 10,
+        "acc": 5,
+        "wall": 1000001020000,
+        "prot": 1020000,
+        "recv": 1021000,
+        "sim": false
+      },
+      "expect": {
+        "decision": "skip"
+      }
+    },
+    {
+      "op": "fix",
+      "fix": {
+        "lat": 50.0007,
+        "lon": 10,
+        "acc": 5,
+        "wall": 1000001030000,
+        "prot": 1030000,
+        "recv": 1031000,
+        "sim": false
+      },
+      "expect": {
+        "decision": "skip"
+      }
+    },
+    {
+      "op": "finish",
+      "expect": {
+        "decision": "save",
+        "reason": "last",
+        "prot": 1030000
+      }
+    }
+  ]
+}

@@ -1,0 +1,20 @@
+{
+  "name": "parseRpc: setOdometer without an argument is invalid",
+  "input": {
+    "function": "parseRpc",
+    "args": [
+      {
+        "body": "{\"background_geolocation\":[[\"setOdometer\"]]}"
+      }
+    ]
+  },
+  "expected": {
+    "commands": [],
+    "invalid": [
+      {
+        "index": 0,
+        "name": "setOdometer"
+      }
+    ]
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "name": "extractTokens: a number string with junk does not count",
+  "input": {
+    "function": "extractTokens",
+    "args": [
+      {
+        "body": "{\"expires_in\": \"12f\"}",
+        "nowSeconds": 1700000000
+      }
+    ]
+  },
+  "expected": {
+    "accessToken": null,
+    "refreshToken": null,
+    "expiresAt": null
+  }
+}

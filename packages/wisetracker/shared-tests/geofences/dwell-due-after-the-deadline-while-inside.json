@@ -1,0 +1,25 @@
+{
+  "name": "dwellIsDue: due after the deadline while INSIDE",
+  "input": {
+    "function": "dwellIsDue",
+    "args": [
+      {
+        "geofence": {
+          "lat": 0,
+          "lon": 0,
+          "radius": 100,
+          "notifyOnEntry": true,
+          "notifyOnExit": true,
+          "notifyOnDwell": true,
+          "loiteringDelayMs": 60000,
+          "entryState": 1,
+          "pendingExitAtMs": null,
+          "pendingExitFix": null,
+          "dwellDueAtMs": 1000000
+        },
+        "nowMs": 1000001
+      }
+    ]
+  },
+  "expected": true
+}

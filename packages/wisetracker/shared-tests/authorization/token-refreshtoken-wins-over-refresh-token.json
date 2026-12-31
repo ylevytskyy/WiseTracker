@@ -1,0 +1,17 @@
+{
+  "name": "extractTokens: refreshToken wins over refresh_token",
+  "input": {
+    "function": "extractTokens",
+    "args": [
+      {
+        "body": "{\"refresh_token\": \"s\", \"refreshToken\": \"c\"}",
+        "nowSeconds": 1700000000
+      }
+    ]
+  },
+  "expected": {
+    "accessToken": null,
+    "refreshToken": "c",
+    "expiresAt": null
+  }
+}

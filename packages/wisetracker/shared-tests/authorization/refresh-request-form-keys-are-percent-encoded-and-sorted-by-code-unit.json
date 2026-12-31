@@ -1,0 +1,28 @@
+{
+  "name": "buildRefreshRequest: form keys are percent encoded and sorted by code unit",
+  "input": {
+    "function": "buildRefreshRequest",
+    "args": [
+      {
+        "refreshUrl": "https://auth.example.com/refresh",
+        "refreshHeaders": null,
+        "refreshPayload": {
+          "b k": "1",
+          "B": "2",
+          "a": "3"
+        },
+        "accessToken": "",
+        "refreshToken": "RT-1"
+      }
+    ]
+  },
+  "expected": {
+    "url": "https://auth.example.com/refresh",
+    "headers": {
+      "Authorization": "Bearer ",
+      "Content-Type": "application/x-www-form-urlencoded"
+    },
+    "body": "B=2&a=3&b+k=1",
+    "json": false
+  }
+}

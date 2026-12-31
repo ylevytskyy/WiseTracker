@@ -1,0 +1,19 @@
+{
+  "name": "validateGeofence: an empty identifier is invalid",
+  "input": {
+    "function": "validateGeofence",
+    "args": [
+      {
+        "identifier": "",
+        "latitude": 10,
+        "longitude": 20,
+        "radius": 100
+      }
+    ]
+  },
+  "expected": {
+    "invalid": {
+      "field": "identifier"
+    }
+  }
+}

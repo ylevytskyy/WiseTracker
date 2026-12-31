@@ -1,0 +1,17 @@
+{
+  "name": "RedirectPolicy: dot segments in a relative path are removed",
+  "input": {
+    "function": "redirectPolicy",
+    "args": [
+      {
+        "currentUrl": "https://api.example.com/a/b/c",
+        "status": 308,
+        "location": "../x",
+        "hops": 0
+      }
+    ]
+  },
+  "expected": {
+    "follow": "https://api.example.com/a/x"
+  }
+}

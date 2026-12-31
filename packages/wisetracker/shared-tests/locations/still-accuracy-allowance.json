@@ -1,0 +1,59 @@
+{
+  "name": "Movement that is within the combined accuracy does not count, so the phone becomes still",
+  "journey": {
+    "startedAtMs": 1000000,
+    "limitAtMs": 4600000
+  },
+  "locationSteps": [
+    {
+      "op": "fix",
+      "fix": {
+        "lat": 50,
+        "lon": 10,
+        "acc": 10,
+        "wall": 1000001000000,
+        "prot": 1000000,
+        "recv": 1001000,
+        "sim": false
+      },
+      "expect": {
+        "decision": "save",
+        "reason": "first"
+      }
+    },
+    {
+      "op": "fix",
+      "fix": {
+        "lat": 50.0004,
+        "lon": 10,
+        "acc": 10,
+        "wall": 1000001010000,
+        "prot": 1010000,
+        "recv": 1011000,
+        "sim": false
+      },
+      "expect": {
+        "decision": "save",
+        "reason": "moved",
+        "movement": "moving"
+      }
+    },
+    {
+      "op": "fix",
+      "fix": {
+        "lat": 50.0004,
+        "lon": 10,
+        "acc": 10,
+        "wall": 1000001310000,
+        "prot": 1310000,
+        "recv": 1311000,
+        "sim": false
+      },
+      "expect": {
+        "decision": "save",
+        "reason": "stillInterval",
+        "movement": "still"
+      }
+    }
+  ]
+}

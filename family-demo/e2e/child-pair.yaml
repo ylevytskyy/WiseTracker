@@ -1,0 +1,28 @@
+# Child pairing after the pair link was opened (adb shell am start -d): type the name, confirm the host, reach the child home stub.
+appId: test.invalid.wisetracker.family
+---
+- extendedWaitUntil:
+    visible:
+      id: continue
+    timeout: 30000
+- takeScreenshot: logs/family/android-3-child-pair-form
+- tapOn:
+    id: name
+- eraseText: 30
+- inputText: Child Sam
+- hideKeyboard
+- takeScreenshot: logs/family/android-3b-child-pair-form-filled
+- tapOn:
+    id: continue
+- extendedWaitUntil:
+    visible:
+      id: confirm-host
+    timeout: 10000
+- takeScreenshot: logs/family/android-4-child-confirm-host
+- tapOn:
+    id: confirm
+- extendedWaitUntil:
+    visible:
+      id: open-permissions
+    timeout: 20000
+- takeScreenshot: logs/family/android-5-child-home

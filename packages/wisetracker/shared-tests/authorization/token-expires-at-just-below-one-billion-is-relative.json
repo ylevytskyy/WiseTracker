@@ -1,0 +1,17 @@
+{
+  "name": "extractTokens: expires_at just below one billion is relative",
+  "input": {
+    "function": "extractTokens",
+    "args": [
+      {
+        "body": "{\"expires_at\": 999999999}",
+        "nowSeconds": 1700000000
+      }
+    ]
+  },
+  "expected": {
+    "accessToken": null,
+    "refreshToken": null,
+    "expiresAt": 2699999999
+  }
+}

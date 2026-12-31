@@ -1,0 +1,51 @@
+{
+  "name": "a whole number renders without a fraction",
+  "input": {
+    "function": "renderPayload",
+    "args": [
+      {
+        "source": "TRACKING",
+        "record": {
+          "uuid": "u-1",
+          "timestamp": "2026-01-02T03:04:05.678Z",
+          "is_moving": true,
+          "odometer": 1234.5,
+          "mock": false,
+          "event": "motionchange",
+          "coords": {
+            "latitude": -12,
+            "longitude": 30.5,
+            "accuracy": 5,
+            "altitude": 100.5,
+            "altitude_accuracy": 3,
+            "speed": 1.5,
+            "heading": 90
+          },
+          "activity": {
+            "type": "walking",
+            "confidence": 80
+          },
+          "battery": {
+            "level": 0.5,
+            "is_charging": true
+          },
+          "timestampMeta": "m1",
+          "geofence": {
+            "identifier": "home",
+            "action": "ENTER"
+          },
+          "extras": {}
+        },
+        "extras": {},
+        "template": "{\"v\":<%= latitude %>}",
+        "geofenceTemplate": "",
+        "timestampFormat": "iso"
+      }
+    ]
+  },
+  "expected": {
+    "payload": {
+      "v": -12
+    }
+  }
+}

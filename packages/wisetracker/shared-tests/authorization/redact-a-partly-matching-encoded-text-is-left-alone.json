@@ -1,0 +1,13 @@
+{
+  "name": "redactSecrets: a partly matching encoded text is left alone",
+  "input": {
+    "function": "redactSecrets",
+    "args": [
+      {
+        "text": "{\"x\":\"abc\\/dXf\",\"y\":\"abc%2Fd\"}",
+        "secrets": ["abc/def"]
+      }
+    ]
+  },
+  "expected": "{\"x\":\"abc\\/dXf\",\"y\":\"abc%2Fd\"}"
+}

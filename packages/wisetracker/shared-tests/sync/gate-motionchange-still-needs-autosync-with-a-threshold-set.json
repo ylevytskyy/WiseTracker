@@ -1,0 +1,23 @@
+{
+  "name": "SyncTriggerGate: motionchange still needs autoSync with a threshold set",
+  "input": {
+    "function": "syncTriggerGate",
+    "args": [
+      {
+        "trigger": "MOTION_CHANGE",
+        "config": {
+          "url": "https://api.example.com/v1/locations",
+          "autoSync": false,
+          "autoSyncThreshold": 5,
+          "disableAutoSyncOnCellular": false
+        },
+        "network": {
+          "connected": true,
+          "onWifi": true
+        },
+        "uploadableCount": 9
+      }
+    ]
+  },
+  "expected": false
+}

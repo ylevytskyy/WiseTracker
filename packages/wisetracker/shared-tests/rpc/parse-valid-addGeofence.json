@@ -1,0 +1,23 @@
+{
+  "name": "parseRpc: addGeofence with an object is a command",
+  "input": {
+    "function": "parseRpc",
+    "args": [
+      {
+        "body": "{\"background_geolocation\":[[\"addGeofence\",{\"identifier\":\"home\",\"radius\":100}]]}"
+      }
+    ]
+  },
+  "expected": {
+    "commands": [
+      {
+        "name": "addGeofence",
+        "arg": {
+          "identifier": "home",
+          "radius": 100
+        }
+      }
+    ],
+    "invalid": []
+  }
+}

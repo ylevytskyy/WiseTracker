@@ -1,0 +1,20 @@
+{
+  "name": "parseRpc: setOdometer with a fractional number is a command",
+  "input": {
+    "function": "parseRpc",
+    "args": [
+      {
+        "body": "{\"background_geolocation\":[[\"setOdometer\",1234.5]]}"
+      }
+    ]
+  },
+  "expected": {
+    "commands": [
+      {
+        "name": "setOdometer",
+        "arg": 1234.5
+      }
+    ],
+    "invalid": []
+  }
+}

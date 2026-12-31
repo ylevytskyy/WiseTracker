@@ -1,0 +1,8 @@
+{
+  "name": "libraryVersion returns the core version",
+  "input": {
+    "function": "libraryVersion",
+    "args": []
+  },
+  "expected": "0.0.1"
+}

@@ -1,0 +1,21 @@
+{
+  "name": "validateGeofence: notifyOnEntry is checked before notifyOnExit",
+  "input": {
+    "function": "validateGeofence",
+    "args": [
+      {
+        "identifier": "a",
+        "latitude": 10,
+        "longitude": 20,
+        "radius": 100,
+        "notifyOnEntry": "x",
+        "notifyOnExit": "y"
+      }
+    ]
+  },
+  "expected": {
+    "invalid": {
+      "field": "notifyOnEntry"
+    }
+  }
+}

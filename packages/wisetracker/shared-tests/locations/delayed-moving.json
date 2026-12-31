@@ -1,0 +1,75 @@
+{
+  "name": "While moving, 2 minutes without a location produces one delayed event",
+  "journey": {
+    "startedAtMs": 1000000,
+    "limitAtMs": 4600000
+  },
+  "locationSteps": [
+    {
+      "op": "tick",
+      "nowMs": 1119999,
+      "known": true,
+      "expect": {
+        "events": []
+      }
+    },
+    {
+      "op": "tick",
+      "nowMs": 1120000,
+      "known": true,
+      "expect": {
+        "events": [
+          {
+            "kind": "delayed",
+            "sinceMs": 1000000
+          }
+        ]
+      }
+    },
+    {
+      "op": "tick",
+      "nowMs": 1130000,
+      "known": true,
+      "expect": {
+        "events": []
+      }
+    },
+    {
+      "op": "fix",
+      "fix": {
+        "lat": 50,
+        "lon": 10,
+        "acc": 5,
+        "wall": 1000001200000,
+        "prot": 1200000,
+        "recv": 1201000,
+        "sim": false
+      },
+      "expect": {
+        "decision": "save",
+        "reason": "first"
+      }
+    },
+    {
+      "op": "tick",
+      "nowMs": 1320999,
+      "known": true,
+      "expect": {
+        "events": []
+      }
+    },
+    {
+      "op": "tick",
+      "nowMs": 1321000,
+      "known": true,
+      "expect": {
+        "events": [
+          {
+            "kind": "delayed",
+            "sinceMs": 1201000
+          }
+        ]
+      }
+    }
+  ]
+}

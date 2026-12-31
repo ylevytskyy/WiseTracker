@@ -1,0 +1,30 @@
+{
+  "name": "batch of two records is an array under the root property",
+  "input": {
+    "function": "buildUploadBody",
+    "args": [
+      {
+        "payloads": ["{\"id\":1,\"v\":\"a\"}", "{\"id\":2}"],
+        "batch": true,
+        "rootProperty": "location",
+        "params": {
+          "user_id": 123
+        }
+      }
+    ]
+  },
+  "expected": {
+    "body": {
+      "location": [
+        {
+          "id": 1,
+          "v": "a"
+        },
+        {
+          "id": 2
+        }
+      ],
+      "user_id": 123
+    }
+  }
+}

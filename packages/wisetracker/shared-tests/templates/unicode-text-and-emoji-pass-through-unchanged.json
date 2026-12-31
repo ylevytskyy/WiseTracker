@@ -1,0 +1,52 @@
+{
+  "name": "unicode text and emoji pass through unchanged",
+  "input": {
+    "function": "renderPayload",
+    "args": [
+      {
+        "source": "GEOFENCE",
+        "record": {
+          "uuid": "u-1",
+          "timestamp": "2026-01-02T03:04:05.678Z",
+          "is_moving": true,
+          "odometer": 1234.5,
+          "mock": false,
+          "event": "motionchange",
+          "coords": {
+            "latitude": 50.25,
+            "longitude": 30.5,
+            "accuracy": 5,
+            "altitude": 100.5,
+            "altitude_accuracy": 3,
+            "speed": 1.5,
+            "heading": 90
+          },
+          "activity": {
+            "type": "walking",
+            "confidence": 80
+          },
+          "battery": {
+            "level": 0.5,
+            "is_charging": true
+          },
+          "timestampMeta": "m1",
+          "geofence": {
+            "identifier": "é中😀 ",
+            "action": "ENTER"
+          },
+          "extras": {}
+        },
+        "extras": {},
+        "template": "",
+        "geofenceTemplate": "{\"id\":\"<%= geofence.identifier %>\",\"x\":1}",
+        "timestampFormat": "iso"
+      }
+    ]
+  },
+  "expected": {
+    "payload": {
+      "id": "é中😀 ",
+      "x": 1
+    }
+  }
+}

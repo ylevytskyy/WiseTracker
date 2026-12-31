@@ -1,0 +1,44 @@
+{
+  "name": "pendingExitCheck: an unusable fix is ignored before the timeout",
+  "input": {
+    "function": "pendingExitCheck",
+    "args": [
+      {
+        "geofence": {
+          "lat": 0,
+          "lon": 0,
+          "radius": 100,
+          "notifyOnEntry": true,
+          "notifyOnExit": true,
+          "notifyOnDwell": false,
+          "loiteringDelayMs": 0,
+          "entryState": 2,
+          "pendingExitAtMs": 700000,
+          "pendingExitFix": {
+            "lat": 0.0,
+            "lon": 0.0009442863819107648,
+            "accuracy": 30,
+            "timeMs": 700000
+          },
+          "dwellDueAtMs": null
+        },
+        "fix": {
+          "lat": 0.0,
+          "lon": 0.002697961091173614,
+          "accuracy": 0,
+          "timeMs": 1000000
+        },
+        "nowMs": 710000
+      }
+    ]
+  },
+  "expected": {
+    "state": 2,
+    "emits": [],
+    "reject": null,
+    "pending": "KEEP",
+    "freshFix": false,
+    "dwell": "KEEP",
+    "dwellDueAtMs": null
+  }
+}

@@ -1,0 +1,35 @@
+{
+  "name": "selectGeofences: a large geofence with a far centre but a near edge is selected",
+  "input": {
+    "function": "selectGeofences",
+    "args": [
+      {
+        "location": {
+          "lat": 0,
+          "lon": 0,
+          "accuracy": 50
+        },
+        "candidates": [
+          {
+            "id": 8,
+            "latitude": 0.026979610911736136,
+            "longitude": 0,
+            "radius": 100,
+            "entryState": 0
+          },
+          {
+            "id": 7,
+            "latitude": 0.04496601818622689,
+            "longitude": 0,
+            "radius": 4500,
+            "entryState": 0
+          }
+        ],
+        "capacity": 10,
+        "proximityRadius": 1000,
+        "maxRegisterableRadius": null
+      }
+    ]
+  },
+  "expected": [7]
+}

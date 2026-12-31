@@ -1,0 +1,8 @@
+# Child map: the banner "Paused by child" is not there yet, then shows (the script taps Pause on the child once the
+# first assertion has passed and times the second one; it must come within 10 s).
+appId: test.invalid.wisetracker.family
+---
+- assertNotVisible: Paused by child
+- extendedWaitUntil:
+    visible: Paused by child
+    timeout: 30000

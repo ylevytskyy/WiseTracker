@@ -1,0 +1,6 @@
+# Child map: the banner "Paused by child" is gone after the child resumed.
+appId: test.invalid.wisetracker.family
+---
+- extendedWaitUntil:
+    notVisible: Paused by child
+    timeout: 20000

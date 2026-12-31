@@ -1,0 +1,19 @@
+{
+  "name": "root dot with an array record and params is a config error",
+  "input": {
+    "function": "buildUploadBody",
+    "args": [
+      {
+        "payloads": ["[1,2]"],
+        "batch": false,
+        "rootProperty": ".",
+        "params": {
+          "a": 1
+        }
+      }
+    ]
+  },
+  "expected": {
+    "errorCode": "ROOT_ARRAY_WITH_PARAMS"
+  }
+}

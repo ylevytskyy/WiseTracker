@@ -1,0 +1,130 @@
+{
+  "name": "a new process finding an active journey keeps tracking off, records a gap from the last saved location and offers only End",
+  "steps": [
+    {
+      "command": "start",
+      "args": {
+        "id": "j1",
+        "owner": "u1",
+        "timeLimitMs": 3600000,
+        "maxLimitMs": 43200000,
+        "accessLevel": "always",
+        "timeSource": "development"
+      },
+      "ports": {
+        "clockMs": 1000
+      },
+      "expect": {
+        "result": {
+          "ok": true
+        }
+      }
+    },
+    {
+      "command": "seedLastLocation",
+      "args": {
+        "atMs": 5000
+      },
+      "expect": {
+        "stored": "active"
+      }
+    },
+    {
+      "command": "onLaunch",
+      "args": {
+        "isNewProcess": true
+      },
+      "ports": {
+        "clockMs": 9000
+      },
+      "expect": {
+        "result": {
+          "ok": true,
+          "state": {
+            "id": "j1",
+            "needsResume": true,
+            "gaps": [
+              {
+                "fromMs": 5000,
+                "reason": "processEnded"
+              }
+            ],
+            "status": "needsResume",
+            "offers": ["end"]
+          }
+        },
+        "calls": ["stopTracking", "save:needsResume"],
+        "tracking": "off",
+        "key": "present",
+        "stored": "needsResume"
+      }
+    },
+    {
+      "command": "onLaunch",
+      "args": {
+        "isNewProcess": true
+      },
+      "ports": {
+        "clockMs": 9500
+      },
+      "expect": {
+        "result": {
+          "ok": true,
+          "state": {
+            "id": "j1",
+            "needsResume": true,
+            "gaps": [
+              {
+                "fromMs": 5000,
+                "reason": "processEnded"
+              }
+            ],
+            "status": "needsResume",
+            "offers": ["end"]
+          }
+        },
+        "tracking": "off"
+      }
+    },
+    {
+      "command": "resume",
+      "args": {
+        "id": "j1"
+      },
+      "expect": {
+        "result": {
+          "ok": false,
+          "error": "NOT_RESUMABLE"
+        },
+        "calls": [],
+        "tracking": "off"
+      }
+    },
+    {
+      "command": "end",
+      "args": {
+        "id": "j1"
+      },
+      "expect": {
+        "result": {
+          "ok": true,
+          "state": {
+            "id": "j1",
+            "needsResume": false,
+            "gaps": [
+              {
+                "fromMs": 5000,
+                "reason": "processEnded"
+              }
+            ],
+            "status": "ended",
+            "endReason": "user",
+            "offers": []
+          }
+        },
+        "calls": ["stopTracking", "save:ended"],
+        "stored": "ended"
+      }
+    }
+  ]
+}

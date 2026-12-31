@@ -1,0 +1,19 @@
+{
+  "name": "an authorization header is passed through here",
+  "input": {
+    "function": "mergeHeaders",
+    "args": [
+      {
+        "headers": {
+          "Authorization": "Bearer t"
+        }
+      }
+    ]
+  },
+  "expected": {
+    "headers": {
+      "Content-Type": "application/json",
+      "Authorization": "Bearer t"
+    }
+  }
+}

@@ -1,0 +1,20 @@
+{
+  "name": "validateGeofence: a negative loiteringDelay is invalid",
+  "input": {
+    "function": "validateGeofence",
+    "args": [
+      {
+        "identifier": "a",
+        "latitude": 10,
+        "longitude": 20,
+        "radius": 100,
+        "loiteringDelay": -1
+      }
+    ]
+  },
+  "expected": {
+    "invalid": {
+      "field": "loiteringDelay"
+    }
+  }
+}

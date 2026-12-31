@@ -1,0 +1,123 @@
+{
+  "name": "a failed location save records a save-failed gap once, keeps tracking, and a later save closes it",
+  "steps": [
+    {
+      "command": "start",
+      "args": {
+        "id": "j1",
+        "owner": "u1",
+        "timeLimitMs": 3600000,
+        "maxLimitMs": 43200000,
+        "accessLevel": "always",
+        "timeSource": "development"
+      },
+      "ports": {
+        "clockMs": 1000
+      },
+      "expect": {
+        "result": {
+          "ok": true,
+          "state": {
+            "status": "active"
+          }
+        }
+      }
+    },
+    {
+      "command": "locationSaveFailed",
+      "args": {
+        "atMs": 5000
+      },
+      "expect": {
+        "result": {
+          "ok": true,
+          "state": {
+            "status": "active",
+            "mode": "full",
+            "gaps": [
+              {
+                "fromMs": 5000,
+                "reason": "saveFailed"
+              }
+            ],
+            "offers": ["end"]
+          }
+        },
+        "calls": ["save:active"],
+        "tracking": "on",
+        "stored": "active"
+      }
+    },
+    {
+      "command": "locationSaveFailed",
+      "args": {
+        "atMs": 6000
+      },
+      "expect": {
+        "result": {
+          "ok": true,
+          "state": {
+            "status": "active",
+            "gaps": [
+              {
+                "fromMs": 5000,
+                "reason": "saveFailed"
+              }
+            ]
+          }
+        },
+        "calls": [],
+        "tracking": "on"
+      }
+    },
+    {
+      "command": "locationSaved",
+      "args": {
+        "atMs": 9000
+      },
+      "expect": {
+        "result": {
+          "ok": true,
+          "state": {
+            "status": "active",
+            "lastLocationAtMs": 9000,
+            "gaps": [
+              {
+                "fromMs": 5000,
+                "toMs": 9000,
+                "reason": "saveFailed"
+              }
+            ]
+          }
+        },
+        "calls": ["save:active"],
+        "tracking": "on"
+      }
+    },
+    {
+      "command": "locationSaveFailed",
+      "args": {
+        "atMs": 12000
+      },
+      "expect": {
+        "result": {
+          "ok": true,
+          "state": {
+            "gaps": [
+              {
+                "fromMs": 5000,
+                "toMs": 9000,
+                "reason": "saveFailed"
+              },
+              {
+                "fromMs": 12000,
+                "reason": "saveFailed"
+              }
+            ]
+          }
+        },
+        "calls": ["save:active"]
+      }
+    }
+  ]
+}

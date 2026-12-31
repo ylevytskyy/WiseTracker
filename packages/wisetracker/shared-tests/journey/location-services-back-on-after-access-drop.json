@@ -1,0 +1,129 @@
+{
+  "name": "an access change while paused for Location Services means Resume is needed, even when Location Services comes back",
+  "steps": [
+    {
+      "command": "start",
+      "args": {
+        "id": "j1",
+        "owner": "u1",
+        "timeLimitMs": 3600000,
+        "maxLimitMs": 43200000,
+        "accessLevel": "always",
+        "timeSource": "development"
+      },
+      "ports": {
+        "clockMs": 1000
+      },
+      "expect": {
+        "result": {
+          "ok": true
+        },
+        "stored": "active"
+      }
+    },
+    {
+      "command": "onLocationServices",
+      "args": {
+        "on": false
+      },
+      "ports": {
+        "clockMs": 2000
+      },
+      "expect": {
+        "result": {
+          "ok": true,
+          "state": {
+            "status": "paused",
+            "pauseReason": "locationServicesOff",
+            "needsResume": false
+          }
+        },
+        "tracking": "off"
+      }
+    },
+    {
+      "command": "onAccessChanged",
+      "args": {
+        "level": "whileUsing"
+      },
+      "expect": {
+        "result": {
+          "ok": true,
+          "state": {
+            "id": "j1",
+            "needsResume": true,
+            "gaps": [
+              {
+                "fromMs": 2000,
+                "reason": "locationServicesOff"
+              }
+            ],
+            "stopPending": false,
+            "status": "paused",
+            "pauseReason": "accessReduced",
+            "offers": ["end", "resume"],
+            "mode": null
+          }
+        },
+        "calls": ["save:paused"],
+        "tracking": "off",
+        "stored": "paused"
+      }
+    },
+    {
+      "command": "onLocationServices",
+      "args": {
+        "on": true
+      },
+      "ports": {
+        "clockMs": 3000
+      },
+      "expect": {
+        "result": {
+          "ok": true,
+          "state": {
+            "status": "paused",
+            "pauseReason": "accessReduced",
+            "needsResume": true
+          }
+        },
+        "calls": [],
+        "tracking": "off"
+      }
+    },
+    {
+      "command": "resume",
+      "args": {
+        "id": "j1"
+      },
+      "ports": {
+        "clockMs": 4000
+      },
+      "expect": {
+        "result": {
+          "ok": true,
+          "state": {
+            "id": "j1",
+            "needsResume": false,
+            "gaps": [
+              {
+                "fromMs": 2000,
+                "toMs": 4000,
+                "reason": "locationServicesOff"
+              }
+            ],
+            "stopPending": false,
+            "status": "active",
+            "mode": "limited",
+            "pauseReason": null,
+            "offers": ["end"]
+          }
+        },
+        "calls": ["requestTracking", "save:active"],
+        "tracking": "on",
+        "trackingMode": "limited",
+        "stored": "active"
+      }
+    }
+  ]
+}

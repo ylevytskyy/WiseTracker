@@ -1,0 +1,28 @@
+{
+  "name": "validateGeofence: loiteringDelay 2^53-1 is valid",
+  "input": {
+    "function": "validateGeofence",
+    "args": [
+      {
+        "identifier": "a",
+        "latitude": 10,
+        "longitude": 20,
+        "radius": 100,
+        "loiteringDelay": 9007199254740991
+      }
+    ]
+  },
+  "expected": {
+    "ok": {
+      "identifier": "a",
+      "latitude": 10,
+      "longitude": 20,
+      "radius": 100,
+      "notifyOnEntry": false,
+      "notifyOnExit": false,
+      "notifyOnDwell": false,
+      "loiteringDelay": 9007199254740991,
+      "extras": null
+    }
+  }
+}

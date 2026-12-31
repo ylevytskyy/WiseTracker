@@ -1,0 +1,78 @@
+{
+  "name": "ending a journey keeps its key, so the saved locations stay readable until a later deletion",
+  "steps": [
+    {
+      "command": "start",
+      "args": {
+        "id": "j1",
+        "owner": "u1",
+        "timeLimitMs": 3600000,
+        "maxLimitMs": 43200000,
+        "accessLevel": "always",
+        "timeSource": "development"
+      },
+      "ports": {
+        "clockMs": 1000
+      },
+      "expect": {
+        "result": {
+          "ok": true
+        }
+      }
+    },
+    {
+      "command": "end",
+      "args": {
+        "id": "j1"
+      },
+      "ports": {
+        "clockMs": 2000
+      },
+      "expect": {
+        "result": {
+          "ok": true,
+          "state": {
+            "status": "ended",
+            "endReason": "user"
+          }
+        },
+        "calls": ["stopTracking", "save:ended"],
+        "tracking": "off",
+        "key": "present",
+        "stored": "ended"
+      }
+    },
+    {
+      "command": "end",
+      "args": {
+        "id": "j1"
+      },
+      "expect": {
+        "result": {
+          "ok": true,
+          "state": {
+            "status": "ended"
+          }
+        },
+        "calls": [],
+        "key": "present"
+      }
+    },
+    {
+      "command": "onLaunch",
+      "args": {
+        "isNewProcess": true
+      },
+      "expect": {
+        "result": {
+          "ok": true,
+          "state": {
+            "status": "ended"
+          }
+        },
+        "calls": [],
+        "key": "present"
+      }
+    }
+  ]
+}

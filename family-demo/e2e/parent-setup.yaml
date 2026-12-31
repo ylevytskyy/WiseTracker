@@ -1,0 +1,27 @@
+# Parent setup after the setup link was opened (xcrun simctl openurl): type the name, confirm the host, reach the home stub.
+appId: test.invalid.wisetracker.family
+---
+- extendedWaitUntil:
+    visible:
+      id: continue
+    timeout: 30000
+- tapOn:
+    id: name
+- eraseText: 30
+- inputText: Parent Pat
+- tapOn: Parent setup
+- takeScreenshot: logs/family/ios-3-parent-setup-form
+- tapOn:
+    id: continue
+- extendedWaitUntil:
+    visible:
+      id: confirm-host
+    timeout: 10000
+- takeScreenshot: logs/family/ios-4-parent-confirm-host
+- tapOn:
+    id: confirm
+- extendedWaitUntil:
+    visible:
+      id: children-count
+    timeout: 20000
+- takeScreenshot: logs/family/ios-5-parent-home

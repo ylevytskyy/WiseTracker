@@ -1,0 +1,17 @@
+{
+  "name": "RedirectPolicy: a host with an underscore is a valid host and follows",
+  "input": {
+    "function": "redirectPolicy",
+    "args": [
+      {
+        "currentUrl": "https://a_b.com/p/q",
+        "status": 308,
+        "location": "/r",
+        "hops": 0
+      }
+    ]
+  },
+  "expected": {
+    "follow": "https://a_b.com/r"
+  }
+}

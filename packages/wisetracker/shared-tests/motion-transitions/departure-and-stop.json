@@ -1,0 +1,1309 @@
+{
+  "name": "Motion departure, stop-detection & fallback transitions (Slice 5.2)",
+  "motionTransitionCases": [
+    {
+      "id": "ios-exit-verification-accurate-fix-beyond-radius-departs",
+      "platform": "ios",
+      "config": {
+        "stationaryRadius": 25
+      },
+      "env": {
+        "authorization": "always",
+        "isForeground": false,
+        "motionPermissionGranted": true,
+        "nowElapsedMs": 1000,
+        "bootId": "boot-1"
+      },
+      "steps": [
+        {
+          "op": "start"
+        },
+        {
+          "op": "transitionFixResult",
+          "transitionId": 1,
+          "fix": {
+            "lat": 37.3318,
+            "lon": -122.0312,
+            "acc": 5,
+            "tMs": 2000
+          }
+        },
+        {
+          "op": "stationaryRegionArmed",
+          "transitionId": 1,
+          "success": true,
+          "anchor": {
+            "lat": 37.3318,
+            "lon": -122.0312,
+            "acc": 5,
+            "tMs": 2000
+          },
+          "expect": {
+            "phase": "stationary"
+          }
+        },
+        {
+          "op": "stationaryExit",
+          "isCurrentRegion": true,
+          "location": {
+            "lat": 37.3322,
+            "lon": -122.0312,
+            "acc": 25,
+            "tMs": 3000
+          },
+          "expect": {
+            "phase": "stationary",
+            "effectsContains": ["requestExitVerificationFix"]
+          }
+        },
+        {
+          "op": "exitVerificationFixResult",
+          "fix": {
+            "lat": 37.332078,
+            "lon": -122.0312,
+            "acc": 11,
+            "tMs": 4000
+          },
+          "expect": {
+            "phase": "starting",
+            "isMoving": true,
+            "effectsContains": ["startTrackingStream", "requestTransitionFix"]
+          }
+        }
+      ]
+    },
+    {
+      "id": "ios-exit-verification-poor-fix-beyond-radius-reanchors",
+      "platform": "ios",
+      "config": {
+        "stationaryRadius": 25
+      },
+      "env": {
+        "authorization": "always",
+        "isForeground": false,
+        "motionPermissionGranted": true,
+        "nowElapsedMs": 1000,
+        "bootId": "boot-1"
+      },
+      "steps": [
+        {
+          "op": "start"
+        },
+        {
+          "op": "transitionFixResult",
+          "transitionId": 1,
+          "fix": {
+            "lat": 37.3318,
+            "lon": -122.0312,
+            "acc": 5,
+            "tMs": 2000
+          }
+        },
+        {
+          "op": "stationaryRegionArmed",
+          "transitionId": 1,
+          "success": true,
+          "anchor": {
+            "lat": 37.3318,
+            "lon": -122.0312,
+            "acc": 5,
+            "tMs": 2000
+          },
+          "expect": {
+            "phase": "stationary"
+          }
+        },
+        {
+          "op": "stationaryExit",
+          "isCurrentRegion": true,
+          "location": {
+            "lat": 37.3322,
+            "lon": -122.0312,
+            "acc": 25,
+            "tMs": 3000
+          },
+          "expect": {
+            "phase": "stationary",
+            "effectsContains": ["requestExitVerificationFix"]
+          }
+        },
+        {
+          "op": "exitVerificationFixResult",
+          "fix": {
+            "lat": 37.332078,
+            "lon": -122.0312,
+            "acc": 30,
+            "tMs": 4000
+          },
+          "expect": {
+            "phase": "stationary",
+            "isMoving": false,
+            "effectsAbsent": ["startTrackingStream"]
+          }
+        }
+      ]
+    },
+    {
+      "id": "stationary-exit-outside-inside-and-unclear-fresh-fix",
+      "platform": "ios",
+      "config": { "stationaryRadius": 25 },
+      "env": {
+        "authorization": "always",
+        "isForeground": false,
+        "motionPermissionGranted": true,
+        "nowElapsedMs": 1000,
+        "bootId": "boot-1"
+      },
+      "steps": [
+        { "op": "start" },
+        {
+          "op": "transitionFixResult",
+          "transitionId": 1,
+          "fix": { "lat": 37.3318, "lon": -122.0312, "acc": 5.0, "tMs": 2000 }
+        },
+        {
+          "op": "stationaryRegionArmed",
+          "transitionId": 1,
+          "success": true,
+          "anchor": { "lat": 37.3318, "lon": -122.0312, "acc": 5.0, "tMs": 2000 },
+          "expect": { "phase": "stationary" }
+        },
+        {
+          "op": "stationaryExit",
+          "isCurrentRegion": true,
+          "location": { "lat": 37.33185, "lon": -122.0312, "acc": 5.0, "tMs": 3000 },
+          "expect": {
+            "phase": "stationary",
+            "effectsContains": ["ensureStationaryRegionActive"],
+            "effectsAbsent": ["requestExitVerificationFix", "startTrackingStream"]
+          }
+        },
+        {
+          "op": "stationaryExit",
+          "isCurrentRegion": true,
+          "location": { "lat": 37.3321, "lon": -122.0312, "acc": 25.0, "tMs": 4000 },
+          "expect": {
+            "phase": "stationary",
+            "effectsContains": ["requestExitVerificationFix"],
+            "effectsAbsent": ["startTrackingStream"]
+          }
+        },
+        {
+          "op": "exitVerificationFixResult",
+          "fix": { "lat": 37.3326, "lon": -122.0312, "acc": 5.0, "tMs": 5000 },
+          "expect": {
+            "phase": "starting",
+            "isMoving": true,
+            "effectsContains": [
+              "startTrackingStream",
+              "removeStationaryRegion",
+              "requestTransitionFix"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "triggerActivities-denies-excluded-activity-and-reanchors-stationary",
+      "platform": "ios",
+      "config": { "stationaryRadius": 25, "triggerActivities": "in_vehicle" },
+      "env": {
+        "authorization": "always",
+        "isForeground": false,
+        "motionPermissionGranted": true,
+        "nowElapsedMs": 1000,
+        "bootId": "boot-1"
+      },
+      "steps": [
+        { "op": "start" },
+        {
+          "op": "transitionFixResult",
+          "transitionId": 1,
+          "fix": { "lat": 37.3318, "lon": -122.0312, "acc": 5.0, "tMs": 2000 }
+        },
+        {
+          "op": "stationaryRegionArmed",
+          "transitionId": 1,
+          "success": true,
+          "anchor": { "lat": 37.3318, "lon": -122.0312, "acc": 5.0, "tMs": 2000 }
+        },
+        {
+          "op": "activityUpdate",
+          "activity": { "type": "walking", "confidence": 100, "tMs": 3000 },
+          "expect": { "phase": "stationary", "effectsContains": ["emitActivityChange:walking"] }
+        },
+        {
+          "op": "stationaryExit",
+          "isCurrentRegion": true,
+          "location": { "lat": 37.3328, "lon": -122.0312, "acc": 5.0, "tMs": 4000 },
+          "expect": {
+            "phase": "settling",
+            "isMoving": false,
+            "effectsContains": ["requestTransitionFix"],
+            "effectsAbsent": ["startTrackingStream"]
+          }
+        },
+        {
+          "op": "transitionFixResult",
+          "fix": { "lat": 37.3328, "lon": -122.0312, "acc": 5.0, "tMs": 5000 },
+          "expect": {
+            "phase": "settling",
+            "isMoving": false,
+            "effectsContains": ["recordTransitionFix:false", "armStationaryRegion"]
+          }
+        }
+      ]
+    },
+    {
+      "id": "still-or-missing-motion-permission-never-denies-geofence-exit",
+      "platform": "android",
+      "config": { "triggerActivities": "in_vehicle" },
+      "env": {
+        "authorization": "always",
+        "isForeground": false,
+        "motionPermissionGranted": true,
+        "nowElapsedMs": 1000,
+        "bootId": "boot-1"
+      },
+      "steps": [
+        { "op": "start" },
+        {
+          "op": "transitionFixResult",
+          "transitionId": 1,
+          "fix": { "lat": 37.3318, "lon": -122.0312, "acc": 5.0, "tMs": 2000 }
+        },
+        {
+          "op": "stationaryRegionArmed",
+          "transitionId": 1,
+          "success": true,
+          "anchor": { "lat": 37.3318, "lon": -122.0312, "acc": 5.0, "tMs": 2000 }
+        },
+        {
+          "op": "activityUpdate",
+          "activity": { "type": "still", "confidence": 100, "tMs": 3000 }
+        },
+        {
+          "op": "stationaryExit",
+          "isCurrentRegion": true,
+          "location": { "lat": 37.334, "lon": -122.0312, "acc": 5.0, "tMs": 4000 },
+          "expect": {
+            "phase": "starting",
+            "isMoving": true,
+            "effectsContains": ["requestForegroundService"]
+          }
+        },
+        {
+          "op": "changePace",
+          "moving": false
+        },
+        {
+          "op": "transitionFixResult",
+          "fix": { "lat": 37.334, "lon": -122.0312, "acc": 5.0, "tMs": 5000 }
+        },
+        {
+          "op": "stationaryRegionArmed",
+          "success": true,
+          "anchor": { "lat": 37.334, "lon": -122.0312, "acc": 5.0, "tMs": 5000 }
+        },
+        {
+          "op": "activityUpdate",
+          "activity": { "type": "walking", "confidence": 100, "tMs": 6000 },
+          "expect": { "phase": "settling", "isMoving": false }
+        },
+        {
+          "op": "transitionFixResult",
+          "fix": { "lat": 37.334, "lon": -122.0312, "acc": 5.0, "tMs": 6200 }
+        },
+        {
+          "op": "stationaryRegionArmed",
+          "success": true,
+          "anchor": { "lat": 37.334, "lon": -122.0312, "acc": 5.0, "tMs": 6200 },
+          "expect": { "phase": "stationary" }
+        },
+        {
+          "op": "setEnv",
+          "motionPermissionGranted": false
+        },
+        {
+          "op": "stationaryExit",
+          "isCurrentRegion": true,
+          "location": { "lat": 37.3365, "lon": -122.0312, "acc": 5.0, "tMs": 7000 },
+          "expect": {
+            "phase": "starting",
+            "isMoving": true,
+            "effectsContains": ["requestForegroundService"]
+          }
+        }
+      ]
+    },
+    {
+      "id": "ios-stopDetectionDelay-and-stopTimeout-cancelled-by-movement-or-displacement",
+      "platform": "ios",
+      "config": {
+        "isMoving": true,
+        "stopDetectionDelay": 1,
+        "stopTimeout": 5,
+        "stationaryRadius": 25
+      },
+      "env": {
+        "authorization": "always",
+        "isForeground": true,
+        "motionPermissionGranted": true,
+        "nowElapsedMs": 1000,
+        "bootId": "boot-1"
+      },
+      "steps": [
+        { "op": "start" },
+        {
+          "op": "transitionFixResult",
+          "transitionId": 1,
+          "fix": { "lat": 37.3318, "lon": -122.0312, "acc": 5.0, "tMs": 2000 },
+          "expect": { "phase": "tracking" }
+        },
+        {
+          "op": "activityUpdate",
+          "activity": { "type": "still", "confidence": 100, "tMs": 3000 },
+          "expect": {
+            "phase": "stopDelay",
+            "effectsContains": ["scheduleStopDelay"],
+            "effectsAbsent": ["recordTransitionFix:false"]
+          }
+        },
+        {
+          "op": "activityUpdate",
+          "activity": { "type": "in_vehicle", "confidence": 100, "tMs": 4000 },
+          "expect": {
+            "phase": "tracking",
+            "effectsContains": ["cancelStopTimer", "applyTrackingConfig"],
+            "effectsAbsent": ["recordTransitionFix:false"]
+          }
+        },
+        {
+          "op": "activityUpdate",
+          "activity": { "type": "still", "confidence": 100, "tMs": 5000 },
+          "expect": { "phase": "stopDelay" }
+        },
+        {
+          "op": "stopDelayFired",
+          "useCurrentStopToken": true,
+          "nowElapsedMs": 65000,
+          "expect": {
+            "phase": "stopPending",
+            "effectsContains": ["keepUpdatesAtLowPrecision", "scheduleStopTimeout"]
+          }
+        },
+        {
+          "op": "streamLocation",
+          "location": { "lat": 37.3324, "lon": -122.0312, "acc": 5.0, "tMs": 90000 },
+          "expect": {
+            "phase": "tracking",
+            "effectsContains": ["cancelStopTimer", "applyTrackingConfig"],
+            "effectsAbsent": ["recordTransitionFix:false"]
+          }
+        }
+      ]
+    },
+    {
+      "id": "android-motionTriggerDelay-cancelled-by-still-and-fires-on-sustained-movement",
+      "platform": "android",
+      "config": { "motionTriggerDelay": 10000 },
+      "env": {
+        "authorization": "always",
+        "isForeground": false,
+        "motionPermissionGranted": true,
+        "nowElapsedMs": 1000,
+        "bootId": "boot-1"
+      },
+      "steps": [
+        { "op": "start" },
+        {
+          "op": "transitionFixResult",
+          "transitionId": 1,
+          "fix": { "lat": 37.3318, "lon": -122.0312, "acc": 5.0, "tMs": 2000 }
+        },
+        {
+          "op": "stationaryRegionArmed",
+          "transitionId": 1,
+          "success": true,
+          "anchor": { "lat": 37.3318, "lon": -122.0312, "acc": 5.0, "tMs": 2000 }
+        },
+        {
+          "op": "activityUpdate",
+          "activity": { "type": "walking", "confidence": 100, "tMs": 3000 },
+          "expect": {
+            "phase": "triggerPending",
+            "isMoving": false,
+            "effectsContains": ["scheduleMotionTriggerDelay"]
+          }
+        },
+        {
+          "op": "activityUpdate",
+          "activity": { "type": "still", "confidence": 100, "tMs": 4000 },
+          "expect": {
+            "phase": "stationary",
+            "isMoving": false,
+            "effectsContains": ["cancelMotionTriggerDelay"]
+          }
+        },
+        {
+          "op": "activityUpdate",
+          "activity": { "type": "in_vehicle", "confidence": 100, "tMs": 5000 },
+          "expect": { "phase": "triggerPending" }
+        },
+        {
+          "op": "motionTriggerDelayFired",
+          "useCurrentMotionDelayToken": true,
+          "nowElapsedMs": 15000,
+          "expect": {
+            "phase": "starting",
+            "isMoving": true,
+            "effectsContains": ["requestForegroundService"]
+          }
+        },
+        {
+          "op": "foregroundDenied",
+          "expect": {
+            "phase": "starting",
+            "isMoving": true,
+            "effectsContains": ["ensureDepartureWakeSources"],
+            "effectsAbsent": ["removeStationaryRegion"]
+          }
+        },
+        {
+          "op": "foregroundReady",
+          "expect": {
+            "phase": "starting",
+            "isMoving": true,
+            "effectsContains": ["removeStationaryRegion", "requestTransitionFix"]
+          }
+        }
+      ]
+    },
+    {
+      "id": "failed-transition-fix-and-region-arm-never-strand-tracking",
+      "platform": "ios",
+      "config": {},
+      "env": {
+        "authorization": "always",
+        "isForeground": true,
+        "motionPermissionGranted": true,
+        "nowElapsedMs": 1000,
+        "bootId": "boot-1"
+      },
+      "steps": [
+        { "op": "start" },
+        {
+          "op": "transitionFixResult",
+          "transitionId": 1,
+          "fix": null,
+          "expect": {
+            "phase": "settling",
+            "isMoving": false,
+            "effectsContains": ["retryStationaryAnchor"],
+            "effectsAbsent": ["stopTrackingStreamIfNoOtherClients"]
+          }
+        },
+        {
+          "op": "changePace",
+          "moving": true,
+          "expect": { "phase": "starting", "transitionId": 2 }
+        },
+        {
+          "op": "transitionFixResult",
+          "transitionId": 2,
+          "fix": null,
+          "expect": {
+            "phase": "tracking",
+            "isMoving": true,
+            "effectsContains": ["releaseHeldDelivery"]
+          }
+        },
+        {
+          "op": "streamLocation",
+          "location": { "lat": 37.3318, "lon": -122.0312, "acc": 8.0, "tMs": 3000 }
+        },
+        {
+          "op": "changePace",
+          "moving": false,
+          "expect": { "phase": "settling", "transitionId": 3 }
+        },
+        {
+          "op": "transitionFixResult",
+          "transitionId": 3,
+          "fix": null,
+          "expect": {
+            "phase": "settling",
+            "effectsContains": ["armStationaryRegion"],
+            "effectsAbsent": ["retryStationaryAnchor"]
+          }
+        },
+        {
+          "op": "stationaryRegionArmed",
+          "transitionId": 3,
+          "success": false,
+          "anchor": null,
+          "expect": {
+            "phase": "settling",
+            "effectsContains": ["retryStationaryAnchor"],
+            "effectsAbsent": ["stopTrackingStreamIfNoOtherClients"]
+          }
+        }
+      ]
+    },
+    {
+      "id": "ios-stationary-significant-change-far-from-anchor-starts-tracking",
+      "platform": "ios",
+      "config": { "stationaryRadius": 25 },
+      "env": {
+        "authorization": "always",
+        "isForeground": false,
+        "motionPermissionGranted": true,
+        "nowElapsedMs": 1000,
+        "bootId": "boot-1"
+      },
+      "steps": [
+        { "op": "start" },
+        {
+          "op": "transitionFixResult",
+          "transitionId": 1,
+          "fix": { "lat": 37.3318, "lon": -122.0312, "acc": 5.0, "tMs": 2000 }
+        },
+        {
+          "op": "stationaryRegionArmed",
+          "transitionId": 1,
+          "success": true,
+          "anchor": { "lat": 37.3318, "lon": -122.0312, "acc": 5.0, "tMs": 2000 },
+          "expect": { "phase": "stationary" }
+        },
+        {
+          "op": "streamLocation",
+          "location": { "lat": 37.3372, "lon": -122.0312, "acc": 65.0, "tMs": 90000 },
+          "expect": {
+            "phase": "starting",
+            "isMoving": true,
+            "effectsContains": [
+              "startTrackingStream",
+              "removeStationaryRegion",
+              "requestTransitionFix"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "ios-stationary-significant-change-inside-region-stays-stationary",
+      "platform": "ios",
+      "config": { "stationaryRadius": 25 },
+      "env": {
+        "authorization": "always",
+        "isForeground": false,
+        "motionPermissionGranted": true,
+        "nowElapsedMs": 1000,
+        "bootId": "boot-1"
+      },
+      "steps": [
+        { "op": "start" },
+        {
+          "op": "transitionFixResult",
+          "transitionId": 1,
+          "fix": { "lat": 37.3318, "lon": -122.0312, "acc": 5.0, "tMs": 2000 }
+        },
+        {
+          "op": "stationaryRegionArmed",
+          "transitionId": 1,
+          "success": true,
+          "anchor": { "lat": 37.3318, "lon": -122.0312, "acc": 5.0, "tMs": 2000 },
+          "expect": { "phase": "stationary" }
+        },
+        {
+          "op": "streamLocation",
+          "location": { "lat": 37.33182, "lon": -122.0312, "acc": 8.0, "tMs": 90000 },
+          "expect": {
+            "phase": "stationary",
+            "isMoving": false,
+            "effectsAbsent": ["startTrackingStream", "requestExitVerificationFix"]
+          }
+        }
+      ]
+    },
+    {
+      "id": "ios-stationary-significant-change-in-doubt-asks-a-fresh-fix-and-a-poor-one-rearms-instead-of-departing",
+      "platform": "ios",
+      "config": { "stationaryRadius": 25 },
+      "env": {
+        "authorization": "always",
+        "isForeground": false,
+        "motionPermissionGranted": true,
+        "nowElapsedMs": 1000,
+        "bootId": "boot-1"
+      },
+      "steps": [
+        { "op": "start" },
+        {
+          "op": "transitionFixResult",
+          "transitionId": 1,
+          "fix": { "lat": 37.3318, "lon": -122.0312, "acc": 5.0, "tMs": 2000 }
+        },
+        {
+          "op": "stationaryRegionArmed",
+          "transitionId": 1,
+          "success": true,
+          "anchor": { "lat": 37.3318, "lon": -122.0312, "acc": 5.0, "tMs": 2000 },
+          "expect": { "phase": "stationary" }
+        },
+        {
+          "op": "streamLocation",
+          "location": { "lat": 37.3345, "lon": -122.0312, "acc": 500.0, "tMs": 90000 },
+          "expect": {
+            "phase": "stationary",
+            "effectsContains": ["requestExitVerificationFix"],
+            "effectsAbsent": ["startTrackingStream"]
+          }
+        },
+        {
+          "op": "exitVerificationFixResult",
+          "fix": { "lat": 37.3323, "lon": -122.0312, "acc": 140.0, "tMs": 100000 },
+          "expect": {
+            "phase": "stationary",
+            "isMoving": false,
+            "transitionId": 2,
+            "effectsContains": ["armStationaryRegion"],
+            "effectsAbsent": [
+              "startTrackingStream",
+              "removeStationaryRegion",
+              "requestTransitionFix"
+            ],
+            "stationaryAnchor": { "lat": 37.3323, "lon": -122.0312 },
+            "armRegionRadiusMeters": 140.0
+          }
+        }
+      ]
+    },
+    {
+      "id": "ios-stationary-exit-verified-inside-rearms-the-region-at-the-fresh-fix",
+      "platform": "ios",
+      "config": { "stationaryRadius": 25 },
+      "env": {
+        "authorization": "always",
+        "isForeground": false,
+        "motionPermissionGranted": true,
+        "nowElapsedMs": 1000,
+        "bootId": "boot-1"
+      },
+      "steps": [
+        { "op": "start" },
+        {
+          "op": "transitionFixResult",
+          "transitionId": 1,
+          "fix": { "lat": 37.3318, "lon": -122.0312, "acc": 5.0, "tMs": 2000 }
+        },
+        {
+          "op": "stationaryRegionArmed",
+          "transitionId": 1,
+          "success": true,
+          "anchor": { "lat": 37.3318, "lon": -122.0312, "acc": 5.0, "tMs": 2000 },
+          "expect": { "phase": "stationary" }
+        },
+        {
+          "op": "stationaryExit",
+          "isCurrentRegion": true,
+          "location": { "lat": 37.3323, "lon": -122.0312, "acc": 140.0, "tMs": 90000 },
+          "expect": { "phase": "stationary", "effectsContains": ["requestExitVerificationFix"] }
+        },
+        {
+          "op": "exitVerificationFixResult",
+          "fix": { "lat": 37.33182, "lon": -122.0312, "acc": 8.0, "tMs": 100000 },
+          "expect": {
+            "phase": "stationary",
+            "isMoving": false,
+            "transitionId": 2,
+            "effectsContains": ["armStationaryRegion"],
+            "effectsAbsent": ["startTrackingStream"],
+            "stationaryAnchor": { "lat": 37.33182, "lon": -122.0312 },
+            "armRegionRadiusMeters": 25.0
+          }
+        }
+      ]
+    },
+    {
+      "id": "ios-region-exit-then-20m-fix-6m-from-anchor-stays-stationary-and-rearms",
+      "platform": "ios",
+      "config": { "stationaryRadius": 25 },
+      "env": {
+        "authorization": "always",
+        "isForeground": false,
+        "motionPermissionGranted": true,
+        "nowElapsedMs": 1000,
+        "bootId": "boot-1"
+      },
+      "steps": [
+        {
+          "op": "start"
+        },
+        {
+          "op": "transitionFixResult",
+          "transitionId": 1,
+          "fix": { "lat": 37.3318, "lon": -122.0312, "acc": 5, "tMs": 2000 }
+        },
+        {
+          "op": "stationaryRegionArmed",
+          "transitionId": 1,
+          "success": true,
+          "anchor": { "lat": 37.3318, "lon": -122.0312, "acc": 5, "tMs": 2000 },
+          "expect": {
+            "phase": "stationary",
+            "stationaryAnchor": { "lat": 37.3318, "lon": -122.0312 }
+          }
+        },
+        {
+          "op": "stationaryExit",
+          "isCurrentRegion": true,
+          "location": { "lat": 37.3323, "lon": -122.0312, "acc": 140, "tMs": 90000 },
+          "expect": {
+            "phase": "stationary",
+            "effectsContains": ["requestExitVerificationFix"]
+          }
+        },
+        {
+          "op": "exitVerificationFixResult",
+          "fix": { "lat": 37.331854, "lon": -122.0312, "acc": 20, "tMs": 100000 },
+          "expect": {
+            "phase": "stationary",
+            "isMoving": false,
+            "effectsContains": ["armStationaryRegion"],
+            "effectsAbsent": [
+              "startTrackingStream",
+              "removeStationaryRegion",
+              "requestTransitionFix"
+            ],
+            "stationaryAnchor": { "lat": 37.331854, "lon": -122.0312 },
+            "armRegionRadiusMeters": 25
+          }
+        }
+      ]
+    },
+    {
+      "id": "ios-500m-significant-change-at-anchor-then-30m-indoor-fix-stays-stationary-and-rearms-with-accuracy-radius",
+      "platform": "ios",
+      "config": { "stationaryRadius": 25 },
+      "env": {
+        "authorization": "always",
+        "isForeground": false,
+        "motionPermissionGranted": true,
+        "nowElapsedMs": 1000,
+        "bootId": "boot-1"
+      },
+      "steps": [
+        {
+          "op": "start"
+        },
+        {
+          "op": "transitionFixResult",
+          "transitionId": 1,
+          "fix": { "lat": 37.3318, "lon": -122.0312, "acc": 5, "tMs": 2000 }
+        },
+        {
+          "op": "stationaryRegionArmed",
+          "transitionId": 1,
+          "success": true,
+          "anchor": { "lat": 37.3318, "lon": -122.0312, "acc": 5, "tMs": 2000 },
+          "expect": {
+            "phase": "stationary",
+            "stationaryAnchor": { "lat": 37.3318, "lon": -122.0312 }
+          }
+        },
+        {
+          "op": "streamLocation",
+          "location": { "lat": 37.3318, "lon": -122.0312, "acc": 500, "tMs": 90000 },
+          "expect": {
+            "phase": "stationary",
+            "effectsContains": ["requestExitVerificationFix"],
+            "effectsAbsent": ["startTrackingStream"]
+          }
+        },
+        {
+          "op": "exitVerificationFixResult",
+          "fix": { "lat": 37.3318, "lon": -122.0312, "acc": 30, "tMs": 100000 },
+          "expect": {
+            "phase": "stationary",
+            "isMoving": false,
+            "effectsContains": ["armStationaryRegion"],
+            "effectsAbsent": [
+              "startTrackingStream",
+              "removeStationaryRegion",
+              "requestTransitionFix"
+            ],
+            "stationaryAnchor": { "lat": 37.3318, "lon": -122.0312 },
+            "armRegionRadiusMeters": 30
+          }
+        }
+      ]
+    },
+    {
+      "id": "ios-preventSuspend-walking-activity-then-30m-fix-stays-stationary-and-rearms",
+      "platform": "ios",
+      "config": { "stationaryRadius": 25, "preventSuspend": true },
+      "env": {
+        "authorization": "always",
+        "isForeground": false,
+        "motionPermissionGranted": true,
+        "nowElapsedMs": 1000,
+        "bootId": "boot-1"
+      },
+      "steps": [
+        {
+          "op": "start"
+        },
+        {
+          "op": "transitionFixResult",
+          "transitionId": 1,
+          "fix": { "lat": 37.3318, "lon": -122.0312, "acc": 5, "tMs": 2000 }
+        },
+        {
+          "op": "stationaryRegionArmed",
+          "transitionId": 1,
+          "success": true,
+          "anchor": { "lat": 37.3318, "lon": -122.0312, "acc": 5, "tMs": 2000 },
+          "expect": {
+            "phase": "stationary",
+            "stationaryAnchor": { "lat": 37.3318, "lon": -122.0312 }
+          }
+        },
+        {
+          "op": "activityUpdate",
+          "activity": { "type": "walking", "confidence": 100, "tMs": 3000 },
+          "expect": {
+            "phase": "stationary",
+            "isMoving": false,
+            "effectsContains": ["requestExitVerificationFix"],
+            "effectsAbsent": ["startTrackingStream"]
+          }
+        },
+        {
+          "op": "exitVerificationFixResult",
+          "fix": { "lat": 37.3318, "lon": -122.0312, "acc": 30, "tMs": 100000 },
+          "expect": {
+            "phase": "stationary",
+            "isMoving": false,
+            "effectsContains": ["armStationaryRegion"],
+            "effectsAbsent": [
+              "startTrackingStream",
+              "removeStationaryRegion",
+              "requestTransitionFix"
+            ],
+            "stationaryAnchor": { "lat": 37.3318, "lon": -122.0312 },
+            "armRegionRadiusMeters": 30
+          }
+        }
+      ]
+    },
+    {
+      "id": "ios-exit-verification-timeout-without-a-fix-keeps-the-region-and-stays-stationary",
+      "platform": "ios",
+      "config": { "stationaryRadius": 25 },
+      "env": {
+        "authorization": "always",
+        "isForeground": false,
+        "motionPermissionGranted": true,
+        "nowElapsedMs": 1000,
+        "bootId": "boot-1"
+      },
+      "steps": [
+        {
+          "op": "start"
+        },
+        {
+          "op": "transitionFixResult",
+          "transitionId": 1,
+          "fix": { "lat": 37.3318, "lon": -122.0312, "acc": 5, "tMs": 2000 }
+        },
+        {
+          "op": "stationaryRegionArmed",
+          "transitionId": 1,
+          "success": true,
+          "anchor": { "lat": 37.3318, "lon": -122.0312, "acc": 5, "tMs": 2000 },
+          "expect": {
+            "phase": "stationary",
+            "stationaryAnchor": { "lat": 37.3318, "lon": -122.0312 }
+          }
+        },
+        {
+          "op": "stationaryExit",
+          "isCurrentRegion": true,
+          "location": { "lat": 37.3323, "lon": -122.0312, "acc": 140, "tMs": 90000 },
+          "expect": {
+            "phase": "stationary",
+            "effectsContains": ["requestExitVerificationFix"]
+          }
+        },
+        {
+          "op": "exitVerificationFixResult",
+          "expect": {
+            "phase": "stationary",
+            "isMoving": false,
+            "effectsContains": ["ensureStationaryRegionActive"],
+            "effectsAbsent": [
+              "startTrackingStream",
+              "removeStationaryRegion",
+              "requestTransitionFix"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "ios-rearm-uses-a-fresh-region-identifier-and-a-failed-rearm-is-retried",
+      "platform": "ios",
+      "config": { "stationaryRadius": 25 },
+      "env": {
+        "authorization": "always",
+        "isForeground": false,
+        "motionPermissionGranted": true,
+        "nowElapsedMs": 1000,
+        "bootId": "boot-1"
+      },
+      "steps": [
+        {
+          "op": "start"
+        },
+        {
+          "op": "transitionFixResult",
+          "transitionId": 1,
+          "fix": { "lat": 37.3318, "lon": -122.0312, "acc": 5, "tMs": 2000 }
+        },
+        {
+          "op": "stationaryRegionArmed",
+          "transitionId": 1,
+          "success": true,
+          "anchor": { "lat": 37.3318, "lon": -122.0312, "acc": 5, "tMs": 2000 },
+          "expect": {
+            "phase": "stationary",
+            "stationaryAnchor": { "lat": 37.3318, "lon": -122.0312 }
+          }
+        },
+        {
+          "op": "stationaryExit",
+          "isCurrentRegion": true,
+          "location": { "lat": 37.3323, "lon": -122.0312, "acc": 140, "tMs": 90000 },
+          "expect": {
+            "phase": "stationary",
+            "effectsContains": ["requestExitVerificationFix"]
+          }
+        },
+        {
+          "op": "exitVerificationFixResult",
+          "fix": { "lat": 37.33182, "lon": -122.0312, "acc": 8, "tMs": 100000 },
+          "expect": {
+            "phase": "stationary",
+            "isMoving": false,
+            "effectsContains": ["armStationaryRegion"],
+            "effectsAbsent": [
+              "startTrackingStream",
+              "removeStationaryRegion",
+              "requestTransitionFix"
+            ],
+            "stationaryAnchor": { "lat": 37.33182, "lon": -122.0312 },
+            "armRegionRadiusMeters": 25,
+            "transitionId": 2
+          }
+        },
+        {
+          "op": "stationaryRegionArmed",
+          "transitionId": 2,
+          "success": false,
+          "expect": {
+            "phase": "stationary",
+            "isMoving": false,
+            "effectsContains": ["ensureStationaryRegionActive"],
+            "effectsAbsent": ["startTrackingStream", "retryStationaryAnchor"]
+          }
+        }
+      ]
+    },
+    {
+      "id": "ios-successful-rearm-completion-changes-nothing",
+      "platform": "ios",
+      "config": { "stationaryRadius": 25 },
+      "env": {
+        "authorization": "always",
+        "isForeground": false,
+        "motionPermissionGranted": true,
+        "nowElapsedMs": 1000,
+        "bootId": "boot-1"
+      },
+      "steps": [
+        {
+          "op": "start"
+        },
+        {
+          "op": "transitionFixResult",
+          "transitionId": 1,
+          "fix": { "lat": 37.3318, "lon": -122.0312, "acc": 5, "tMs": 2000 }
+        },
+        {
+          "op": "stationaryRegionArmed",
+          "transitionId": 1,
+          "success": true,
+          "anchor": { "lat": 37.3318, "lon": -122.0312, "acc": 5, "tMs": 2000 },
+          "expect": {
+            "phase": "stationary",
+            "stationaryAnchor": { "lat": 37.3318, "lon": -122.0312 }
+          }
+        },
+        {
+          "op": "stationaryExit",
+          "isCurrentRegion": true,
+          "location": { "lat": 37.3323, "lon": -122.0312, "acc": 140, "tMs": 90000 },
+          "expect": {
+            "phase": "stationary",
+            "effectsContains": ["requestExitVerificationFix"]
+          }
+        },
+        {
+          "op": "exitVerificationFixResult",
+          "fix": { "lat": 37.33182, "lon": -122.0312, "acc": 8, "tMs": 100000 },
+          "expect": {
+            "phase": "stationary",
+            "isMoving": false,
+            "effectsContains": ["armStationaryRegion"],
+            "effectsAbsent": [
+              "startTrackingStream",
+              "removeStationaryRegion",
+              "requestTransitionFix"
+            ],
+            "stationaryAnchor": { "lat": 37.33182, "lon": -122.0312 },
+            "armRegionRadiusMeters": 25,
+            "transitionId": 2
+          }
+        },
+        {
+          "op": "stationaryRegionArmed",
+          "transitionId": 2,
+          "success": true,
+          "expect": {
+            "phase": "stationary",
+            "isMoving": false,
+            "effectsAbsent": [
+              "startTrackingStream",
+              "ensureStationaryRegionActive",
+              "armStationaryRegion",
+              "retryStationaryAnchor"
+            ],
+            "stationaryAnchor": { "lat": 37.33182, "lon": -122.0312 }
+          }
+        }
+      ]
+    },
+    {
+      "id": "android-unclear-exit-verification-fix-keeps-the-region-and-does-not-depart",
+      "platform": "android",
+      "config": {},
+      "env": {
+        "authorization": "always",
+        "isForeground": false,
+        "motionPermissionGranted": true,
+        "nowElapsedMs": 1000,
+        "bootId": "boot-1"
+      },
+      "steps": [
+        {
+          "op": "start"
+        },
+        {
+          "op": "transitionFixResult",
+          "transitionId": 1,
+          "fix": { "lat": 37.3318, "lon": -122.0312, "acc": 5, "tMs": 2000 }
+        },
+        {
+          "op": "stationaryRegionArmed",
+          "transitionId": 1,
+          "success": true,
+          "anchor": { "lat": 37.3318, "lon": -122.0312, "acc": 5, "tMs": 2000 },
+          "expect": {
+            "phase": "stationary",
+            "stationaryAnchor": { "lat": 37.3318, "lon": -122.0312 }
+          }
+        },
+        {
+          "op": "stationaryExit",
+          "isCurrentRegion": true,
+          "location": { "lat": 37.3318, "lon": -122.0312, "acc": 500, "tMs": 90000 },
+          "expect": {
+            "phase": "stationary",
+            "effectsContains": ["requestExitVerificationFix"]
+          }
+        },
+        {
+          "op": "exitVerificationFixResult",
+          "fix": { "lat": 37.3318, "lon": -122.0312, "acc": 160, "tMs": 100000 },
+          "expect": {
+            "phase": "stationary",
+            "isMoving": false,
+            "transitionId": 1,
+            "effectsContains": ["ensureStationaryRegionActive"],
+            "effectsAbsent": [
+              "startTrackingStream",
+              "removeStationaryRegion",
+              "armStationaryRegion"
+            ],
+            "stationaryAnchor": { "lat": 37.3318, "lon": -122.0312 }
+          }
+        }
+      ]
+    },
+    {
+      "id": "android-inside-exit-verification-fix-ensures-the-region-and-does-not-rearm-at-the-fix",
+      "platform": "android",
+      "config": {},
+      "env": {
+        "authorization": "always",
+        "isForeground": false,
+        "motionPermissionGranted": true,
+        "nowElapsedMs": 1000,
+        "bootId": "boot-1"
+      },
+      "steps": [
+        {
+          "op": "start"
+        },
+        {
+          "op": "transitionFixResult",
+          "transitionId": 1,
+          "fix": { "lat": 37.3318, "lon": -122.0312, "acc": 5, "tMs": 2000 }
+        },
+        {
+          "op": "stationaryRegionArmed",
+          "transitionId": 1,
+          "success": true,
+          "anchor": { "lat": 37.3318, "lon": -122.0312, "acc": 5, "tMs": 2000 },
+          "expect": {
+            "phase": "stationary",
+            "stationaryAnchor": { "lat": 37.3318, "lon": -122.0312 }
+          }
+        },
+        {
+          "op": "stationaryExit",
+          "isCurrentRegion": true,
+          "location": { "lat": 37.3318, "lon": -122.0312, "acc": 500, "tMs": 90000 },
+          "expect": {
+            "phase": "stationary",
+            "effectsContains": ["requestExitVerificationFix"]
+          }
+        },
+        {
+          "op": "exitVerificationFixResult",
+          "fix": { "lat": 37.33182, "lon": -122.0312, "acc": 8, "tMs": 100000 },
+          "expect": {
+            "phase": "stationary",
+            "isMoving": false,
+            "transitionId": 1,
+            "effectsContains": ["ensureStationaryRegionActive"],
+            "effectsAbsent": ["startTrackingStream", "armStationaryRegion"],
+            "stationaryAnchor": { "lat": 37.3318, "lon": -122.0312 }
+          }
+        }
+      ]
+    },
+    {
+      "id": "android-stream-location-while-stationary-is-ignored-even-far-from-the-anchor",
+      "platform": "android",
+      "config": {},
+      "env": {
+        "authorization": "always",
+        "isForeground": false,
+        "motionPermissionGranted": true,
+        "nowElapsedMs": 1000,
+        "bootId": "boot-1"
+      },
+      "steps": [
+        {
+          "op": "start"
+        },
+        {
+          "op": "transitionFixResult",
+          "transitionId": 1,
+          "fix": { "lat": 37.3318, "lon": -122.0312, "acc": 5, "tMs": 2000 }
+        },
+        {
+          "op": "stationaryRegionArmed",
+          "transitionId": 1,
+          "success": true,
+          "anchor": { "lat": 37.3318, "lon": -122.0312, "acc": 5, "tMs": 2000 },
+          "expect": {
+            "phase": "stationary",
+            "stationaryAnchor": { "lat": 37.3318, "lon": -122.0312 }
+          }
+        },
+        {
+          "op": "streamLocation",
+          "location": { "lat": 37.3418, "lon": -122.0312, "acc": 10, "tMs": 90000 },
+          "expect": {
+            "phase": "stationary",
+            "isMoving": false,
+            "effectsAbsent": [
+              "startTrackingStream",
+              "removeStationaryRegion",
+              "requestTransitionFix",
+              "requestExitVerificationFix"
+            ]
+          }
+        },
+        {
+          "op": "streamLocation",
+          "location": { "lat": 37.3318, "lon": -122.0312, "acc": 500, "tMs": 91000 },
+          "expect": {
+            "phase": "stationary",
+            "isMoving": false,
+            "effectsAbsent": ["startTrackingStream", "requestExitVerificationFix"]
+          }
+        }
+      ]
+    },
+    {
+      "id": "android-region-armed-completion-while-stationary-is-ignored",
+      "platform": "android",
+      "config": {},
+      "env": {
+        "authorization": "always",
+        "isForeground": false,
+        "motionPermissionGranted": true,
+        "nowElapsedMs": 1000,
+        "bootId": "boot-1"
+      },
+      "steps": [
+        {
+          "op": "start"
+        },
+        {
+          "op": "transitionFixResult",
+          "transitionId": 1,
+          "fix": { "lat": 37.3318, "lon": -122.0312, "acc": 5, "tMs": 2000 }
+        },
+        {
+          "op": "stationaryRegionArmed",
+          "transitionId": 1,
+          "success": true,
+          "anchor": { "lat": 37.3318, "lon": -122.0312, "acc": 5, "tMs": 2000 },
+          "expect": {
+            "phase": "stationary",
+            "stationaryAnchor": { "lat": 37.3318, "lon": -122.0312 }
+          }
+        },
+        {
+          "op": "stationaryRegionArmed",
+          "transitionId": 1,
+          "success": false,
+          "expect": {
+            "phase": "stationary",
+            "isMoving": false,
+            "effectsAbsent": [
+              "ensureStationaryRegionActive",
+              "retryStationaryAnchor",
+              "startTrackingStream"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,41 @@
+{
+  "name": "Negative zero and zero are the same position for duplicates",
+  "journey": {
+    "startedAtMs": 1000000,
+    "limitAtMs": 4600000
+  },
+  "locationSteps": [
+    {
+      "op": "fix",
+      "fix": {
+        "lat": 0,
+        "lon": 0,
+        "acc": 5,
+        "wall": 5000000000000,
+        "prot": 1000000,
+        "recv": 1001000,
+        "sim": false
+      },
+      "expect": {
+        "decision": "save",
+        "reason": "first"
+      }
+    },
+    {
+      "op": "fix",
+      "fix": {
+        "lat": "-0.0",
+        "lon": "-0.0",
+        "acc": 5,
+        "wall": 5000000000000,
+        "prot": 1020000,
+        "recv": 1021000,
+        "sim": false
+      },
+      "expect": {
+        "decision": "reject",
+        "reason": "duplicate"
+      }
+    }
+  ]
+}

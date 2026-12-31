@@ -1,0 +1,42 @@
+{
+  "name": "selectGeofences: capacity smaller than the matches keeps the nearest edges",
+  "input": {
+    "function": "selectGeofences",
+    "args": [
+      {
+        "location": {
+          "lat": 0,
+          "lon": 0,
+          "accuracy": 50
+        },
+        "candidates": [
+          {
+            "id": 3,
+            "latitude": 0.0035972814548981516,
+            "longitude": 0,
+            "radius": 100,
+            "entryState": 0
+          },
+          {
+            "id": 1,
+            "latitude": 0.0017986407274490758,
+            "longitude": 0,
+            "radius": 100,
+            "entryState": 0
+          },
+          {
+            "id": 2,
+            "latitude": 0.002697961091173614,
+            "longitude": 0,
+            "radius": 100,
+            "entryState": 0
+          }
+        ],
+        "capacity": 2,
+        "proximityRadius": 1000,
+        "maxRegisterableRadius": null
+      }
+    ]
+  },
+  "expected": [1, 2]
+}

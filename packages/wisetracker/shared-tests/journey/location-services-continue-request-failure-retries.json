@@ -1,0 +1,130 @@
+{
+  "name": "a continue whose tracking request fails offers Resume, is retried by tick, and is dropped when Location Services goes off again",
+  "steps": [
+    {
+      "command": "start",
+      "args": {
+        "id": "j1",
+        "owner": "u1",
+        "timeLimitMs": 3600000,
+        "maxLimitMs": 43200000,
+        "accessLevel": "always",
+        "timeSource": "development"
+      },
+      "ports": {
+        "clockMs": 1000
+      },
+      "expect": {
+        "result": {
+          "ok": true
+        },
+        "stored": "active"
+      }
+    },
+    {
+      "command": "onLocationServices",
+      "args": {
+        "on": false
+      },
+      "ports": {
+        "clockMs": 2000
+      },
+      "expect": {
+        "result": {
+          "ok": true
+        },
+        "tracking": "off"
+      }
+    },
+    {
+      "command": "onLocationServices",
+      "args": {
+        "on": true
+      },
+      "ports": {
+        "trackingRequestFails": true
+      },
+      "expect": {
+        "result": {
+          "ok": false,
+          "error": "START_FAILED",
+          "state": {
+            "status": "paused",
+            "pauseReason": "locationServicesOff",
+            "continuePending": true,
+            "offers": ["end", "resume"]
+          }
+        },
+        "calls": ["requestTracking", "save:paused"],
+        "tracking": "off",
+        "stored": "paused"
+      }
+    },
+    {
+      "command": "tick",
+      "args": {
+        "nowMs": 3000
+      },
+      "expect": {
+        "result": {
+          "ok": true,
+          "state": {
+            "status": "paused",
+            "pauseReason": "locationServicesOff",
+            "continuePending": true,
+            "offers": ["end", "resume"]
+          }
+        },
+        "calls": ["requestTracking"],
+        "tracking": "off"
+      }
+    },
+    {
+      "command": "onLocationServices",
+      "args": {
+        "on": false
+      },
+      "expect": {
+        "result": {
+          "ok": true,
+          "state": {
+            "status": "paused",
+            "continuePending": false,
+            "offers": ["end"]
+          }
+        },
+        "calls": ["requestTracking", "save:paused"],
+        "tracking": "off"
+      }
+    },
+    {
+      "command": "onLocationServices",
+      "args": {
+        "on": true
+      },
+      "ports": {
+        "clockMs": 6000,
+        "trackingRequestFails": false
+      },
+      "expect": {
+        "result": {
+          "ok": true,
+          "state": {
+            "status": "active",
+            "continuePending": false,
+            "gaps": [
+              {
+                "fromMs": 2000,
+                "toMs": 6000,
+                "reason": "locationServicesOff"
+              }
+            ]
+          }
+        },
+        "calls": ["requestTracking", "save:active"],
+        "tracking": "on",
+        "trackingMode": "full"
+      }
+    }
+  ]
+}

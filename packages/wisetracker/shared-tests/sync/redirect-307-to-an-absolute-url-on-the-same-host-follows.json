@@ -1,0 +1,17 @@
+{
+  "name": "RedirectPolicy: 307 to an absolute URL on the same host follows",
+  "input": {
+    "function": "redirectPolicy",
+    "args": [
+      {
+        "currentUrl": "https://api.example.com/v1/locations",
+        "status": 307,
+        "location": "https://api.example.com/v2/locations",
+        "hops": 0
+      }
+    ]
+  },
+  "expected": {
+    "follow": "https://api.example.com/v2/locations"
+  }
+}

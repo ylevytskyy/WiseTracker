@@ -1,0 +1,29 @@
+{
+  "name": "parseRpc: an element that is not an array is invalid",
+  "input": {
+    "function": "parseRpc",
+    "args": [
+      {
+        "body": "{\"background_geolocation\":[[\"start\"],5,[\"stop\"]]}"
+      }
+    ]
+  },
+  "expected": {
+    "commands": [
+      {
+        "name": "start",
+        "arg": null
+      },
+      {
+        "name": "stop",
+        "arg": null
+      }
+    ],
+    "invalid": [
+      {
+        "index": 1,
+        "name": null
+      }
+    ]
+  }
+}

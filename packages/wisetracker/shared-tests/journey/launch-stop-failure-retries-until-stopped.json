@@ -1,0 +1,84 @@
+{
+  "name": "a new process whose tracking stop fails reports it and retries on every tick",
+  "steps": [
+    {
+      "command": "start",
+      "args": {
+        "id": "j1",
+        "owner": "u1",
+        "timeLimitMs": 3600000,
+        "maxLimitMs": 43200000,
+        "accessLevel": "always",
+        "timeSource": "development"
+      },
+      "ports": {
+        "clockMs": 1000
+      },
+      "expect": {
+        "result": {
+          "ok": true
+        },
+        "stored": "active"
+      }
+    },
+    {
+      "command": "onLaunch",
+      "args": {
+        "isNewProcess": true
+      },
+      "ports": {
+        "clockMs": 9000,
+        "trackingStopFails": true
+      },
+      "expect": {
+        "result": {
+          "ok": true,
+          "state": {
+            "status": "needsResume",
+            "stopPending": true,
+            "offers": ["end"]
+          }
+        },
+        "calls": ["stopTracking", "save:needsResume"],
+        "tracking": "on",
+        "stored": "needsResume"
+      }
+    },
+    {
+      "command": "tick",
+      "args": {
+        "nowMs": 10000
+      },
+      "expect": {
+        "result": {
+          "ok": true,
+          "state": {
+            "stopPending": true
+          }
+        },
+        "calls": ["stopTracking"],
+        "tracking": "on"
+      }
+    },
+    {
+      "command": "tick",
+      "args": {
+        "nowMs": 11000
+      },
+      "ports": {
+        "trackingStopFails": false
+      },
+      "expect": {
+        "result": {
+          "ok": true,
+          "state": {
+            "status": "needsResume",
+            "stopPending": false
+          }
+        },
+        "calls": ["stopTracking", "save:needsResume"],
+        "tracking": "off"
+      }
+    }
+  ]
+}

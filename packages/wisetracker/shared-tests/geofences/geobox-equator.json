@@ -1,0 +1,21 @@
+{
+  "name": "geoBox: equator single range",
+  "input": {
+    "function": "geoBox",
+    "args": [
+      {
+        "lat": 0,
+        "lon": 0,
+        "distance": 111195
+      }
+    ]
+  },
+  "expected": [
+    {
+      "minLat": -0.9999992784435,
+      "maxLat": 0.9999992784435,
+      "minLon": -0.9999992784435,
+      "maxLon": 0.9999992784435
+    }
+  ]
+}

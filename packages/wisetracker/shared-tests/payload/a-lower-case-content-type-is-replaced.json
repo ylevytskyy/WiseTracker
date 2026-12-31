@@ -1,0 +1,20 @@
+{
+  "name": "a lower case content type is replaced",
+  "input": {
+    "function": "mergeHeaders",
+    "args": [
+      {
+        "headers": {
+          "content-type": "text/plain",
+          "X-A": "1"
+        }
+      }
+    ]
+  },
+  "expected": {
+    "headers": {
+      "Content-Type": "application/json",
+      "X-A": "1"
+    }
+  }
+}

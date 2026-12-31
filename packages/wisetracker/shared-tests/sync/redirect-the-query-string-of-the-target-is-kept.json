@@ -1,0 +1,17 @@
+{
+  "name": "RedirectPolicy: the query string of the target is kept",
+  "input": {
+    "function": "redirectPolicy",
+    "args": [
+      {
+        "currentUrl": "https://api.example.com/v1/locations",
+        "status": 308,
+        "location": "/v2/locations?page=2",
+        "hops": 0
+      }
+    ]
+  },
+  "expected": {
+    "follow": "https://api.example.com/v2/locations?page=2"
+  }
+}

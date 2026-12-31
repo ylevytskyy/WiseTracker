@@ -1,0 +1,47 @@
+{
+  "name": "validateGeofence: a full geofence keeps every field",
+  "input": {
+    "function": "validateGeofence",
+    "args": [
+      {
+        "identifier": "a",
+        "latitude": 10,
+        "longitude": 20,
+        "radius": 100,
+        "notifyOnEntry": true,
+        "notifyOnExit": true,
+        "notifyOnDwell": true,
+        "loiteringDelay": 1000.0,
+        "extras": {
+          "k": [
+            1,
+            {
+              "z": null
+            }
+          ]
+        },
+        "foo": "ignored"
+      }
+    ]
+  },
+  "expected": {
+    "ok": {
+      "identifier": "a",
+      "latitude": 10,
+      "longitude": 20,
+      "radius": 100,
+      "notifyOnEntry": true,
+      "notifyOnExit": true,
+      "notifyOnDwell": true,
+      "loiteringDelay": 1000,
+      "extras": {
+        "k": [
+          1,
+          {
+            "z": null
+          }
+        ]
+      }
+    }
+  }
+}

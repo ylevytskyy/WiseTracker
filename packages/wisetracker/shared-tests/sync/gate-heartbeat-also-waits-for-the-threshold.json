@@ -1,0 +1,23 @@
+{
+  "name": "SyncTriggerGate: HEARTBEAT also waits for the threshold",
+  "input": {
+    "function": "syncTriggerGate",
+    "args": [
+      {
+        "trigger": "HEARTBEAT",
+        "config": {
+          "url": "https://api.example.com/v1/locations",
+          "autoSync": true,
+          "autoSyncThreshold": 5,
+          "disableAutoSyncOnCellular": false
+        },
+        "network": {
+          "connected": true,
+          "onWifi": true
+        },
+        "uploadableCount": 4
+      }
+    ]
+  },
+  "expected": false
+}

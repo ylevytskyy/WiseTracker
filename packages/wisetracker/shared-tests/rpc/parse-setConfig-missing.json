@@ -1,0 +1,20 @@
+{
+  "name": "parseRpc: setConfig without an argument is invalid",
+  "input": {
+    "function": "parseRpc",
+    "args": [
+      {
+        "body": "{\"background_geolocation\":[[\"setConfig\"]]}"
+      }
+    ]
+  },
+  "expected": {
+    "commands": [],
+    "invalid": [
+      {
+        "index": 0,
+        "name": "setConfig"
+      }
+    ]
+  }
+}

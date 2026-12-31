@@ -1,0 +1,20 @@
+{
+  "name": "parseRpc: removeGeofences with null is invalid",
+  "input": {
+    "function": "parseRpc",
+    "args": [
+      {
+        "body": "{\"background_geolocation\":[[\"removeGeofences\",null]]}"
+      }
+    ]
+  },
+  "expected": {
+    "commands": [],
+    "invalid": [
+      {
+        "index": 0,
+        "name": "removeGeofences"
+      }
+    ]
+  }
+}

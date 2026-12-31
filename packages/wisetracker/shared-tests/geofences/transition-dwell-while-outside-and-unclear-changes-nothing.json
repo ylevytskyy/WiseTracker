@@ -1,0 +1,42 @@
+{
+  "name": "geofenceTransition: DWELL while OUTSIDE and unclear changes nothing",
+  "input": {
+    "function": "geofenceTransition",
+    "args": [
+      {
+        "geofence": {
+          "lat": 0,
+          "lon": 0,
+          "radius": 100,
+          "notifyOnEntry": true,
+          "notifyOnExit": true,
+          "notifyOnDwell": true,
+          "loiteringDelayMs": 0,
+          "entryState": 0,
+          "pendingExitAtMs": null,
+          "pendingExitFix": null,
+          "dwellDueAtMs": null
+        },
+        "action": "DWELL",
+        "fix": {
+          "lat": 0.0,
+          "lon": 0.0008993203637245379,
+          "accuracy": 30,
+          "timeMs": 1000000
+        },
+        "nowMs": 1000000,
+        "dwellMode": "NATIVE",
+        "visit": null
+      }
+    ]
+  },
+  "expected": {
+    "state": 0,
+    "emits": [],
+    "reject": null,
+    "pending": "KEEP",
+    "freshFix": false,
+    "dwell": "KEEP",
+    "dwellDueAtMs": null
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "name": "validateGeofence: latitude 90 and longitude -180 are valid",
+  "input": {
+    "function": "validateGeofence",
+    "args": [
+      {
+        "identifier": "a",
+        "latitude": 90,
+        "longitude": -180,
+        "radius": 100
+      }
+    ]
+  },
+  "expected": {
+    "ok": {
+      "identifier": "a",
+      "latitude": 90,
+      "longitude": -180,
+      "radius": 100,
+      "notifyOnEntry": false,
+      "notifyOnExit": false,
+      "notifyOnDwell": false,
+      "loiteringDelay": 0,
+      "extras": null
+    }
+  }
+}

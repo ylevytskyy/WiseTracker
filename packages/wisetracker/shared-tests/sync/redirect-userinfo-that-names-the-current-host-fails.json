@@ -1,0 +1,17 @@
+{
+  "name": "RedirectPolicy: userinfo before the current host fails",
+  "input": {
+    "function": "redirectPolicy",
+    "args": [
+      {
+        "currentUrl": "https://api.example.com/v1/locations",
+        "status": 308,
+        "location": "https://user@api.example.com/v1",
+        "hops": 0
+      }
+    ]
+  },
+  "expected": {
+    "fail": true
+  }
+}

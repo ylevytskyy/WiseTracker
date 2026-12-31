@@ -1,0 +1,17 @@
+{
+  "name": "RedirectPolicy: status 305 is never followed even to the same host",
+  "input": {
+    "function": "redirectPolicy",
+    "args": [
+      {
+        "currentUrl": "https://api.example.com/v1/locations",
+        "status": 305,
+        "location": "/v2",
+        "hops": 0
+      }
+    ]
+  },
+  "expected": {
+    "fail": true
+  }
+}

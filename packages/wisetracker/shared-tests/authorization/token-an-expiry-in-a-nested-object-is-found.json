@@ -1,0 +1,17 @@
+{
+  "name": "extractTokens: an expiry in a nested object is found",
+  "input": {
+    "function": "extractTokens",
+    "args": [
+      {
+        "body": "{\"data\": {\"expires_in\": 10}}",
+        "nowSeconds": 1700000000
+      }
+    ]
+  },
+  "expected": {
+    "accessToken": null,
+    "refreshToken": null,
+    "expiresAt": 1700000010
+  }
+}

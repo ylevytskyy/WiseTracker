@@ -1,0 +1,30 @@
+{
+  "name": "start whose key cannot be created undoes the saved starting",
+  "steps": [
+    {
+      "command": "start",
+      "args": {
+        "id": "j1",
+        "owner": "u1",
+        "timeLimitMs": 3600000,
+        "maxLimitMs": 43200000,
+        "accessLevel": "always",
+        "timeSource": "development"
+      },
+      "ports": {
+        "clockMs": 1000,
+        "keyCreateFails": true
+      },
+      "expect": {
+        "result": {
+          "ok": false,
+          "error": "START_FAILED"
+        },
+        "calls": ["save:starting", "createKey", "clear"],
+        "tracking": "off",
+        "key": "absent",
+        "stored": null
+      }
+    }
+  ]
+}

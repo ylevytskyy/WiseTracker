@@ -1,0 +1,34 @@
+{
+  "name": "pathEvidenceFind: clearly inside points after untilMs are ignored",
+  "input": {
+    "function": "pathEvidenceFind",
+    "args": [
+      {
+        "geofence": {
+          "lat": 0,
+          "lon": 0,
+          "radius": 100,
+          "notifyOnEntry": true,
+          "notifyOnExit": true,
+          "notifyOnDwell": false,
+          "loiteringDelayMs": 0,
+          "entryState": 0,
+          "pendingExitAtMs": null,
+          "pendingExitFix": null,
+          "dwellDueAtMs": null
+        },
+        "points": [
+          {
+            "lat": 0.0,
+            "lon": 8.993203637245379e-5,
+            "accuracy": 10,
+            "timeMs": 10000001
+          }
+        ],
+        "untilMs": 10000000,
+        "maxImpliedSpeedMps": 50
+      }
+    ]
+  },
+  "expected": null
+}

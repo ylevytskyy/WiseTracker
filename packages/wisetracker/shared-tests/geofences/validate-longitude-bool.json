@@ -1,0 +1,19 @@
+{
+  "name": "validateGeofence: a boolean longitude is invalid",
+  "input": {
+    "function": "validateGeofence",
+    "args": [
+      {
+        "identifier": "a",
+        "latitude": 10,
+        "longitude": false,
+        "radius": 100
+      }
+    ]
+  },
+  "expected": {
+    "invalid": {
+      "field": "longitude"
+    }
+  }
+}

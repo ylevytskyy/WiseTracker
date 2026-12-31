@@ -1,0 +1,8 @@
+{
+  "name": "chunk size has no limit when batchSync is true and maxBatchSize is minus one",
+  "input": {
+    "function": "chunkSize",
+    "args": [true, -1]
+  },
+  "expected": null
+}

@@ -1,0 +1,47 @@
+{
+  "name": "geofenceTransition: EXIT while OUTSIDE with a visit and both notifications off changes nothing visible",
+  "input": {
+    "function": "geofenceTransition",
+    "args": [
+      {
+        "geofence": {
+          "lat": 0,
+          "lon": 0,
+          "radius": 100,
+          "notifyOnEntry": false,
+          "notifyOnExit": false,
+          "notifyOnDwell": false,
+          "loiteringDelayMs": 0,
+          "entryState": 0,
+          "pendingExitAtMs": null,
+          "pendingExitFix": null,
+          "dwellDueAtMs": null
+        },
+        "action": "EXIT",
+        "fix": {
+          "lat": 0.0,
+          "lon": 0.002697961091173614,
+          "accuracy": 20,
+          "timeMs": 1000000
+        },
+        "nowMs": 1000000,
+        "dwellMode": "TIMER",
+        "visit": {
+          "lat": 0.0,
+          "lon": 0.00017986407274490758,
+          "accuracy": 10,
+          "timeMs": 940000
+        }
+      }
+    ]
+  },
+  "expected": {
+    "state": 0,
+    "emits": [],
+    "reject": null,
+    "pending": "KEEP",
+    "freshFix": false,
+    "dwell": "CANCEL",
+    "dwellDueAtMs": null
+  }
+}

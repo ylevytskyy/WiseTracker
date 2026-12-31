@@ -1,0 +1,22 @@
+{
+  "name": "empty root property is treated as location",
+  "input": {
+    "function": "buildUploadBody",
+    "args": [
+      {
+        "payloads": ["{\"id\":1,\"v\":\"a\"}"],
+        "batch": false,
+        "rootProperty": "",
+        "params": {}
+      }
+    ]
+  },
+  "expected": {
+    "body": {
+      "location": {
+        "id": 1,
+        "v": "a"
+      }
+    }
+  }
+}

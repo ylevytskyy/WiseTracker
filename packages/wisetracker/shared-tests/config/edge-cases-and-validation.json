@@ -1,0 +1,157 @@
+{
+  "name": "edge-cases-and-validation",
+  "configCases": [
+    {
+      "id": "pauses-false-forces-disable-stop-detection-and-clears-prevent-suspend",
+      "platform": "ios",
+      "reset": true,
+      "initial": null,
+      "incoming": {
+        "geolocation": {
+          "pausesLocationUpdatesAutomatically": false
+        },
+        "app": {
+          "preventSuspend": true
+        }
+      },
+      "expect": {
+        "values": {
+          "geolocation.pausesLocationUpdatesAutomatically": false,
+          "activity.disableStopDetection": true,
+          "app.preventSuspend": false
+        },
+        "warningsCount": 0
+      }
+    },
+    {
+      "id": "filter-policy-auto-relaxes-below-high-accuracy-when-unset",
+      "platform": "android",
+      "reset": true,
+      "initial": null,
+      "incoming": {
+        "geolocation": {
+          "desiredAccuracy": 100
+        }
+      },
+      "expect": {
+        "values": {
+          "geolocation.desiredAccuracy": 100,
+          "geolocation.filter.policy": "PassThrough"
+        },
+        "warningsCount": 0
+      }
+    },
+    {
+      "id": "explicit-filter-policy-preserved-below-high-accuracy",
+      "platform": "android",
+      "reset": true,
+      "initial": null,
+      "incoming": {
+        "geolocation": {
+          "desiredAccuracy": 100,
+          "filter": {
+            "policy": "Adjust"
+          }
+        }
+      },
+      "expect": {
+        "values": {
+          "geolocation.desiredAccuracy": 100,
+          "geolocation.filter.policy": "Adjust"
+        },
+        "warningsCount": 0
+      }
+    },
+    {
+      "id": "invalid-numeric-limits-and-non-positive-timeout-fallback-to-defaults",
+      "platform": "ios",
+      "reset": true,
+      "initial": null,
+      "incoming": {
+        "http": {
+          "timeout": 0
+        },
+        "persistence": {
+          "maxDaysToPersist": "not-a-number",
+          "maxRecordsToPersist": "invalid"
+        }
+      },
+      "expect": {
+        "values": {
+          "http.timeout": 60000,
+          "persistence.maxDaysToPersist": 1,
+          "persistence.maxRecordsToPersist": -1
+        },
+        "warningsCount": 0
+      }
+    },
+    {
+      "id": "http-method-other-than-post-or-put-falls-back-to-post-on-android",
+      "platform": "android",
+      "reset": true,
+      "initial": null,
+      "incoming": {
+        "http": {
+          "method": "GET"
+        }
+      },
+      "expect": {
+        "values": {
+          "http.method": "POST"
+        },
+        "warningsCount": 0
+      }
+    },
+    {
+      "id": "http-method-other-than-post-or-put-falls-back-to-post-on-ios",
+      "platform": "ios",
+      "reset": true,
+      "initial": null,
+      "incoming": {
+        "http": {
+          "method": "DELETE"
+        }
+      },
+      "expect": {
+        "values": {
+          "http.method": "POST"
+        },
+        "warningsCount": 0
+      }
+    },
+    {
+      "id": "http-method-put-is-kept-and-lower-case-is-upper-cased-on-android",
+      "platform": "android",
+      "reset": true,
+      "initial": null,
+      "incoming": {
+        "http": {
+          "method": "put"
+        }
+      },
+      "expect": {
+        "values": {
+          "http.method": "PUT"
+        },
+        "warningsCount": 0
+      }
+    },
+    {
+      "id": "http-method-put-is-kept-and-lower-case-is-upper-cased-on-ios",
+      "platform": "ios",
+      "reset": true,
+      "initial": null,
+      "incoming": {
+        "http": {
+          "method": "put"
+        }
+      },
+      "expect": {
+        "values": {
+          "http.method": "PUT"
+        },
+        "warningsCount": 0
+      }
+    }
+  ]
+}

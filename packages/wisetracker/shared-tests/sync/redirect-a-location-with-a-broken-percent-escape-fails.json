@@ -1,0 +1,17 @@
+{
+  "name": "RedirectPolicy: a Location with a broken percent escape fails",
+  "input": {
+    "function": "redirectPolicy",
+    "args": [
+      {
+        "currentUrl": "https://api.example.com/v1/locations",
+        "status": 307,
+        "location": "/v2/%zz",
+        "hops": 0
+      }
+    ]
+  },
+  "expected": {
+    "fail": true
+  }
+}

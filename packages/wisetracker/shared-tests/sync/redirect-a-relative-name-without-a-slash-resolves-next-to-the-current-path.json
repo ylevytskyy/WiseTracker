@@ -1,0 +1,17 @@
+{
+  "name": "RedirectPolicy: a relative name without a slash resolves next to the current path",
+  "input": {
+    "function": "redirectPolicy",
+    "args": [
+      {
+        "currentUrl": "https://api.example.com/v1/locations",
+        "status": 308,
+        "location": "other",
+        "hops": 0
+      }
+    ]
+  },
+  "expected": {
+    "follow": "https://api.example.com/v1/other"
+  }
+}

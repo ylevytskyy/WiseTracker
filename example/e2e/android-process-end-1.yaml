@@ -1,0 +1,14 @@
+# Android: a journey is running when the app process ends. Part 1 of 2 (run by scripts/e2e-android.sh,
+# run 3): start a journey and wait for a saved location. The script then force-stops the app.
+appId: test.invalid.wisetracker.example
+---
+- extendedWaitUntil:
+    visible:
+      id: library-version
+    timeout: 240000
+- tapOn:
+    id: start-journey
+- assertVisible: "status: active"
+- extendedWaitUntil:
+    visible: "events: [1-9].*"
+    timeout: 60000

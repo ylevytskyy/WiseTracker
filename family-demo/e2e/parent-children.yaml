@@ -1,0 +1,16 @@
+# Parent home: refresh and expect the paired child in the list (GET /api/children through the app).
+appId: test.invalid.wisetracker.family
+---
+- tapOn:
+    id: done
+    optional: true
+- extendedWaitUntil:
+    visible:
+      id: refresh
+    timeout: 15000
+- tapOn:
+    id: refresh
+- extendedWaitUntil:
+    visible: Child Sam
+    timeout: 15000
+- takeScreenshot: logs/family/ios-7-parent-home-lists-child

@@ -1,0 +1,17 @@
+{
+  "name": "RedirectPolicy: a relative path resolves against the current URL on the same host",
+  "input": {
+    "function": "redirectPolicy",
+    "args": [
+      {
+        "currentUrl": "https://api.example.com/v1/locations",
+        "status": 307,
+        "location": "/v2/locations",
+        "hops": 0
+      }
+    ]
+  },
+  "expected": {
+    "follow": "https://api.example.com/v2/locations"
+  }
+}

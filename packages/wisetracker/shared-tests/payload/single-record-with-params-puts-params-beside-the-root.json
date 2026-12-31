@@ -1,0 +1,27 @@
+{
+  "name": "single record with params puts params beside the root",
+  "input": {
+    "function": "buildUploadBody",
+    "args": [
+      {
+        "payloads": ["{\"id\":1,\"v\":\"a\"}"],
+        "batch": false,
+        "rootProperty": "location",
+        "params": {
+          "user_id": 123,
+          "t": "x"
+        }
+      }
+    ]
+  },
+  "expected": {
+    "body": {
+      "location": {
+        "id": 1,
+        "v": "a"
+      },
+      "user_id": 123,
+      "t": "x"
+    }
+  }
+}

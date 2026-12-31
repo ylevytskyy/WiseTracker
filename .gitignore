@@ -1,0 +1,60 @@
+# macOS
+.DS_Store
+
+# Node and Expo
+node_modules/
+.expo/
+dist/
+web-build/
+*.tsbuildinfo
+npm-debug.*
+yarn-error.*
+
+# Environment files and secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.p8
+*.p12
+*.key
+*.jks
+*.keystore
+*.mobileprovision
+
+# iOS
+ios/Pods/
+ios/build/
+**/xcuserdata/
+DerivedData/
+
+# Android
+android/.gradle/
+android/build/
+android/app/build/
+android/local.properties
+.gradle/
+.kotlin/
+build/
+.build/
+.swiftpm/
+*.apk
+*.aab
+
+# Test output and local logs
+coverage/
+logs/
+*.log
+
+# Example app native projects are generated (expo prebuild)
+/example/ios/
+/example/android/
+/family-demo/ios/
+/family-demo/android/
+
+# Kotlin language-server output
+packages/wisetracker/core/kotlin/bin/
+
+# Live-map demo server data (token, sqlite)
+server/data/
+
