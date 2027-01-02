@@ -8,6 +8,7 @@ import XCTest
 final class IOSLockedRelaunchTests: XCTestCase {
   private struct Rig {
     let store: InMemorySurvivalConfigStore
+    let locations: FakeLocationStore
     let runtime: TrackingRuntimeCore
     let hub: LocationHub
     let port: FakeIOSLocationSurvivalPort
@@ -29,8 +30,9 @@ final class IOSLockedRelaunchTests: XCTestCase {
       ).current)
     store.flags = RuntimeFlags(enabled: true, isMoving: false, trackingMode: "location")
     let hub = LocationHub(provider: FakeLocationProviderForMotion())
+    let locations = FakeLocationStore()
     let runtime = TrackingRuntimeCore(
-      platform: .ios, configStore: store, locationHub: hub, bootIdProvider: { "boot-1" })
+      platform: .ios, configStore: store, locationHub: hub, locationStore: locations, bootIdProvider: { "boot-1" })
     let port = FakeIOSLocationSurvivalPort()
     port.monitoredRegions = [oldRegion]
     let executor = IOSMotionEffectExecutor(
@@ -48,7 +50,7 @@ final class IOSLockedRelaunchTests: XCTestCase {
       bootIdProvider: { "boot-1" })
     coordinator.onReconcileActiveTracking = { executor.reconcile(state: $0) }
     return Rig(
-      store: store, runtime: runtime, hub: hub, port: port, executor: executor, appState: appState,
+      store: store, locations: locations, runtime: runtime, hub: hub, port: port, executor: executor, appState: appState,
       coordinator: coordinator)
   }
 
@@ -75,6 +77,26 @@ final class IOSLockedRelaunchTests: XCTestCase {
     await settle()
     XCTAssertTrue(rig.runtime.currentMotionState.isMoving)
     XCTAssertEqual(rig.store.flags?.enabled, true)
+  }
+
+  /// iOS can deliver the location it relaunched the app for right behind the launch. The saved state has to come first:
+  /// a location handled before it finds tracking off and is dropped.
+  func testALocationRightBehindTheLaunchWaitsForTheSavedState() async throws {
+    for round in 0..<50 {
+      let rig = relaunchLocked()
+      rig.store.flags = RuntimeFlags(enabled: true, isMoving: true, trackingMode: "location")
+      let now = WallFallbackClock().nowMs()
+      let launch = rig.coordinator.didFinishLaunching(isBackground: true, launchedByLocationKey: true)
+      let delivery = Task { @MainActor in
+        rig.executor.handleSignificantLocationUpdate([
+          LocationFix(latitude: 50.4560, longitude: 30.5234, accuracy: 10.0, timestampMs: 900_000, elapsedRealtimeMs: now)
+        ])
+      }
+      await launch.value
+      await delivery.value
+      await settle()
+      XCTAssertEqual(rig.locations.inserted.count, 1, "round \(round)")
+    }
   }
 
   func testStopOnTerminateStillStopsALockedRelaunch() async throws {

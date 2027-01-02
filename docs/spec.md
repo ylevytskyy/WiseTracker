@@ -144,6 +144,7 @@ WiseTracker implements the full behavioral surface of a mature background geoloc
 ### 7.1 iOS Survival
 - **Early launch hook:** `ExpoAppDelegateSubscriber` creates `CLLocationManager`s + delegates on main thread and registers `BGTaskScheduler` (`BGAppRefreshTask`) **before `didFinishLaunching` returns**, restoring native tracking immediately without waiting for JS.
 - **UIScene compatibility:** Subscribe to `UIApplication` lifecycle notifications and restore without requiring a `window`.
+- **Cached fixes:** at a relaunch iOS can deliver a cached fix, hours old. In location mode a significant-change fix, or the first fix of a track, that is more than 5 min old is ignored: no motion input, no record. With `useSignificantChangesOnly` the first point then comes with the next significant change. An old significant-change fix still feeds the geofences, in every mode: it can be the only position that picks the nearest ones.
 - **Wake-up sources (`stopOnTerminate: false`):** Stationary `CLCircularRegion`, significant location changes (kept active while moving to survive kills), and `BGAppRefreshTask` (~15 min). Confirm new monitoring before removing old stationary regions.
 - **`preventSuspend: true`:** Renews 30 s background tasks at **10 s remaining** via a transient low-precision location lease, ignoring brief "unlimited" readings, with `heartbeatInterval` (default 60 s) and stationary-region fallback.
 

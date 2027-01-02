@@ -339,7 +339,7 @@ final class IOSMotionEffectExecutorTests: XCTestCase {
   func testCancellingStopTimeoutRestoresContinuousStreamAndEmitsLocations() async throws {
     let provider = FakeLocationProviderForMotion()
     let hub = LocationHub(provider: provider)
-    let runtime = TrackingRuntimeCore(platform: .ios, locationHub: hub)
+    let runtime = TrackingRuntimeCore(platform: .ios, locationHub: hub, clock: FakeClock(nowMs: 10_000))
     var locationEvents = 0
     runtime.attachBridge(bridgeId: "b1") { evt in
       if evt.name == "location" { locationEvents += 1 }
@@ -495,7 +495,7 @@ final class IOSMotionEffectExecutorTests: XCTestCase {
   func testElasticityAndSetConfigUpdateActiveStreamAndPreventSuspend() async throws {
     let provider = FakeLocationProviderForMotion()
     let hub = LocationHub(provider: provider)
-    let runtime = TrackingRuntimeCore(platform: .ios, locationHub: hub)
+    let runtime = TrackingRuntimeCore(platform: .ios, locationHub: hub, clock: FakeClock(nowMs: 10_000))
     let locationPort = FakeIOSLocationSurvivalPort()
     let activityPort = FakeIOSMotionActivityPort()
     let scheduler = ManualMotionTimerScheduler()

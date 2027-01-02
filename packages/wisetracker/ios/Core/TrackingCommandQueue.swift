@@ -21,7 +21,10 @@ public final class TrackingCommandQueue: @unchecked Sendable {
 
   public init() {}
 
+  /// Runs on the actor of its caller up to the point where the operation is in the queue. Otherwise it would leave that
+  /// actor first, and calls made one after another could swap places.
   public func enqueue<T: Sendable>(
+    isolation: isolated (any Actor)? = #isolation,
     _ operation: @escaping @MainActor () async throws -> T
   ) async throws -> T {
     let task: Task<T, Error> = lock.withLock {
@@ -36,6 +39,17 @@ public final class TrackingCommandQueue: @unchecked Sendable {
       return next
     }
     return try await task.value
+  }
+
+  /// Like `enqueue` for a caller that does not wait: the operation is in the queue before this returns.
+  public func post(_ operation: @escaping @MainActor () -> Void) {
+    lock.withLock {
+      let previous = tail
+      tail = Task<Void, Never> { @MainActor in
+        await previous?.value
+        operation()
+      }
+    }
   }
 }
 
