@@ -37,6 +37,18 @@ public final class TrackingCommandQueue: @unchecked Sendable {
     }
     return try await task.value
   }
+
+  /// Puts an operation in the queue before it returns, so calls made one after another run in that order. `enqueue` is
+  /// async and leaves the actor of its caller first, so calls made from separate tasks can swap places.
+  public func post(_ operation: @escaping @MainActor () -> Void) {
+    lock.withLock {
+      let previous = tail
+      tail = Task<Void, Never> { @MainActor in
+        await previous?.value
+        operation()
+      }
+    }
+  }
 }
 
 /// Native-authoritative runtime shell that serializes all commands and repeatable `restore(reason)`

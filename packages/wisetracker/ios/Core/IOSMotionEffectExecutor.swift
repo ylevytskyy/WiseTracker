@@ -251,10 +251,8 @@ public final class IOSMotionEffectExecutor {
   /// Called when `monitoringManager` delivers a Significant Location Change fix.
   public func handleSignificantLocationUpdate(_ fixes: [LocationFix]) {
     guard let runtime else { return }
-    Task { @MainActor in
-      // The runtime picks the route on its queue: in geofences-only mode these fixes only wake the geofence side.
-      for fix in fixes where fix.isValid { try? await runtime.processSignificantChangeFix(fix) }
-    }
+    // The runtime picks the route on its queue: in geofences-only mode these fixes only wake the geofence side.
+    for fix in fixes where fix.isValid { runtime.postSignificantChangeFix(fix) }
   }
 
   // MARK: - Private effect execution
@@ -580,9 +578,7 @@ public final class IOSMotionEffectExecutor {
           if self.isHoldingRegularDelivery {
             return
           }
-          Task { @MainActor in
-            _ = try? await runtime.processTrackingFix(fix)
-          }
+          runtime.postTrackingFix(fix)
         },
         onError: { _ in }
       )
@@ -609,10 +605,8 @@ public final class IOSMotionEffectExecutor {
       ),
       onLocation: { [weak self] fix in
         guard let self, let runtime = self.runtime else { return }
-        Task { @MainActor in
-          // Feed raw displacement to motion detection so movement cancels stopTimeout.
-          _ = try? await runtime.submitMotionInput(.streamLocation(MotionAnchor.from(fix: fix)))
-        }
+        // Feed raw displacement to motion detection so movement cancels stopTimeout.
+        runtime.postStreamLocation(fix)
       },
       onError: { _ in }
     )

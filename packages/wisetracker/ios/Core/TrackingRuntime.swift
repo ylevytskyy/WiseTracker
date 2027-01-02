@@ -543,11 +543,24 @@ public final class TrackingRuntimeCore {
   /// and cross-platform Kalman odometer (active only in continuous location tracking mode).
   @discardableResult
   public func processTrackingFix(_ raw: LocationFix) async throws -> LocationFilterDecision {
-    try await queue.enqueue { [self] in
-      // Only the first fix can be a cached one. Later ones may come late in a batch, and the filter drops older ones.
-      if !self.locationFilter.hasReference, self.ignoresCachedFixLocked(raw) { return .ignore(reason: "old") }
-      return self.trackingFixLocked(raw)
-    }
+    try await queue.enqueue { [self] in self.streamFixLocked(raw) }
+  }
+
+  /// Queues a fix of the continuous stream at once: fixes that come together keep their order, and a command given after
+  /// them runs after them.
+  public func postTrackingFix(_ raw: LocationFix) {
+    queue.post { [self] in _ = self.streamFixLocked(raw) }
+  }
+
+  /// Queues a location for motion detection only, in the order of the calls.
+  public func postStreamLocation(_ raw: LocationFix) {
+    queue.post { [self] in _ = self.applyMotionInputLocked(.streamLocation(MotionAnchor.from(fix: raw))) }
+  }
+
+  private func streamFixLocked(_ raw: LocationFix) -> LocationFilterDecision {
+    // Only the first fix can be a cached one. Later ones may come late in a batch, and the filter drops older ones.
+    if !locationFilter.hasReference, ignoresCachedFixLocked(raw) { return .ignore(reason: "old") }
+    return trackingFixLocked(raw)
   }
 
   /// A fix older than this says nothing about where the phone is now.
@@ -566,8 +579,8 @@ public final class TrackingRuntimeCore {
 
   /// A significant-change fix (iOS). The mode is read inside the queued job, so a fix queued behind a mode switch
   /// follows the mode that switch sets: geofences-only feeds the geofence side only, location mode goes through tracking.
-  public func processSignificantChangeFix(_ raw: LocationFix) async throws {
-    try await queue.enqueue { [self] in
+  public func postSignificantChangeFix(_ raw: LocationFix) {
+    queue.post { [self] in
       if EngineLog.current.isEnabled(.info) {
         let dist = self.motionState.stationaryAnchor.map {
           EngineLogLines.metres(haversineMeters($0.latitude, $0.longitude, raw.latitude, raw.longitude))

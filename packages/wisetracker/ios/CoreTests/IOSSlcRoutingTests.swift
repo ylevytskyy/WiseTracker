@@ -104,6 +104,50 @@ final class IOSSlcRoutingTests: XCTestCase {
     XCTAssertEqual(store.inserted.count, 2)
   }
 
+  /// iOS hands over several points at once after a pause. Each used to be queued by a task of its own, so they could swap
+  /// places, and the filter drops a point older than the last one.
+  func testPointsThatComeTogetherAreAllRecordedInOrder() async throws {
+    for round in 0..<20 {
+      let points = try await recordedTimes(stopAtOnce: false)
+      XCTAssertEqual(points, (2...10).map { $0 * 30_000 }, "round \(round)")
+    }
+  }
+
+  func testPointsThatCameBeforeAStopAreRecorded() async throws {
+    let points = try await recordedTimes(stopAtOnce: true)
+    XCTAssertEqual(points, (2...10).map { $0 * 30_000 })
+  }
+
+  /// Delivers points 2-6 and 7-10 right after each other on a running track. Returns the times of those recorded.
+  private func recordedTimes(stopAtOnce: Bool) async throws -> [Int64] {
+    let store = FakeLocationStore()
+    let hub = LocationHub(provider: FakeLocationProviderForMotion())
+    let runtime = TrackingRuntimeCore(
+      platform: .ios, locationHub: hub, locationStore: store, clock: FakeClock(nowMs: 310_000))
+    let executor = IOSMotionEffectExecutor(
+      runtime: runtime, locationHub: hub, locationPort: FakeIOSLocationSurvivalPort(),
+      activityPort: FakeIOSMotionActivityPort(), timerScheduler: ManualMotionTimerScheduler())
+    executor.attach()
+    _ = try await runtime.setConfig(["isMoving": .bool(true)])
+    _ = try await runtime.start()
+    func deliver(_ numbers: ClosedRange<Int64>) {
+      hub.deliverLocations(
+        numbers.map {
+          LocationFix(
+            latitude: 50 + Double($0) * 0.0005, longitude: 30, accuracy: 8, speed: 2, timestampMs: $0 * 30_000,
+            elapsedRealtimeMs: $0 * 30_000)
+        })
+    }
+    deliver(1...1)
+    try? await Task.sleep(nanoseconds: 15_000_000)
+    let before = store.inserted.count
+    deliver(2...6)
+    deliver(7...10)
+    if stopAtOnce { _ = try await runtime.stop() }
+    try? await Task.sleep(nanoseconds: 30_000_000)
+    return store.inserted.dropFirst(before).map(\.occurredAtMs)
+  }
+
   func testAFixThatComesLateInARunningTrackIsRecorded() async throws {
     let clock = FakeClock(nowMs: 10_000)
     let runtime = TrackingRuntimeCore(platform: .ios, locationStore: store, clock: clock)
