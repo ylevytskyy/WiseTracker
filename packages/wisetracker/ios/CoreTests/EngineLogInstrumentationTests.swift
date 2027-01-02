@@ -298,10 +298,10 @@ final class EngineLogLifecycleTests: XCTestCase {
     XCTAssertEqual(logger.level, .debug)
   }
 
-  func testWhileProtectedDataIsUnavailableTheDeferredRestoreIsLogged() async {
+  func testBeforeTheFirstUnlockTheDeferredRestoreIsLogged() async {
     let (store, logger) = install()
     let c = coordinator(
-      stopOnTerminate: false, enabled: true, savedBoot: "b1", currentBoot: "b1", background: true, protectedDataAvailable: false)
+      stopOnTerminate: false, enabled: true, savedBoot: "b1", currentBoot: "b1", background: true, protectedDataAvailable: false, unreadableConfig: true)
     await c.performRestore(entryReason: .appLaunch, isBackgroundLaunch: true, launchedByLocationKey: true)
     logger.flush()
     XCTAssertEqual(
@@ -328,15 +328,17 @@ final class EngineLogLifecycleTests: XCTestCase {
     XCTAssertEqual(LogLevelStore(fileURL: file).load()?.level, .info)
   }
 
-  func testWillTerminateWritesItsLineAndWaitsForTheWriterBeforeReturning() {
+  func testWillTerminateWritesItsLineAndWaitsForTheWriterBeforeReturning() async {
     let slow = SlowLogStore()
     let logger = EngineLogger(queue: BoundedLogQueue(store: slow, capacity: 100, clock: { 1 }))
     logger.level = .info
     EngineLog.install(logger)
     let c = coordinator(stopOnTerminate: true, enabled: false, savedBoot: "b1", currentBoot: "b1", background: false)
+    await c.performRestore(entryReason: .appLaunch)
+    logger.flush()  // The lines of the restore, so only the termination's own line is waited for.
     c.willTerminate()
     // No flush here: the process may end right after this call.
-    XCTAssertEqual(slow.inner.lines, ["lifecycle willTerminate enabled=false stopOnTerminate=true"])
+    XCTAssertEqual(slow.inner.lines.filter { $0.hasPrefix("lifecycle willTerminate") }, ["lifecycle willTerminate enabled=false stopOnTerminate=true"])
   }
 
   func testWillTerminateDoesNotWaitLongForAStuckWriter() {

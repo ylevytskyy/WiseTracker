@@ -117,7 +117,7 @@ public final class IOSSurvivalCoordinator {
   public var onPrepareForSuspension: (@MainActor () -> Void)?
   public var onReconcileActiveTracking: (@MainActor (RuntimeState) -> Void)?
   public var onEnterForeground: (@MainActor () -> Void)?
-  /// Called when a restore that ran (protected data was available) has finished, whatever it decided (a sync trigger).
+  /// Called when a restore that ran (the saved state could be read) has finished, whatever it decided (a sync trigger).
   public var onRestoreFinished: (@MainActor () -> Void)?
   public var onBackgroundFetchTask: (@MainActor (BackgroundFetchTaskHandle) -> Void)?
 
@@ -209,7 +209,9 @@ public final class IOSSurvivalCoordinator {
         "restore entry=\(entryReason.rawValue) background=\(isBackgroundLaunch) locationKey=\(launchedByLocationKey)"
           + (rebooted.map { " rebooted=\($0)" } ?? "") + (enabled.map { " enabled=\($0)" } ?? "") + " outcome=\(outcome)")
     }
-    if !appStatePort.isProtectedDataAvailable {
+    // `isProtectedDataAvailable` is false on every locked phone, and a phone in a pocket is locked. The engine's files
+    // open after the first unlock since the boot, so what counts is whether the saved state can be read.
+    if !appStatePort.isProtectedDataAvailable && !runtime.savedStateIsReadable {
       deferredForProtectedData = true
       logRestore("deferredProtectedData")
       return
@@ -218,6 +220,7 @@ public final class IOSSurvivalCoordinator {
     defer { onRestoreFinished?() }
     syncEnvironment(isForeground: !appStatePort.isBackground)
 
+    let wasLive = runtime.ownsRuntimeFlags
     guard let state = try? await runtime.restore(entryReason) else { return }
 
     // Phase 6 §6.2 rule 6: if config can't be decrypted, leave stored data and registrations untouched.
@@ -237,7 +240,10 @@ public final class IOSSurvivalCoordinator {
     // foreground launch. Only treat it as a confirmed background launch immediately if
     // `launchedByLocationKey` is set or we entered via `.backgroundFetch`; otherwise defer
     // the stop-on-terminate check until `didEnterBackground` (or clear it in `didBecomeActive`).
-    let confirmedBackground = launchedByLocationKey || entryReason == .backgroundFetch
+    // A background fetch also comes to a process that already runs: that is no relaunch, and it must not stop what the
+    // app started there.
+    let confirmedBackground =
+      launchedByLocationKey || (entryReason == .backgroundFetch && (!wasLive || pendingBackgroundStopVerification))
     if !confirmedBackground && isBackgroundLaunch && stopOnTerminate && !rebooted && state.enabled {
       pendingBackgroundStopVerification = true
     }
@@ -339,6 +345,11 @@ public final class IOSSurvivalCoordinator {
   public func willTerminate() {
     // The process may end right after this returns: give the log writer a moment to store what is queued.
     defer { EngineLog.current.flush(timeoutMs: Self.terminateFlushTimeoutMs) }
+    // Nothing was restored yet: the defaults in memory say nothing about the saved tracking, so its wake sources stay.
+    if !runtime.ownsRuntimeFlags {
+      EngineLog.info("lifecycle", "willTerminate beforeRestore")
+      return
+    }
     let config = runtime.currentConfig
     let motion = runtime.currentMotionState
     let stopOnTerminate = configBool(config, key: "app.stopOnTerminate", default: true)
