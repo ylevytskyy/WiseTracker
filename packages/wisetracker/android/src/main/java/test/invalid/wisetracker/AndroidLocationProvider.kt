@@ -38,7 +38,9 @@ object AndroidLocationRequestMapper {
     when (accuracy) {
       DesiredAccuracy.NAVIGATION -> Priority.PRIORITY_HIGH_ACCURACY
       DesiredAccuracy.HIGH -> Priority.PRIORITY_HIGH_ACCURACY
-      DesiredAccuracy.MEDIUM -> Priority.PRIORITY_BALANCED_POWER_ACCURACY
+      // Not balanced power: that switches GPS off seconds after the start, and the Wi-Fi and cell fixes it falls back to
+      // are far from the 10 m asked for, so on a road nearly all of them are rejected.
+      DesiredAccuracy.MEDIUM -> Priority.PRIORITY_HIGH_ACCURACY
       DesiredAccuracy.LOW -> Priority.PRIORITY_LOW_POWER
       DesiredAccuracy.VERY_LOW -> Priority.PRIORITY_PASSIVE
       DesiredAccuracy.LOWEST -> Priority.PRIORITY_PASSIVE
@@ -116,11 +118,19 @@ object AndroidLocationRequestMapper {
  * Fused Location Provider adapter for [LocationHub] (Slice 3.1).
  * Processes every location in [LocationResult.locations] in order (never just `lastLocation`)
  * and supports fresh single-fix requests with `maxUpdateAgeMillis = 0`.
+ *
+ * The stream is delivered as broadcasts to [TrackingLocationReceiver], never to a callback: some phones (Samsung) freeze
+ * the app with the screen off even while its foreground service runs. A callback then waits until the app is thawed by
+ * something else, minutes later; a broadcast thaws it. The request also outlives the process.
+ *
+ * With [duringBroadcast] it is a callback after all: for fixes a receiver waits for while it holds its own broadcast. The
+ * app is awake then, and the system hands a process one broadcast at a time, so a broadcast fix would only come afterwards.
  */
 class AndroidLocationProvider(
   private val context: Context,
   private val fusedClient: FusedLocationProviderClient = LocationServices.getFusedLocationProviderClient(context),
   private val clock: ProtectedClock = MonotonicClock(),
+  private val duringBroadcast: Boolean = false,
 ) : LocationProviderPort {
   @Volatile var hub: LocationHub? = null
 
@@ -163,14 +173,17 @@ class AndroidLocationProvider(
       return
     }
     val request = AndroidLocationRequestMapper.buildLocationRequest(settings)
-    fusedClient.requestLocationUpdates(request, callback, Looper.getMainLooper())
-      .addOnFailureListener {
-        hub?.deliverError(LocationErrorCode.LOCATION_UNKNOWN)
-      }
+    val started =
+      if (duringBroadcast) fusedClient.requestLocationUpdates(request, callback, Looper.getMainLooper())
+      else fusedClient.requestLocationUpdates(request, TrackingIntents.trackingLocation(context))
+    started.addOnFailureListener {
+      hub?.deliverError(LocationErrorCode.LOCATION_UNKNOWN)
+    }
   }
 
   override fun stopStream() {
-    fusedClient.removeLocationUpdates(callback)
+    if (duringBroadcast) fusedClient.removeLocationUpdates(callback)
+    else fusedClient.removeLocationUpdates(TrackingIntents.trackingLocation(context))
   }
 
   /** Requests a single fresh fix (`maxUpdateAgeMillis = 0`) for transition / single-fix use. */

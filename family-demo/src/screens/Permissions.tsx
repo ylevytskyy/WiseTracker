@@ -1,6 +1,11 @@
 import { useEffect, useState } from 'react';
-import { Linking, PermissionsAndroid, Platform, Text, View } from 'react-native';
-import { requestAccess, type AccessState } from 'wisetracker';
+import { AppState, Linking, PermissionsAndroid, Platform, Text, View } from 'react-native';
+import {
+  isIgnoringBatteryOptimizations,
+  requestAccess,
+  requestIgnoreBatteryOptimizations,
+  type AccessState,
+} from 'wisetracker';
 
 import { ACTIVITY_RECOGNITION, describeMotion, locationButtonLabel, motionAsked } from '../access';
 import { loadFlags, saveFlags } from '../childFlags';
@@ -23,13 +28,14 @@ const hasMotionStep = motionAsked(Platform.OS, sdk);
 /**
  * Location access in the two steps the system needs: while using the app first, then in the background
  * ("Allow all the time" on Android, Always on iPhone). On Android the first request also asks for notifications.
- * A refusal is explained here; sharing starts only on Always access. On Android 10 and later an optional second
- * button asks for motion detection, which saves battery while the phone is still; refusing it is fine.
+ * A refusal is explained here; sharing starts only on Always access. On Android two more buttons ask for motion
+ * detection and for running without battery limits; without them the start of a walk can be missed.
  * This is the only screen that asks for permissions.
  */
 export function Permissions({ session, nav }: { session: Child; nav: Nav }) {
   const [access, setAccess] = useState<AccessState | null>(null);
   const [motion, setMotion] = useState<boolean | null>(null);
+  const [unlimited, setUnlimited] = useState<boolean | null>(null);
   const [motionNote, setMotionNote] = useState('');
   const [busy, setBusy] = useState(false);
   const [failure, setFailure] = useState('');
@@ -48,6 +54,24 @@ export function Permissions({ session, nav }: { session: Child; nav: Nav }) {
     };
   }, []);
 
+  // The system's battery question reports nothing back, so it is read on every return to the app.
+  useEffect(() => {
+    if (Platform.OS !== 'android') return;
+    let alive = true;
+    const read = () =>
+      isIgnoringBatteryOptimizations()
+        .then((on) => alive && setUnlimited(on))
+        .catch(() => {});
+    read();
+    const sub = AppState.addEventListener('change', (s) => {
+      if (s === 'active') read();
+    });
+    return () => {
+      alive = false;
+      sub.remove();
+    };
+  }, []);
+
   const ask = async () => {
     setBusy(true);
     setFailure('');
@@ -62,8 +86,10 @@ export function Permissions({ session, nav }: { session: Child; nav: Nav }) {
         state = await requestAccess('always');
         setAccess(state);
       }
-      // With the optional motion step still open, stay here so it can be taken; Continue leaves.
-      if (describeAccess(state, Platform.OS).ready && !(hasMotionStep && motion !== true)) {
+      // With the motion or battery step still open, stay here so it can be taken; Continue leaves.
+      const stepOpen =
+        (hasMotionStep && motion !== true) || (Platform.OS === 'android' && unlimited !== true);
+      if (describeAccess(state, Platform.OS).ready && !stepOpen) {
         nav.go({ name: 'childHome' });
       }
     } catch {
@@ -89,6 +115,13 @@ export function Permissions({ session, nav }: { session: Child; nav: Nav }) {
     }
   };
 
+  const askUnlimited = () =>
+    requestIgnoreBatteryOptimizations()
+      .then((opened) => {
+        if (!opened) setFailure('Open Settings and set Battery to Unrestricted for this app.');
+      })
+      .catch(() => setFailure('Open Settings and set Battery to Unrestricted for this app.'));
+
   return (
     <Page testID="screen-permissions">
       <Title>Location permission</Title>
@@ -108,7 +141,8 @@ export function Permissions({ session, nav }: { session: Child; nav: Nav }) {
               access ? access.notificationsAllowed !== false : null
             )
           : null}
-        {hasMotionStep ? row('4. Motion detection (optional)', motion) : null}
+        {hasMotionStep ? row('4. Motion detection', motion) : null}
+        {Platform.OS === 'android' ? row('5. No battery limits', unlimited) : null}
       </View>
       {description?.problem ? <ErrorText>{description.problem}</ErrorText> : null}
       {description?.notice ? <Body testID="permission-notice">{description.notice}</Body> : null}
@@ -119,8 +153,8 @@ export function Permissions({ session, nav }: { session: Child; nav: Nav }) {
       {hasMotionStep ? (
         <>
           <Body>
-            Optional: motion detection lets the phone notice when it is still and save battery. It
-            is not shared with {session.parentName}. Sharing works without it.
+            Motion detection lets the phone notice when a walk starts and ends. It is not shared
+            with {session.parentName}. Without it the start of a walk can be missing on the map.
           </Body>
           {motionNote ? <Body testID="motion-note">{motionNote}</Body> : null}
           {motion !== true ? (
@@ -132,6 +166,20 @@ export function Permissions({ session, nav }: { session: Child; nav: Nav }) {
               onPress={() => askMotion()}
             />
           ) : null}
+        </>
+      ) : null}
+      {unlimited === false ? (
+        <>
+          <Body>
+            Some phones put this app to sleep while the screen is off. Let it run in the background,
+            or parts of the route can be missing.
+          </Body>
+          <Button
+            testID="allow-unlimited"
+            kind="secondary"
+            label="Run without battery limits"
+            onPress={() => askUnlimited()}
+          />
         </>
       ) : null}
       {description && !description.ready ? (

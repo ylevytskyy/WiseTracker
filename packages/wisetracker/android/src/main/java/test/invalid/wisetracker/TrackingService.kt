@@ -38,10 +38,10 @@ class TrackingService : Service() {
     val action = intent?.action
     val systemRestart = intent == null
     val launchId = intent?.getStringExtra(EXTRA_LAUNCH_ID)
-    // A fresh process (system restart, End action, limit alarm) has not read the runtime state yet:
+    // A fresh process (system restart, a runtime launch, End action, limit alarm) has not read the runtime state yet:
     // assume it still wants the service until the restore below says otherwise.
     val runtimeRestored = FgsWiring.stateKnown
-    if (!runtimeRestored && (intent == null || action == ACTION_END || action == ACTION_LIMIT)) {
+    if (!runtimeRestored && (intent == null || launchId != null || action == ACTION_END || action == ACTION_LIMIT)) {
       FgsWiring.runtimeWantsService = true
     }
     val host = TrackerHost.get(this)

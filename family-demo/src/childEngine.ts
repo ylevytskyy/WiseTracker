@@ -21,7 +21,7 @@ const asRecord = (v: unknown): Record<string, unknown> =>
  * The stored preset (its geolocation keys and the X-Preset header) is the parent's choice and is never replaced:
  * a nested http.headers map replaces the whole stored map, so it is rebuilt with the stored X-Preset. Only a
  * config with no stored upload address at all gets the full Balanced config. A phone paired before the app keys
- * existed (stopOnTerminate true, startOnBoot false) also gets just those two keys, so the OS killing the app or a
+ * existed (stopOnTerminate true, startOnBoot false, no sticky notification) also gets just those keys, so the OS killing the app or a
  * reboot does not stop sharing; setConfig merges the `app` group one level deep, so no other app key changes.
  * The diagnostic build flag adds the same way: only the two logger keys, and only when they are missing or differ.
  */

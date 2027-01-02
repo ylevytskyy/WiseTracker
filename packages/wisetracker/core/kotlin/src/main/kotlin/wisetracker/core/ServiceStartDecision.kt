@@ -39,6 +39,26 @@ object ServiceStartDecision {
     }
   }
 
+  /**
+   * Whether a saved launch request still needs the service. While starting, the request must belong to that very
+   * transition. Later the service is normally up already; a process that restarted (an app update, a kill) restores its
+   * state without it, and then the request brings it back: mid-trip, and while still under a sticky notification.
+   */
+  fun launchStillNeeded(
+    state: MotionState,
+    transitionId: Long,
+    notificationSticky: Boolean,
+    geofenceHighAccuracy: Boolean,
+    serviceRunning: Boolean,
+  ): Boolean {
+    if (!state.enabled) return false
+    val wanted = runtimeWantsService(state, notificationSticky, geofenceHighAccuracy)
+    // Geofences-only high accuracy asks for the service too (slice 10.2d); the saved request outlives a transition.
+    if (state.phase == MotionPhase.GEOFENCES_ONLY) return wanted
+    if (state.transitionId != transitionId) return false
+    return state.phase == MotionPhase.STARTING || (wanted && !serviceRunning)
+  }
+
   fun decide(
     intentIsNull: Boolean,
     journeyWantsService: Boolean,

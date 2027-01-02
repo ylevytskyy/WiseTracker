@@ -42,6 +42,20 @@ class FakeLocationProvider : LocationProviderPort {
 
 class LocationAcquisitionTest {
   @Test
+  fun aStreamLeftByADeadProcessIsRemovedOnlyWhenNoClientWantsLocations() {
+    val provider = FakeLocationProvider()
+    val hub = LocationHub(provider)
+    // A fresh process: nothing was started here, yet the OS may still hold the request of the last one.
+    hub.dropUnownedStream()
+    assertEquals(1, provider.stopCount)
+    val lease = hub.acquire("tracking", LocationStreamSettings(accuracy = DesiredAccuracy.HIGH, distanceFilterMeters = 0.0), {}, {})
+    hub.dropUnownedStream()
+    assertEquals(1, provider.stopCount, "a client still wants locations")
+    hub.release(lease.leaseId)
+    assertEquals(2, provider.stopCount)
+  }
+
+  @Test
   fun convertsDesiredAccuracyAtBoundaryWithoutAndroidPriorityCollision() {
     assertEquals(DesiredAccuracy.LOW, DesiredAccuracy.fromPluginValue(100))
     assertEquals(DesiredAccuracy.NAVIGATION, DesiredAccuracy.fromPluginValue(-2))

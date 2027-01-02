@@ -28,6 +28,7 @@
       },
       "predictiveBackGestureEnabled": false,
       "allowBackup": false,
+      "permissions": ["android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS"],
       "blockedPermissions": [
         "android.permission.SYSTEM_ALERT_WINDOW",
         "android.permission.READ_EXTERNAL_STORAGE",

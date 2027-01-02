@@ -28,6 +28,9 @@ class AndroidMotionEffectExecutor(
   private val armRegionTimeoutMs: Long = DEFAULT_ARM_REGION_TIMEOUT_MS,
   /** How long [reconcile] waits for the OS to confirm the geofence it armed; zero or less does not wait. */
   private val geofenceAckTimeoutMs: Long = DEFAULT_GEOFENCE_ACK_TIMEOUT_MS,
+  /** The phone's own step and motion sensors; null leaves only the Play services wake sources. */
+  private val departure: DepartureSensorPort? = null,
+  private val wallClockMs: () -> Long = System::currentTimeMillis,
 ) : RestoreActions {
   private val lock = Any()
 
@@ -60,6 +63,22 @@ class AndroidMotionEffectExecutor(
   private var lastFixArrivalMs: Long? = null
   private var lastAcceptedFixAtMs: Long? = null
   private var prevAcceptedFixAtMs: Long? = null
+
+  // Departure by the phone's own sensors.
+  private val stepDeparture = StepDeparture()
+  private var countingSteps = false
+  private var departureToken: Long? = null
+  private var departurePhase: MotionPhase? = null
+  private var phaseSinceMs = 0L
+  private var stepsAtLastWalk: Long? = null
+  private var lastWalkAtMs: Long? = null
+  /** In memory only, like every position here. */
+  private var progressPlace: LocationFix? = null
+  private var lastProgressAtMs: Long? = null
+  private var lastExitCheckAtMs: Long? = null
+  private var lastSignificantMotionAtMs: Long? = null
+  /** Whether the step counter has answered since the last timed check asked it. */
+  private var stepsReported = true
   private val tokenCounter = java.util.concurrent.atomic.AtomicLong(clock.nowMs())
 
   /**
@@ -81,6 +100,7 @@ class AndroidMotionEffectExecutor(
       for (effect in effects) executeOne(effect, motionState, config)
       syncMovingWatchdog(motionState)
       syncWatchdogWork(motionState, force = false)
+      syncDepartureWatch(motionState, config)
     }
   }
 
@@ -95,10 +115,8 @@ class AndroidMotionEffectExecutor(
             onHeartbeatFired(token)
             null
           }
-          AlarmKind.MOVING_WATCHDOG -> {
-            onMovingWatchdogFired(token)
-            null
-          }
+          AlarmKind.MOVING_WATCHDOG -> onMovingWatchdogFired(token)
+          AlarmKind.DEPARTURE_CHECK -> onDepartureCheckFired(token)
           AlarmKind.STOP_TIMEOUT,
           AlarmKind.MOTION_TRIGGER_DELAY,
           AlarmKind.ELAPSED_LIMIT -> {
@@ -169,6 +187,7 @@ class AndroidMotionEffectExecutor(
         if (!motionUpdatesDisabled(runtime.currentConfig)) startMotionRecognition()
         ensureStationaryRegionActive(state, force = true)
       }
+      syncDepartureWatch(state, runtime.currentConfig)
     }
     wake(LaunchSource.WORKER, null)
   }
@@ -189,6 +208,8 @@ class AndroidMotionEffectExecutor(
         armHeartbeat(state, config, force = "app.heartbeatInterval" in result.changedKeys)
       }
       syncWatchdogWork(state, force = false)
+      syncDepartureWatch(state, config)
+      keepServiceWhileStill(state, config)
     }
   }
 
@@ -258,11 +279,14 @@ class AndroidMotionEffectExecutor(
     activeStationaryTransitionId = null
     for (kind in AlarmKind.entries) cancelAlarm(kind)
     movingWatchdogToken = null
+    departureToken = null
+    stopDepartureSensors()
     watchdogWork.cancel()
     watchdogWorkQueued = false
     // Unconditional: after a process restart this executor does not know what the OS still holds.
     slc.stop()
     isSlcActive = false
+    locationHub.dropUnownedStream()
   }
 
   private fun reconcileLocked(
@@ -286,6 +310,7 @@ class AndroidMotionEffectExecutor(
         when (saved.kind) {
           AlarmKind.MOVING_WATCHDOG -> isTracking(state)
           AlarmKind.HEARTBEAT -> heartbeatWanted(state, config)
+          AlarmKind.DEPARTURE_CHECK -> departureWanted(state, config) && !state.isMoving
           else -> true
         }
       when {
@@ -309,6 +334,7 @@ class AndroidMotionEffectExecutor(
         releaseLowPrecisionLease()
         if (!motionUpdatesDisabled(config)) startMotionRecognition(registrationAcks)
         ensureStationaryRegionActive(state, force = true, acks = geofenceAcks)
+        keepServiceWhileStill(state, config)
       }
     }
 
@@ -322,6 +348,8 @@ class AndroidMotionEffectExecutor(
       syncMovingWatchdog(state)
     }
     syncWatchdogWork(state, force = true)
+    departureToken = savedAlarm(AlarmKind.DEPARTURE_CHECK)?.token
+    syncDepartureWatch(state, config)
     return accepted
   }
 
@@ -433,7 +461,12 @@ class AndroidMotionEffectExecutor(
       is MotionEffect.RequestForegroundService ->
         gate.request(LaunchRequest("fgs-${effect.transitionId}", effect.transitionId, resolveLaunchSource()))
       is MotionEffect.StopForegroundServiceIfNotSticky ->
-        if (!MotionConfig.from(config, startMoving = false).notificationSticky) gate.requestStop()
+        if (
+          !motionState.enabled || motionState.trackingMode != TrackingMode.LOCATION ||
+            !MotionConfig.from(config, startMoving = false).notificationSticky
+        ) {
+          gate.requestStop()
+        }
 
       is MotionEffect.EnsureDepartureWakeSources -> {
         if (!motionUpdatesDisabled(config)) startMotionRecognition()
@@ -517,7 +550,7 @@ class AndroidMotionEffectExecutor(
               synchronized(lock) { lastFixArrivalMs = clock.nowMs() }
               if (!isHoldingRegularDelivery) {
                 runtime.processTrackingFix(fix).whenComplete { decision, _ ->
-                  if (decision is LocationFilterDecision.Accept) noteAcceptedFix()
+                  if (decision is LocationFilterDecision.Accept) noteAcceptedFix(fix)
                 }
               }
             },
@@ -659,8 +692,18 @@ class AndroidMotionEffectExecutor(
 
   // --- Moving watchdog -----------------------------------------------------------------------------------------
 
-  private fun noteAcceptedFix() {
+  private fun noteAcceptedFix(fix: LocationFix) {
     synchronized(lock) {
+      val place = progressPlace
+      // Indoors a position wanders by tens of metres; only a change of place beyond its accuracy counts as moving on.
+      val accuracy = if (fix.accuracy.isFinite()) maxOf(0.0, fix.accuracy) else 0.0
+      if (
+        place == null ||
+          haversineMeters(place.latitude, place.longitude, fix.latitude, fix.longitude) - accuracy > PROGRESS_METERS
+      ) {
+        progressPlace = fix
+        lastProgressAtMs = clock.nowMs()
+      }
       prevAcceptedFixAtMs = lastAcceptedFixAtMs
       lastAcceptedFixAtMs = clock.nowMs()
     }
@@ -671,7 +714,9 @@ class AndroidMotionEffectExecutor(
     val last = lastAcceptedFixAtMs
     val prev = prevAcceptedFixAtMs
     val gap = if (last != null && prev != null) last - prev else MOVING_WATCHDOG_BASE_MS
-    return MOVING_WATCHDOG_BASE_MS + gap
+    val period = MOVING_WATCHDOG_BASE_MS + gap
+    // The stillness check runs with this alarm, so a long gap (it can span two trips) must not put it off for hours.
+    return if (countingSteps) minOf(period, STILL_AFTER_MS) else period
   }
 
   private fun armMovingWatchdog() {
@@ -693,12 +738,12 @@ class AndroidMotionEffectExecutor(
     }
   }
 
-  private fun onMovingWatchdogFired(token: Long) {
+  private fun onMovingWatchdogFired(token: Long): MotionInput? {
     val saved = savedAlarm(AlarmKind.MOVING_WATCHDOG)
-    if (saved == null || saved.token != token) return
+    if (saved == null || saved.token != token) return null
     movingWatchdogToken = null
     alarmStore.delete(AlarmKind.MOVING_WATCHDOG)
-    if (!isTracking(runtime.currentMotionState)) return
+    if (!isTracking(runtime.currentMotionState)) return null
     val lastArrival = lastFixArrivalMs
     if (lastArrival == null || lastArrival < watchdogArmedAtMs) {
       // No fix since the alarm was armed: the provider may have gone quiet, so start the stream over.
@@ -709,6 +754,143 @@ class AndroidMotionEffectExecutor(
       diag?.log(DiagLine.movingWatchdogRestart())
     }
     armMovingWatchdog()
+    return stillnessFromSensors()
+  }
+
+  // --- Departure by the phone's own sensors ----------------------------------------------------------------------
+
+  private fun departureWanted(state: MotionState, config: NormalizedConfig): Boolean =
+    departure != null && state.enabled && state.trackingMode == TrackingMode.LOCATION && !motionUpdatesDisabled(config) &&
+      !MotionConfig.from(config, startMoving = false).useSignificantChangesOnly
+
+  /** The sensors run while location tracking is on; the timed check only while the phone is not moving. */
+  private fun syncDepartureWatch(state: MotionState, config: NormalizedConfig) {
+    if (departurePhase != state.phase) {
+      departurePhase = state.phase
+      phaseSinceMs = clock.nowMs()
+      // Steps taken before the phone stopped must not count as leaving again.
+      stepDeparture.restart()
+    }
+    val wanted = departureWanted(state, config)
+    if (wanted) countingSteps = departure?.start(::onSteps, ::onSignificantMotion) == true else stopDepartureSensors()
+    if (wanted && !state.isMoving) {
+      if (departureToken == null) armDepartureCheck()
+    } else if (departureToken != null) {
+      departureToken = null
+      cancelAlarm(AlarmKind.DEPARTURE_CHECK)
+    }
+  }
+
+  /**
+   * Android gives an app in the background no step or motion events unless it runs a foreground service. With a sticky
+   * notification the service also runs while the phone is still, so the sensors stay alive; this brings a lost one back.
+   * The gate drops the request when the service is up.
+   */
+  private fun keepServiceWhileStill(state: MotionState, config: NormalizedConfig) {
+    if (!state.enabled || state.isMoving || state.trackingMode != TrackingMode.LOCATION) return
+    val motionCfg = MotionConfig.from(config, startMoving = false)
+    if (!motionCfg.notificationSticky || motionCfg.useSignificantChangesOnly) return
+    gate.request(LaunchRequest("fgs-${state.transitionId}", state.transitionId, resolveLaunchSource()))
+  }
+
+  private fun stopDepartureSensors() {
+    departure?.stop()
+    countingSteps = false
+    stepDeparture.clear()
+    stepsAtLastWalk = null
+    lastWalkAtMs = null
+    lastSignificantMotionAtMs = null
+    stepsReported = true
+  }
+
+  private fun armDepartureCheck() {
+    val token = nextToken()
+    departureToken = token
+    scheduleAlarm(AlarmKind.DEPARTURE_CHECK, token, DEPARTURE_CHECK_MS)
+  }
+
+  /**
+   * The step counter does not wake the processor, so this alarm does and collects what it counted meanwhile. Soon after
+   * significant motion it also asks again where the phone is: a drive that had just begun then is far enough by now.
+   * Each check makes the counter report its total. No report means the system withholds the sensors, and then a position
+   * every few minutes takes their place.
+   */
+  private fun onDepartureCheckFired(token: Long): MotionInput? {
+    if (savedAlarm(AlarmKind.DEPARTURE_CHECK)?.token != token) return null
+    departureToken = null
+    alarmStore.delete(AlarmKind.DEPARTURE_CHECK)
+    syncDepartureWatch(runtime.currentMotionState, runtime.currentConfig)
+    if (departureToken == null) return null
+    keepServiceWhileStill(runtime.currentMotionState, runtime.currentConfig)
+    val motionAt = lastSignificantMotionAtMs
+    val silent = countingSteps && !stepsReported
+    if (silent) EngineLog.warning("motion") { "step counter silent" }
+    stepsReported = false
+    val checkedAt = lastExitCheckAtMs
+    val recheck =
+      ((motionAt != null && clock.nowMs() - motionAt <= RECHECK_AFTER_MOTION_MS) ||
+        (silent && (checkedAt == null || clock.nowMs() - checkedAt >= SILENT_CHECK_GAP_MS))) &&
+        runtime.currentMotionState.phase == MotionPhase.STATIONARY && departure?.canStartTrip == true
+    departure?.poll(if (recheck) FIX_AWAKE_MS else STEPS_AWAKE_MS)
+    if (!recheck) return null
+    lastExitCheckAtMs = clock.nowMs()
+    return MotionInput.StationaryExit(location = null, isCurrentRegion = true)
+  }
+
+  private fun onSteps(total: Long, atMs: Long) {
+    val type =
+      synchronized(lock) {
+        stepsReported = true
+        val since = stepsAtLastWalk
+        if (since == null || total < since || total - since >= WALK_STEPS) {
+          stepsAtLastWalk = total
+          lastWalkAtMs = atMs
+        }
+        if (!stepDeparture.record(total, atMs)) return
+        val phase = runtime.currentMotionState.phase
+        if (phase != MotionPhase.STATIONARY && phase != MotionPhase.STOP_PENDING) return
+        val triggers = MotionConfig.from(runtime.currentConfig, startMoving = false).triggerActivities
+        val type = ON_FOOT_TYPES.firstOrNull { it in triggers } ?: return
+        // The steps stay counted, so the trip starts with the next reading once it may. While the stop timer runs the
+        // service is still up, so going on needs no permission.
+        if (phase == MotionPhase.STATIONARY && departure?.canStartTrip != true) return
+        stepDeparture.restart()
+        type
+      }
+    EngineLog.info("motion") { "departure by steps" }
+    wake(LaunchSource.MOTION_SENSOR, MotionInput.ActivityUpdate(MotionActivity(type, timestampMs = wallClockMs())))
+  }
+
+  /** Lifting the phone can set this off too, so it only asks where the phone is; a drive is noticed this way. */
+  private fun onSignificantMotion() {
+    synchronized(lock) {
+      if (runtime.currentMotionState.phase != MotionPhase.STATIONARY) return
+      if (departure?.canStartTrip != true) return
+      departure.poll(FIX_AWAKE_MS)
+      val now = clock.nowMs()
+      lastSignificantMotionAtMs = now
+      val last = lastExitCheckAtMs
+      if (last != null && now - last < EXIT_CHECK_GAP_MS) return
+      lastExitCheckAtMs = now
+    }
+    wake(LaunchSource.MOTION_SENSOR, MotionInput.StationaryExit(location = null, isCurrentRegion = true))
+  }
+
+  /**
+   * Play services may never have noticed the walk the steps started, and then never reports its end. With no walking and
+   * no change of place for a while the phone counts as still, which starts the normal stop timeout.
+   */
+  private fun stillnessFromSensors(): MotionInput? {
+    if (!countingSteps) return null
+    if (MotionConfig.from(runtime.currentConfig, startMoving = false).effectiveDisableStopDetection) return null
+    // Somebody riding takes no steps, and a tunnel gives no fix: the end of a ride is left to Play services.
+    val state = runtime.currentMotionState
+    val walkedMsAgo = lastWalkAtMs?.let { clock.nowMs() - it }
+    val walkedSinceActivity = walkedMsAgo != null && wallClockMs() - walkedMsAgo > (state.lastActivityTimeMs ?: 0L)
+    if (state.lastActivity?.type in RIDING_TYPES && !walkedSinceActivity) return null
+    val lastSign = maxOf(phaseSinceMs, lastWalkAtMs ?: 0L, lastProgressAtMs ?: 0L)
+    if (clock.nowMs() - lastSign < STILL_AFTER_MS) return null
+    return MotionInput.ActivityUpdate(MotionActivity(MotionActivityType.STILL, timestampMs = wallClockMs()))
   }
 
   // --- Single fixes ----------------------------------------------------------------------------------------------
@@ -845,6 +1027,21 @@ class AndroidMotionEffectExecutor(
     const val DEFAULT_GEOFENCE_ACK_TIMEOUT_MS = 5_000L
     const val MOVING_WATCHDOG_BASE_MS = 60_000L
     const val MIN_HEARTBEAT_SECONDS = 60
+    const val DEPARTURE_CHECK_MS = 120_000L
+    const val EXIT_CHECK_GAP_MS = 60_000L
+    const val RECHECK_AFTER_MOTION_MS = 300_000L
+    /** With checks every 2 min this gives a position every 4 min. */
+    const val SILENT_CHECK_GAP_MS = 200_000L
+    const val STILL_AFTER_MS = 180_000L
+    /** Fewer steps than this, such as in a room, do not keep a trip open. */
+    const val WALK_STEPS = 20L
+    const val PROGRESS_METERS = 50.0
+    const val STEPS_AWAKE_MS = 3_000L
+
+    /** Covers a fresh position fix. */
+    const val FIX_AWAKE_MS = 15_000L
+    private val RIDING_TYPES = setOf(MotionActivityType.IN_VEHICLE, MotionActivityType.ON_BICYCLE)
+    private val ON_FOOT_TYPES = listOf(MotionActivityType.WALKING, MotionActivityType.ON_FOOT, MotionActivityType.RUNNING)
     private const val STOP_WAIT_SECONDS = 5L
 
     /** Effects Android ignores, each with the reason. Every other effect has a port call. */

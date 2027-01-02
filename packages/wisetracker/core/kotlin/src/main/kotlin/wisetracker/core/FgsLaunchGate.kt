@@ -14,6 +14,8 @@ enum class LaunchSource(val canWait: Boolean, val permitsBackgroundStart: Boolea
   ACTIVITY_TRANSITION(canWait = false, permitsBackgroundStart = true),
   GEOFENCE(canWait = false, permitsBackgroundStart = true),
   EXACT_ALARM(canWait = false, permitsBackgroundStart = true),
+  // Allowed for an app exempt from battery limits; for any other the OS refuses and the request is kept for a retry.
+  MOTION_SENSOR(canWait = false, permitsBackgroundStart = true),
   INEXACT_ALARM(canWait = false, permitsBackgroundStart = false),
   LOCATION_UPDATE(canWait = false, permitsBackgroundStart = false),
   WORKER(canWait = false, permitsBackgroundStart = false),

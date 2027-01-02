@@ -39,6 +39,7 @@ enum class AlarmKind {
   ELAPSED_LIMIT,
   HEARTBEAT,
   MOVING_WATCHDOG,
+  DEPARTURE_CHECK,
 }
 
 /** One-shot alarms that survive Doze (Decision 3). */

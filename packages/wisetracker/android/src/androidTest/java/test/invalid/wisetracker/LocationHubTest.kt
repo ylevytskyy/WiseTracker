@@ -1,11 +1,16 @@
 package test.invalid.wisetracker
 
+import android.app.PendingIntent
 import android.location.Location
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
+import com.google.android.gms.location.FusedLocationProviderClient
+import com.google.android.gms.location.LocationCallback
 import com.google.android.gms.location.LocationResult
 import com.google.android.gms.location.Priority
+import com.google.android.gms.tasks.Tasks
 import java.io.File
+import java.lang.reflect.Proxy
 import java.util.UUID
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -50,7 +55,8 @@ class LocationHubTest {
 
     assertEquals(Priority.PRIORITY_HIGH_ACCURACY, AndroidLocationRequestMapper.toPriority(DesiredAccuracy.NAVIGATION))
     assertEquals(Priority.PRIORITY_HIGH_ACCURACY, AndroidLocationRequestMapper.toPriority(DesiredAccuracy.HIGH))
-    assertEquals(Priority.PRIORITY_BALANCED_POWER_ACCURACY, AndroidLocationRequestMapper.toPriority(DesiredAccuracy.MEDIUM))
+    // Balanced power turns GPS off after seconds, and Wi-Fi fixes on a road are too rough to keep.
+    assertEquals(Priority.PRIORITY_HIGH_ACCURACY, AndroidLocationRequestMapper.toPriority(DesiredAccuracy.MEDIUM))
     assertEquals(Priority.PRIORITY_PASSIVE, AndroidLocationRequestMapper.toPriority(DesiredAccuracy.VERY_LOW))
     assertEquals(Priority.PRIORITY_PASSIVE, AndroidLocationRequestMapper.toPriority(DesiredAccuracy.LOWEST))
   }
@@ -83,7 +89,7 @@ class LocationHubTest {
         allowsBackgroundUpdates = false,
       )
     val timeReq = AndroidLocationRequestMapper.buildLocationRequest(timeMerged)
-    assertEquals(Priority.PRIORITY_BALANCED_POWER_ACCURACY, timeReq.priority)
+    assertEquals(Priority.PRIORITY_HIGH_ACCURACY, timeReq.priority)
     assertEquals(0f, timeReq.minUpdateDistanceMeters, 0.01f)
     assertEquals(5000L, timeReq.intervalMillis)
     assertEquals(2000L, timeReq.minUpdateIntervalMillis)
@@ -164,6 +170,27 @@ class LocationHubTest {
       runtime.close()
       db.close()
     }
+  }
+
+  @Test
+  fun theStreamIsABroadcastExceptForFixesAReceiverWaitsForWhileItHoldsItsOwnBroadcast() {
+    // Broadcast: reaches an app the system froze. Callback: the next broadcast is not delivered while one is being handled.
+    assertEquals(listOf("request PendingIntent", "remove PendingIntent"), deliveryOf(duringBroadcast = false))
+    assertEquals(listOf("request callback", "remove callback"), deliveryOf(duringBroadcast = true))
+  }
+
+  private fun deliveryOf(duringBroadcast: Boolean): List<String> {
+    val calls = mutableListOf<String>()
+    val client =
+      Proxy.newProxyInstance(javaClass.classLoader, arrayOf(FusedLocationProviderClient::class.java)) { _, method, args ->
+        val how = if (args.any { it is PendingIntent }) "PendingIntent" else if (args.any { it is LocationCallback }) "callback" else "other"
+        calls += method.name.removeSuffix("LocationUpdates") + " " + how
+        Tasks.forResult<Void>(null)
+      } as FusedLocationProviderClient
+    val provider = AndroidLocationProvider(InstrumentationRegistry.getInstrumentation().targetContext, client, duringBroadcast = duringBroadcast)
+    val hub = LocationHub(provider).also { provider.hub = it }
+    hub.release(hub.acquire("test", LocationStreamSettings(accuracy = DesiredAccuracy.HIGH), onLocation = {}, onError = {}).leaseId)
+    return calls
   }
 
   @Test
