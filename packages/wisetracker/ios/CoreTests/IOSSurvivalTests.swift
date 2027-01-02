@@ -421,9 +421,9 @@ final class IOSSurvivalTests: XCTestCase {
     XCTAssertTrue(loc.removedRegionIds.contains(loc.armedRegions[0].id))
   }
 
-  func testProtectedDataUnavailableDefersRestoreUntilUnlocked() async throws {
+  func testBeforeTheFirstUnlockTheRestoreWaitsForIt() async throws {
     let store = InMemorySurvivalConfigStore()
-    store.loadResult = .loaded(ConfigNormalizer.defaults(platform: .ios))
+    store.loadResult = .unreadable("before the first unlock")
     store.flags = RuntimeFlags(enabled: true, isMoving: false, trackingMode: "location")
 
     let runtime = TrackingRuntimeCore(platform: .ios, configStore: store, bootIdProvider: { "boot-1" })
@@ -445,6 +445,7 @@ final class IOSSurvivalTests: XCTestCase {
     XCTAssertTrue(coord.deferredForProtectedData)
     XCTAssertNil(bootStore.savedBootId)
 
+    store.loadResult = .loaded(ConfigNormalizer.defaults(platform: .ios))
     appState.isProtectedDataAvailable = true
     coord.protectedDataDidBecomeAvailable()
     try? await Task.sleep(nanoseconds: 20_000_000)

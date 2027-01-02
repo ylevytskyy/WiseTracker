@@ -33,7 +33,11 @@ describe('child tracking config', () => {
   });
 
   it('keeps tracking after the OS kills the app and after a reboot: stopOnTerminate off, startOnBoot on', () => {
-    expect(buildChildConfig(session).app).toEqual({ stopOnTerminate: false, startOnBoot: true });
+    expect(buildChildConfig(session).app).toEqual({
+      stopOnTerminate: false,
+      startOnBoot: true,
+      notification: { sticky: true },
+    });
   });
 
   it('sends the five Balanced geolocation keys', () => {

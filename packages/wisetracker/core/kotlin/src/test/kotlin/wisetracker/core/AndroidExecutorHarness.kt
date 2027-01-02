@@ -149,8 +149,44 @@ class FakeSlcPort : SlcPort {
   }
 }
 
+class FakeDepartureSensors : DepartureSensorPort {
+  var onSteps: ((Long, Long) -> Unit)? = null
+  var onMotion: (() -> Unit)? = null
+  var counts = true
+
+  /** False: registered, but the system delivers nothing. */
+  var answers = true
+  var lastTotal = 1_000L
+  var polls = 0
+  val awake = mutableListOf<Long>()
+  override var canStartTrip = true
+
+  val running get() = onSteps != null
+
+  override fun start(onSteps: (Long, Long) -> Unit, onSignificantMotion: () -> Unit): Boolean {
+    this.onSteps = onSteps
+    onMotion = onSignificantMotion
+    return counts
+  }
+
+  override fun poll(awakeMs: Long) {
+    awake += awakeMs
+    polls += 1
+    if (answers && counts) onSteps?.invoke(lastTotal, 0)
+  }
+
+  override fun stop() {
+    onSteps = null
+    onMotion = null
+  }
+}
+
 /** Everything the Android executor needs, faked, with the real [FgsLaunchGate] behind [GateHarness]. */
-class ExecutorHarness(config: NormalizedConfig? = null, geofenceAckTimeoutMs: Long = 0L) {
+class ExecutorHarness(
+  config: NormalizedConfig? = null,
+  geofenceAckTimeoutMs: Long = 0L,
+  val departure: FakeDepartureSensors? = null,
+) {
   val runtime = FakeMotionRuntime()
   val provider = FakeLocationProvider()
   val hub = LocationHub(provider)
@@ -187,6 +223,8 @@ class ExecutorHarness(config: NormalizedConfig? = null, geofenceAckTimeoutMs: Lo
       timerScheduler = timers,
       diag = diag,
       geofenceAckTimeoutMs = geofenceAckTimeoutMs,
+      departure = departure,
+      wallClockMs = { 1_700_000_000_000L + clock.currentMs },
     )
 
   var state: MotionState

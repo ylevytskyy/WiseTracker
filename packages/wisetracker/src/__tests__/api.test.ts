@@ -1,9 +1,13 @@
+import { Platform } from 'react-native';
+
 import {
   addListener,
   endJourney,
   getLocations,
   getStatus,
+  isIgnoringBatteryOptimizations,
   requestAccess,
+  requestIgnoreBatteryOptimizations,
   resumeJourney,
   startJourney,
   WiseTrackerError,
@@ -16,6 +20,8 @@ jest.mock('../WiseTrackerModule', () => ({
   default: {
     getLibraryVersion: jest.fn(() => '0.0.1-test'),
     requestAccess: jest.fn(),
+    isIgnoringBatteryOptimizations: jest.fn(),
+    requestIgnoreBatteryOptimizations: jest.fn(),
     startJourney: jest.fn(),
     endJourney: jest.fn(),
     resumeJourney: jest.fn(),
@@ -83,6 +89,19 @@ describe('successful calls', () => {
     mock.requestAccess.mockResolvedValue({ level: 'always', precise: true });
     await expect(requestAccess('always')).resolves.toEqual({ level: 'always', precise: true });
     expect(mock.requestAccess).toHaveBeenCalledWith('always');
+  });
+
+  it('asks about battery limits on Android only', async () => {
+    const os = jest.replaceProperty(Platform, 'OS', 'android');
+    mock.isIgnoringBatteryOptimizations.mockResolvedValue(false);
+    mock.requestIgnoreBatteryOptimizations.mockResolvedValue(true);
+    await expect(isIgnoringBatteryOptimizations()).resolves.toBe(false);
+    await expect(requestIgnoreBatteryOptimizations()).resolves.toBe(true);
+    os.replaceValue('ios');
+    await expect(isIgnoringBatteryOptimizations()).resolves.toBe(true);
+    await expect(requestIgnoreBatteryOptimizations()).resolves.toBe(false);
+    expect(mock.requestIgnoreBatteryOptimizations).toHaveBeenCalledTimes(1);
+    os.restore();
   });
 
   it('startJourney passes id, owner and limit and returns the status', async () => {

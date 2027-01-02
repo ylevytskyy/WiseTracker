@@ -22,6 +22,7 @@ internal object TrackingIntents {
   private const val USER_GEOFENCE_CODE = 7213
   private const val PROXIMITY_GEOFENCE_CODE = 7220
   private const val GEOFENCE_LOCATION_CODE = 7221
+  private const val TRACKING_LOCATION_CODE = 7222
 
   private val mutableFlag = if (Build.VERSION.SDK_INT >= 31) PendingIntent.FLAG_MUTABLE else 0
 
@@ -76,6 +77,17 @@ internal object TrackingIntents {
   fun geofenceLocation(context: Context): PendingIntent =
     PendingIntent.getBroadcast(
       context, GEOFENCE_LOCATION_CODE, Intent(context, GeofenceLocationReceiver::class.java),
+      PendingIntent.FLAG_UPDATE_CURRENT or mutableFlag,
+    )
+
+  /**
+   * The tracking location updates. A foreground broadcast: the background queue is served late, and these arrive about once
+   * a second while moving. Mutable because Play services fills in the location result.
+   */
+  fun trackingLocation(context: Context): PendingIntent =
+    PendingIntent.getBroadcast(
+      context, TRACKING_LOCATION_CODE,
+      Intent(context, TrackingLocationReceiver::class.java).addFlags(Intent.FLAG_RECEIVER_FOREGROUND),
       PendingIntent.FLAG_UPDATE_CURRENT or mutableFlag,
     )
 

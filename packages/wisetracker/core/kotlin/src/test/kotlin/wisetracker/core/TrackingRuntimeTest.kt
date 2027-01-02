@@ -206,6 +206,33 @@ class TrackingRuntimeTest {
   }
 
   @Test
+  fun anEventBeforeTheSavedStateWasReadKeepsTheSavedFlagsButACommandReplacesThem() {
+    val store = InMemoryConfigStore()
+    store.savedConfig = ConfigNormalizer.defaults(ConfigPlatform.ANDROID)
+    val sharing = RuntimeFlags(enabled = true, isMoving = false, trackingMode = "location")
+    store.savedFlags = sharing
+    val exit = MotionInput.StationaryExit(location = null, isCurrentRegion = true)
+    val runtime = TrackingRuntimeCore(platform = ConfigPlatform.ANDROID, configStore = store)
+    try {
+      runtime.submitMotionInput(exit).get(2, TimeUnit.SECONDS)
+      assertEquals(sharing, store.savedFlags)
+
+      store.forcedLoadResult = ConfigLoadResult.Unreadable("keystore unavailable before first unlock")
+      runtime.restore(EntryReason.APP_LAUNCH).get(2, TimeUnit.SECONDS)
+      runtime.submitMotionInput(exit).get(2, TimeUnit.SECONDS)
+      assertEquals(sharing, store.savedFlags)
+
+      store.forcedLoadResult = null
+      assertTrue(runtime.restore(EntryReason.APP_LAUNCH).get(2, TimeUnit.SECONDS).enabled)
+
+      runtime.stop().get(2, TimeUnit.SECONDS)
+      assertEquals(false, store.savedFlags?.enabled)
+    } finally {
+      runtime.close()
+    }
+  }
+
+  @Test
   fun restoreLoadsSavedConfigAndPlaintextRuntimeFlags() {
     val store = InMemoryConfigStore()
     store.savedConfig =

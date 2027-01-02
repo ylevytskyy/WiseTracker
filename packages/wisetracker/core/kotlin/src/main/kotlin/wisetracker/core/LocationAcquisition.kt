@@ -291,6 +291,18 @@ class LocationHub(private val provider: LocationProviderPort) {
     reconcileProviderSerialized()
   }
 
+  /**
+   * Removes the provider's stream when no client wants locations. The stream can outlive the process that asked for it,
+   * so a fresh hub may be handed fixes it never requested; [release] cannot remove those, because nothing was applied here.
+   */
+  fun dropUnownedStream() {
+    synchronized(providerLock) {
+      if (synchronized(lock) { currentMerged } != null) return
+      provider.stopStream()
+      appliedMerged = null
+    }
+  }
+
   /** Processes every fix in [fixes] in order, updating cache and dispatching per-client rules. */
   fun deliverLocations(fixes: List<LocationFix>) {
     for (fix in fixes) {

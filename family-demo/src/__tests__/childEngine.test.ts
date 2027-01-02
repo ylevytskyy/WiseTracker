@@ -85,7 +85,7 @@ function fakeEngine(opts: { firstBoot: boolean; stored?: Stored; enabled?: boole
 }
 
 /** The app keys of a phone that survives the OS killing the app and a reboot. */
-const SURVIVING_APP = { stopOnTerminate: false, startOnBoot: true };
+const SURVIVING_APP = { stopOnTerminate: false, startOnBoot: true, notification: { sticky: true } };
 
 const preciseStored: Stored = {
   app: { ...SURVIVING_APP },
@@ -278,6 +278,16 @@ describe('keeping the sharing alive after the OS kills the app or the phone rebo
     const set = f.calls.find((c) => c.name === 'setConfig')?.arg as Cfg;
     expect(set).toEqual({ app: SURVIVING_APP });
     expect(f.stored.app).toEqual({ ...SURVIVING_APP, heartbeatInterval: -1 });
+  });
+
+  it('turns the lasting notification on for a phone paired before it existed', async () => {
+    const f = fakeEngine({
+      firstBoot: false,
+      stored: { ...preciseStored, app: { stopOnTerminate: false, startOnBoot: true } },
+      enabled: true,
+    });
+    await startSharing(f.engine, session, { kick: false });
+    expect(f.stored.app).toEqual(SURVIVING_APP);
   });
 
   it('repairs a stored state that has no app group at all', async () => {

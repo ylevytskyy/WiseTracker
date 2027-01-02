@@ -47,21 +47,21 @@ export function readAccess(env: AccessEnvironment): Promise<AccessState> {
   return env.requestAccess('whileUsing');
 }
 
-/** Whether the optional motion permission exists on this system (Android 10 or later). */
+/** Whether the motion permission exists on this system (Android 10 or later). */
 export const motionAsked = (os: string, sdk: number): boolean => os === 'android' && sdk >= 29;
 
-/** What an answer to the motion permission means; a refusal only makes battery saving work less well. */
+/** What an answer to the motion permission means; without it the start of a walk can be missed. */
 export function describeMotion(result: string): { granted: boolean; note: string | null } {
   if (result === 'granted') return { granted: true, note: null };
   if (result === 'never_ask_again') {
     return {
       granted: false,
-      note: 'Motion detection is off. Sharing still works, with a little more battery use. You can turn it on in Settings, under Permissions.',
+      note: 'Motion detection is off, so the start of a walk can be missed. You can turn it on in Settings, under Permissions.',
     };
   }
   return {
     granted: false,
-    note: 'Motion detection is off. Sharing still works, with a little more battery use.',
+    note: 'Motion detection is off, so the start of a walk can be missed.',
   };
 }
 

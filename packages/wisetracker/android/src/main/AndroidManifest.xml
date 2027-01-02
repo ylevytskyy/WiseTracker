@@ -20,6 +20,10 @@
     <receiver
       android:name="test.invalid.wisetracker.LocationResultReceiver"
       android:exported="false" />
+    <!-- The tracking runtime's location updates, as broadcasts for the same reason. -->
+    <receiver
+      android:name="test.invalid.wisetracker.TrackingLocationReceiver"
+      android:exported="false" />
     <!-- Wake receivers (Slice 7.2). Play services and AlarmManager reach them through PendingIntents; none is exported. -->
     <receiver
       android:name="test.invalid.wisetracker.MotionActivityReceiver"

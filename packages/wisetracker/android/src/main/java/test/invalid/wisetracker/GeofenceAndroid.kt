@@ -223,9 +223,12 @@ internal object GeofenceAndroid {
    * Builds the geofence worker, port, reconciler and coordinator over [db] and installs the runtime hooks. Every native call runs
    * on the worker thread, never on the runtime queue or the main thread.
    */
-  fun install(context: Context, runtime: TrackingRuntimeCore, db: TrackingDatabase, diag: DiagSink?, hub: LocationHub): GeofenceRuntime {
+  fun install(context: Context, runtime: TrackingRuntimeCore, db: TrackingDatabase, diag: DiagSink?): GeofenceRuntime {
     val worker = Executors.newSingleThreadExecutor { Thread(it, "wisetracker-geofence").apply { isDaemon = true } }
     val log = GeofenceLog { line -> diag?.log(line) }
+    // Its own hub: a geofence receiver holds its broadcast until the fix is there, so that fix cannot come as a broadcast.
+    val fixProvider = AndroidLocationProvider(context, duringBroadcast = true)
+    val fixes = LocationHub(fixProvider).also { fixProvider.hub = it }
     val capacity = LoweredCapacity(db, log)
     val osClient =
       PlayGeofenceOsClient(
@@ -249,7 +252,7 @@ internal object GeofenceAndroid {
       GeofenceTransitionService(
         store = db,
         events = RuntimeGeofenceTransitionEvents { name, payload -> runtime.emitEvent(name, payload) },
-        freshFix = HubFreshFixPort(hub, DefaultLocationTimerScheduler(), log = log),
+        freshFix = HubFreshFixPort(fixes, DefaultLocationTimerScheduler(), log = log),
         contextProvider = runtime::geofenceRecordContext,
         dwellMode = DwellMode.NATIVE,
         enabled = { runtime.geofenceSettings().enabled },
@@ -267,7 +270,7 @@ internal object GeofenceAndroid {
       GeofenceCoordinator(
         SyncExecutor { worker.execute(it) }, state, db, db, GeofenceReconciler(db, port, events, log), log, transitions,
         proximity = AndroidProximityTriggerPort(context),
-        evaluationFix = HubFreshFixPort(hub, DefaultLocationTimerScheduler(), log = log),
+        evaluationFix = HubFreshFixPort(fixes, DefaultLocationTimerScheduler(), log = log),
         nowWallMs = System::currentTimeMillis,
         nowMonotonicMs = SystemClock::elapsedRealtime,
       )

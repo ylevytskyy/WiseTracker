@@ -118,8 +118,9 @@ class AndroidStationaryGeofencePort(private val context: Context) : StationaryGe
           .setTransitionTypes(Geofence.GEOFENCE_TRANSITION_EXIT)
           .setExpirationDuration(Geofence.NEVER_EXPIRE)
           .build()
-      // No initial trigger: only a real exit wakes the app.
-      val request = GeofencingRequest.Builder().setInitialTrigger(0).addGeofence(geofence).build()
+      // Also report an exit when the phone is already outside as this is added: it may have left while the geofence was
+      // being replaced. The engine checks every exit against the anchor, so an early one does no harm.
+      val request = GeofencingRequest.Builder().setInitialTrigger(GeofencingRequest.INITIAL_TRIGGER_EXIT).addGeofence(geofence).build()
       client.addGeofences(request, TrackingIntents.geofence(context)).addOnCompleteListener { callback(it.isSuccessful) }
     } catch (_: Exception) {
       callback(false)

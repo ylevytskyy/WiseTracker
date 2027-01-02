@@ -20,9 +20,14 @@ const BALANCED_GEOLOCATION = {
  * Sharing continues until the child pauses or the parent unpairs, so the engine must survive the OS killing the app and
  * a reboot: with the library defaults (stopOnTerminate true, startOnBoot false) a background start after a kill, and a
  * restart after a reboot, stop tracking and remove every wake registration. Equal to what iOS needs for its wake
- * sources (docs/spec.md, section 7.1).
+ * sources (docs/spec.md, section 7.1). The sticky notification (Android) keeps the service running while the phone is
+ * still: without it Android gives the app no step or motion events, and the start of a walk goes unnoticed.
  */
-const SURVIVING_APP = { stopOnTerminate: false, startOnBoot: true };
+const SURVIVING_APP = {
+  stopOnTerminate: false,
+  startOnBoot: true,
+  notification: { sticky: true },
+};
 
 const LOG_LEVELS = ['Off', 'Error', 'Warning', 'Info', 'Debug', 'Verbose'] as const;
 
@@ -68,9 +73,11 @@ export function survivesOs(state: Record<string, unknown>): boolean {
   const app = state.app;
   if (typeof app !== 'object' || app === null) return false;
   const a = app as Record<string, unknown>;
+  const notification = a.notification as Record<string, unknown> | null | undefined;
   return (
     a.stopOnTerminate === SURVIVING_APP.stopOnTerminate &&
-    a.startOnBoot === SURVIVING_APP.startOnBoot
+    a.startOnBoot === SURVIVING_APP.startOnBoot &&
+    notification?.sticky === SURVIVING_APP.notification.sticky
   );
 }
 

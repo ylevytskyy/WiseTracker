@@ -74,7 +74,7 @@ internal object RuntimeHolder {
         FgsWiring.install(appCtx, runtime, hub, SlcLocationProvider(appCtx))
         val diag = AndroidMotion.diag(appCtx)
         // The coordinator and its hooks exist before any restore runs; a store write forces an evaluation through `changed`.
-        val geofenceRuntime = db?.let { GeofenceAndroid.install(appCtx, runtime, it, diag, hub) }
+        val geofenceRuntime = db?.let { GeofenceAndroid.install(appCtx, runtime, it, diag) }
         val geofences = db?.let { GeofenceService(it, GeofenceLog { line -> diag?.log(line) }) { change -> geofenceRuntime?.handle(change) } }
         if (db != null && geofences != null) AndroidSync.install(appCtx, runtime, db, geofences)
         this.provider = provider
@@ -427,6 +427,14 @@ class WiseTrackerModule : Module() {
     AsyncFunction("requestAccess") { level: String, promise: Promise ->
       if (level != "whileUsing" && level != "always") throw TrackerError("INVALID_ARGUMENT")
       onMain { h -> h.requestAccess(appContext.permissions, level == "always") { promise.resolve(it) } }
+    }.runOnQueue(Queues.MAIN)
+
+    AsyncFunction("isIgnoringBatteryOptimizations") {
+      BatteryExemption.isGranted(appContext.reactContext ?: throw TrackerError("STORE_UNAVAILABLE"))
+    }
+
+    AsyncFunction("requestIgnoreBatteryOptimizations") {
+      appContext.currentActivity?.let { BatteryExemption.ask(it) } ?: false
     }.runOnQueue(Queues.MAIN)
 
     AsyncFunction("startJourney") { options: Map<String, Any?> ->

@@ -26,6 +26,10 @@ type NativeModuleEvents = {
 declare class WiseTrackerModule extends NativeModule<NativeModuleEvents> {
   getLibraryVersion(): string;
   requestAccess(level: AccessLevel): Promise<AccessState>;
+  /** Android only. */
+  isIgnoringBatteryOptimizations(): Promise<boolean>;
+  /** Android only. */
+  requestIgnoreBatteryOptimizations(): Promise<boolean>;
   startJourney(options: StartJourneyOptions): Promise<JourneyStatus>;
   endJourney(id: string): Promise<JourneyStatus>;
   resumeJourney(id: string): Promise<JourneyStatus>;

@@ -28,6 +28,27 @@ private struct SplitMix64 {
 }
 
 final class MotionFuzzAndRuntimeTests: XCTestCase {
+  /// Mirrors the Kotlin test: a restarted Android process has no anchor, so the first usable fix becomes it.
+  func testAfterARestartTheFirstUsableFixBecomesTheAnchorOnAndroid() {
+    let config = MotionConfig(platform: .android)
+    let env = MotionEnvironment(nowElapsedMs: 1_000)
+    var state = MotionState(enabled: true, phase: .stationary, transitionId: 7)
+    for (lat, accuracy) in [(10.0, 400.0), (10.0, 10.0), (10.01, 10.0)] {
+      XCTAssertFalse(state.isMoving)
+      state = MotionReducer.reduce(
+        state: state, input: .stationaryExit(location: nil, isCurrentRegion: true), config: config, env: env
+      ).state
+      let fix = MotionAnchor(
+        latitude: lat, longitude: 20.0, accuracy: accuracy, timestampMs: 1, elapsedRealtimeMs: 1)
+      state = MotionReducer.reduce(
+        state: state,
+        input: .exitVerificationFixResult(transitionId: state.pendingExitVerificationTransitionId ?? -1, fix: fix),
+        config: config, env: env
+      ).state
+    }
+    XCTAssertTrue(state.isMoving)
+  }
+
   func testAndroidSlcStopTimeoutFloorAndZeroOptOut() {
     var cfg = MotionConfig.defaults(platform: .android)
     cfg.useSignificantChangesOnly = true

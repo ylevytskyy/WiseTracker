@@ -42,6 +42,14 @@ class ActivityRecognitionWaitTest {
   }
 
   @Test
+  fun removingOwnedRegistrationsAlsoRemovesAStreamLeftByADeadProcess() {
+    val h = ExecutorHarness()
+    val before = h.provider.stopCount
+    h.executor.removeOwnedRegistrations()
+    assertEquals(before + 1, h.provider.stopCount)
+  }
+
+  @Test
   fun reconcileIsAcceptedWhenTheOsLaterConfirmsActivityRecognition() {
     val h = ExecutorHarness(geofenceAckTimeoutMs = 2_000)
     h.geofence.autoResult = true

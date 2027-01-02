@@ -165,6 +165,9 @@ public final class TrackingRuntimeCore {
   private var state: RuntimeState
   private var hasRestored = false
   public private(set) var lastConfigLoadUnreadable = false
+  /// Whether `state` holds the saved runtime flags or newer ones. Until then its "disabled" is only a default, and an
+  /// event must not save it over the real flags.
+  public private(set) var ownsRuntimeFlags = false
   public var onMotionEffects: (@MainActor ([MotionEffect], MotionState, NormalizedConfig) -> Void)?
   public var onElasticityChanged: (@MainActor (Double) -> Void)?
   public var onConfigCommitted: (@MainActor (ConfigCommitResult, NormalizedConfig) -> Void)?
@@ -215,6 +218,12 @@ public final class TrackingRuntimeCore {
 
   public var activeWatchIds: Set<String> {
     Set(watchOwner.keys)
+  }
+
+  /// Whether a restore would get the saved config and flags now. False before the first unlock after a boot.
+  public var savedStateIsReadable: Bool {
+    guard let configStore, case .loaded = configStore.loadConfig() else { return false }
+    return configStore.loadRuntimeFlags() != nil
   }
 
   public func restore(_ reason: EntryReason) async throws -> RuntimeState {
@@ -1003,6 +1012,7 @@ public final class TrackingRuntimeCore {
       _ = elasticityTracker.reset(to: ElasticitySettings.from(config: savedConfig))
       state.isFirstBoot = false
       if let flags = configStore.loadRuntimeFlags() {
+        ownsRuntimeFlags = true
         state.enabled = flags.enabled
         state.trackingMode = flags.trackingMode
         state.isMoving = flags.trackingMode == "geofences" ? false : flags.isMoving
@@ -1010,6 +1020,7 @@ public final class TrackingRuntimeCore {
       syncMotionStateFromRuntimeFlagsLocked()
     case .notFound:
       lastConfigLoadUnreadable = false
+      ownsRuntimeFlags = true
       let defaults = ConfigNormalizer.defaults(platform: platform)
       state.normalizedConfig = defaults
       state.config = RuntimeState.buildConfigDictionary(from: defaults)
@@ -1019,6 +1030,7 @@ public final class TrackingRuntimeCore {
       // Safe fallback: start stopped on defaults with isFirstBoot = true,
       // and leave stored config, DB data, geofences, alarms and jobs untouched.
       lastConfigLoadUnreadable = true
+      ownsRuntimeFlags = false
       let defaults = ConfigNormalizer.defaults(platform: platform)
       state.enabled = false
       state.isMoving = false
@@ -1133,7 +1145,11 @@ public final class TrackingRuntimeCore {
     state.enabled = motionState.enabled
     state.isMoving = motionState.isMoving
     state.trackingMode = motionState.trackingMode.rawValue
-    persistRuntimeFlagsLocked()
+    switch input {
+    case .start, .startGeofences, .stop: ownsRuntimeFlags = true  // The app decides, whatever was saved.
+    default: break
+    }
+    if ownsRuntimeFlags { persistRuntimeFlagsLocked() }
 
     if let hooks = geofenceHooks {
       if reduction.effects.contains(.stopGeofencesAndResetEntryState) {

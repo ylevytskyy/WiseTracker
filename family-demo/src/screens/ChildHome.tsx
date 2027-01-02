@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Alert, AppState } from 'react-native';
-import { BackgroundTracking } from 'wisetracker';
+import { BackgroundTracking, isIgnoringBatteryOptimizations } from 'wisetracker';
 
 import type { PresetName } from '../api';
 import {
@@ -36,6 +36,7 @@ export function ChildHome({ session, nav }: { session: Child; nav: Nav }) {
   const [view, setView] = useState<ChildView>({ phase: 'sharing', lastUploadAt: null });
   const [tracking, setTracking] = useState(false);
   const [preset, setPreset] = useState<PresetName>('balanced');
+  const [limited, setLimited] = useState(false);
   const [blocked, setBlocked] = useState(false);
   const [message, setMessage] = useState('');
   const [busy, setBusy] = useState(false);
@@ -55,8 +56,10 @@ export function ChildHome({ session, nav }: { session: Child; nav: Nav }) {
         setPreset(presetFromState(state));
         setTracking(state.enabled === true);
       }
+      const unlimited = await isIgnoringBatteryOptimizations();
+      if (alive.current) setLimited(!unlimited);
     } catch {
-      // The label keeps its last value.
+      // The labels keep their last value.
     }
   }, []);
 
@@ -232,6 +235,12 @@ export function ChildHome({ session, nav }: { session: Child; nav: Nav }) {
       </Body>
       <Body testID="child-preset">{`Preset: ${PRESET_LABEL[preset]}`}</Body>
       <Body testID="child-last-upload">{`Last upload: ${uploadAge(view.lastUploadAt, now)}`}</Body>
+      {limited && !paused ? (
+        <Body testID="child-battery-limits">
+          This phone may put the app to sleep, and parts of the route can be missing. Open
+          Permissions and choose Run without battery limits.
+        </Body>
+      ) : null}
       {message ? <ErrorText>{message}</ErrorText> : null}
       {paused ? (
         <Button testID="resume" label="Resume sharing" busy={busy} onPress={() => resume()} />

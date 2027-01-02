@@ -1,3 +1,5 @@
+import { Platform } from 'react-native';
+
 import { toWiseTrackerError, WiseTrackerError } from './errors';
 import WiseTrackerModule from './WiseTrackerModule';
 import type {
@@ -44,6 +46,26 @@ export async function requestAccess(level: AccessLevel): Promise<AccessState> {
     throw new WiseTrackerError('INVALID_ARGUMENT', "level must be 'whileUsing' or 'always'.");
   }
   return call(() => WiseTrackerModule.requestAccess(level));
+}
+
+/**
+ * Whether the system lets this app run without battery limits. Some Android phones freeze an app without it while the
+ * screen is off, so the start of a trip can be missed. Always true on iOS, which has no such setting.
+ */
+export async function isIgnoringBatteryOptimizations(): Promise<boolean> {
+  if (Platform.OS !== 'android') return true;
+  return call(() => WiseTrackerModule.isIgnoringBatteryOptimizations());
+}
+
+/**
+ * Opens the system's request to run without battery limits and resolves once it was opened, not once it was answered:
+ * read `isIgnoringBatteryOptimizations()` again when the app becomes active. Resolves false when nothing could be
+ * opened. The app must declare `android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS` for the direct question;
+ * without it the system's battery list opens. Google Play allows that permission only for some kinds of app.
+ */
+export async function requestIgnoreBatteryOptimizations(): Promise<boolean> {
+  if (Platform.OS !== 'android') return false;
+  return call(() => WiseTrackerModule.requestIgnoreBatteryOptimizations());
 }
 
 export async function startJourney(options: StartJourneyOptions): Promise<JourneyStatus> {

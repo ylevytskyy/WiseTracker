@@ -76,7 +76,7 @@ describe('reading access on open', () => {
   });
 });
 
-describe('motion permission (optional)', () => {
+describe('motion permission', () => {
   it('is asked only on Android 10 and later', () => {
     expect(motionAsked('android', 29)).toBe(true);
     expect(motionAsked('android', 28)).toBe(false);
@@ -84,7 +84,7 @@ describe('motion permission (optional)', () => {
   });
   it.each([
     ['granted', true, null],
-    ['denied', false, /still works/i],
+    ['denied', false, /start of a walk/i],
     ['never_ask_again', false, /settings/i],
   ])('explains %s', (result, ok, note) => {
     const d = describeMotion(result);

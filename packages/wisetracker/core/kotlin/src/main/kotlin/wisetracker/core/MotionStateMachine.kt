@@ -434,6 +434,9 @@ object MotionReducer {
   /** The accuracy of an iOS exit-verification fix good enough to count a position past the radius as a departure. */
   const val ACCURATE_EXIT_FIX_METERS = 20.0
 
+  /** The worst accuracy of a fix that may become the anchor when none is known. */
+  const val NEW_ANCHOR_METERS = 100.0
+
   fun reduce(
     state: MotionState,
     input: MotionInput,
@@ -1007,6 +1010,11 @@ object MotionReducer {
               s = s.copy(stationaryAnchor = fix, transitionId = s.transitionId + 1)
               effects.add(MotionEffect.ArmStationaryRegion(s.transitionId, fix, maxOf(radius, fixAccuracy)))
             } else {
+              // A restarted process knows no anchor (coordinates are not saved), and without one no fix could ever
+              // prove a departure: the first usable fix becomes the anchor for the next check.
+              if (s.stationaryAnchor == null && fix != null && fix.accuracy.isFinite() && fix.accuracy <= NEW_ANCHOR_METERS) {
+                s = s.copy(stationaryAnchor = fix)
+              }
               effects.add(MotionEffect.EnsureStationaryRegionActive)
             }
           }

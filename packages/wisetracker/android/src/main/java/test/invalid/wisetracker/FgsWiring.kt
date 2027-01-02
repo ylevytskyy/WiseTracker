@@ -223,6 +223,7 @@ internal object FgsWiring {
         bootIdProvider = { AndroidBootId.current(app) },
         timerScheduler = DefaultLocationTimerScheduler(),
         diag = diag,
+        departure = AndroidDepartureSensors(app, AppVisibilityTracker),
       )
     executor = motion
     // Keeps the service bookkeeping around the executor; the executor maps every effect, FGS ones included.
@@ -237,6 +238,14 @@ internal object FgsWiring {
     }
     runtime.onElasticityChanged = { motion.handleElasticityChanged(it) }
     runtime.onConfigCommitted = { result, config ->
+      if ("app.notification" in result.changedKeys) {
+        // Before the executor may ask for the service: a start the runtime does not want stops itself.
+        val sticky = MotionConfig.from(config, startMoving = false).notificationSticky
+        runtimeWantsService =
+          ServiceStartDecision.runtimeWantsService(runtime.currentMotionState, sticky, geofenceHighAccuracy(config))
+        stateKnown = true
+        if (!runtimeWantsService) stopServiceIfUnwanted(app)
+      }
       motion.handleConfigCommitted(result, config)
       if ("geolocation.geofenceModeHighAccuracy" in result.changedKeys) syncGeofenceService(app, runtime, runtime.currentMotionState, config)
     }
@@ -261,7 +270,7 @@ internal object FgsWiring {
   }
 
   /** The option `geolocation.geofenceModeHighAccuracy`; Android only, so no platform check here. */
-  private fun geofenceHighAccuracy(config: NormalizedConfig): Boolean = (config.valueAt("geolocation.geofenceModeHighAccuracy") as? Boolean) ?: false
+  fun geofenceHighAccuracy(config: NormalizedConfig): Boolean = (config.valueAt("geolocation.geofenceModeHighAccuracy") as? Boolean) ?: false
 
   /**
    * Geofences-only mode with high accuracy needs the service. The request goes through the launch gate like tracking's: a start
@@ -304,10 +313,14 @@ private class RuntimeLaunchController(private val runtime: TrackingRuntimeCore) 
   override fun stillNeeds(request: LaunchRequest): Boolean {
     // Runs on the gate thread, never the runtime queue, so waiting here cannot deadlock.
     val state = runtime.motionStateSnapshot().get(2, TimeUnit.SECONDS)
-    if (!state.enabled) return false
-    // Geofences-only high accuracy asks for the service too (slice 10.2d); the saved request outlives a transition.
-    if (state.phase == MotionPhase.GEOFENCES_ONLY) return FgsWiring.runtimeWantsService
-    return state.phase == MotionPhase.STARTING && state.transitionId == request.transitionId
+    val config = runtime.currentConfig
+    return ServiceStartDecision.launchStillNeeded(
+      state,
+      request.transitionId,
+      notificationSticky = MotionConfig.from(config, startMoving = false).notificationSticky,
+      geofenceHighAccuracy = FgsWiring.geofenceHighAccuracy(config),
+      serviceRunning = TrackingService.running,
+    )
   }
 
   override fun onReady(transitionId: Long) {

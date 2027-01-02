@@ -149,6 +149,12 @@ class TrackingRuntimeCore(
   @Volatile private var state = RuntimeState(normalizedConfig = ConfigNormalizer.defaults(platform))
   private var hasRestored = false
 
+  /**
+   * Whether [state] holds the saved runtime flags or newer ones. Until then its "disabled" is only a default, and an
+   * event must not save it over the real flags.
+   */
+  private var ownsRuntimeFlags = false
+
   /** True while the last config load failed to decrypt; the next restore tries again. */
   @Volatile var lastConfigLoadUnreadable: Boolean = false
     private set
@@ -980,6 +986,7 @@ class TrackingRuntimeCore(
       is ConfigLoadResult.Loaded -> {
         lastConfigLoadUnreadable = false
         val flags = store.loadRuntimeFlags()
+        if (flags != null) ownsRuntimeFlags = true
         elasticityTracker.reset(ElasticitySettings.from(loaded.config))
         state =
           state.copy(
@@ -995,6 +1002,7 @@ class TrackingRuntimeCore(
       }
       is ConfigLoadResult.NotFound -> {
         lastConfigLoadUnreadable = false
+        ownsRuntimeFlags = true
         val defaults = ConfigNormalizer.defaults(platform)
         elasticityTracker.reset(ElasticitySettings.from(defaults))
         state =
@@ -1007,6 +1015,7 @@ class TrackingRuntimeCore(
       }
       is ConfigLoadResult.Unreadable -> {
         lastConfigLoadUnreadable = true
+        ownsRuntimeFlags = false
         // Safe fallback: start stopped on defaults with isFirstBoot = true,
         // and leave stored config, DB data, geofences, alarms and jobs untouched.
         val defaults = ConfigNormalizer.defaults(platform)
@@ -1151,7 +1160,9 @@ class TrackingRuntimeCore(
         isMoving = motionState.isMoving,
         trackingMode = motionState.trackingMode.wireValue,
       )
-    persistRuntimeFlagsLocked()
+    // Start and stop are the app's decision, whatever was saved.
+    if (input is MotionInput.Start || input is MotionInput.StartGeofences || input is MotionInput.Stop) ownsRuntimeFlags = true
+    if (ownsRuntimeFlags) persistRuntimeFlagsLocked()
 
     for (effect in reduction.effects) {
       when (effect) {
