@@ -190,6 +190,9 @@ public final class LocationFilter {
   }
 
   private var reference: LocationFix?
+
+  /// False until the first fix of a track is accepted.
+  var hasReference: Bool { reference != nil }
   private var recent: [AcceptedSample] = []
   private var burst: BurstMetrics?
 

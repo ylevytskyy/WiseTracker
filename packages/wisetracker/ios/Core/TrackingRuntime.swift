@@ -543,7 +543,25 @@ public final class TrackingRuntimeCore {
   /// and cross-platform Kalman odometer (active only in continuous location tracking mode).
   @discardableResult
   public func processTrackingFix(_ raw: LocationFix) async throws -> LocationFilterDecision {
-    try await queue.enqueue { [self] in self.trackingFixLocked(raw) }
+    try await queue.enqueue { [self] in
+      // Only the first fix can be a cached one. Later ones may come late in a batch, and the filter drops older ones.
+      if !self.locationFilter.hasReference, self.ignoresCachedFixLocked(raw) { return .ignore(reason: "old") }
+      return self.trackingFixLocked(raw)
+    }
+  }
+
+  /// A fix older than this says nothing about where the phone is now.
+  static let maxCachedFixAgeMs: Int64 = 300_000
+
+  /// iOS can hand over a cached fix, hours old, when updates start again, as after a relaunch. It must not become a new
+  /// point or a motion input.
+  private func ignoresCachedFixLocked(_ raw: LocationFix) -> Bool {
+    // Geofences-only mode records nothing, and an old place can be the only one that picks the nearest geofences.
+    guard state.trackingMode != "geofences" else { return false }
+    let ageMs = clock.nowMs() - raw.elapsedRealtimeMs
+    guard ageMs > Self.maxCachedFixAgeMs else { return false }
+    EngineLog.info("fix", "ignored reason=old age=\(ageMs / 1000)s")
+    return true
   }
 
   /// A significant-change fix (iOS). The mode is read inside the queued job, so a fix queued behind a mode switch
@@ -557,6 +575,10 @@ public final class TrackingRuntimeCore {
         EngineLog.info("slc", "fix acc=\(EngineLogLines.metres(raw.accuracy)) dist=\(dist ?? "none") mode=\(self.state.trackingMode)")
       }
       if self.state.trackingMode == "geofences" {
+        guard raw.isValid, self.state.enabled else { return }
+        self.feedGeofenceFixLocked(raw)
+      } else if self.ignoresCachedFixLocked(raw) {
+        // With `useSignificantChangesOnly` it can be the only position that lets geofences be registered.
         guard raw.isValid, self.state.enabled else { return }
         self.feedGeofenceFixLocked(raw)
       } else {

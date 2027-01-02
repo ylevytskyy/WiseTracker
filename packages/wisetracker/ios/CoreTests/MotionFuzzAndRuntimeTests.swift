@@ -217,7 +217,7 @@ final class MotionFuzzAndRuntimeTests: XCTestCase {
 
   @MainActor
   func testRuntimeFeedsRawLocationToMotionBeforeLocationFilter() async throws {
-    let runtime = TrackingRuntimeCore(platform: .ios)
+    let runtime = TrackingRuntimeCore(platform: .ios, clock: FakeClock(nowMs: 10_000))
     var delivered: [TrackingEvent<RuntimePayload>] = []
     runtime.attachBridge(bridgeId: "b1") { delivered.append($0) }
     _ = try await runtime.ready(bridgeId: "b1", config: [

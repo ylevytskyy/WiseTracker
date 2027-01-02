@@ -199,6 +199,17 @@ final class IOSStationaryWakeTests: XCTestCase {
     XCTAssertTrue(rig.executor.isContinuousStreamActive)
   }
 
+  func testAnOldSignificantChangeFixFarAwayDoesNotStartATrip() async throws {
+    let rig = try await enterStationary(transitionFixAccuracy: 10)
+    rig.clock.now = 16_600_000
+    rig.executor.handleSignificantLocationUpdate([
+      LocationFix(latitude: 50.4560, longitude: 30.5234, accuracy: 3.0, timestampMs: 900_000, elapsedRealtimeMs: 900_000)
+    ])
+    await settle()
+    XCTAssertFalse(rig.runtime.currentMotionState.isMoving, "where the phone was hours ago is no departure")
+    XCTAssertEqual(rig.runtime.currentMotionState.phase, .stationary)
+  }
+
   func testSignificantChangeInsideTheStationaryRegionKeepsTheEngineStationary() async throws {
     let rig = try await enterStationary(transitionFixAccuracy: 10)
     rig.executor.handleSignificantLocationUpdate([
